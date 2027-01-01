@@ -92,6 +92,16 @@ def test_fetch_fred_series_uses_opener() -> None:
     assert pts[-1].value == 4.58
 
 
+def test_fetch_fred_series_uses_opener_director() -> None:
+    class _FakeOpenerDirector:
+        def open(self, req, timeout=0):
+            return _FakeResp(SAMPLE_CSV)
+
+    pts = fetch_fred_series("DGS10", opener=_FakeOpenerDirector(), timeout_seconds=1)
+    assert len(pts) == 6
+    assert pts[-1].value == 4.58
+
+
 def test_fred_adapter_fetch_with_fake_opener() -> None:
     def opener(req, timeout=0):
         # return enough rows for 5d change
