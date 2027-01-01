@@ -58,4 +58,13 @@ jobs:
 
       # --- 8/8 dependency smoke test (guards the pandas gap fixed in this branch) ---
       - name: Smoke test critical imports
-        run: python -c "import pandas, pydantic, yaml, polars, numpy, httpx, pytest"
+        run: python -c "import pandas, pydantic, yaml, polars, numpy, httpx, pytest, requests"
+
+      - name: Muse contract tests
+        run: python3 muse/test_contracts.py
+
+      - name: Muse SCOOS regression
+        run: python3 muse/test_scoos_regression.py
+
+      - name: Muse dashboard rebuild check
+        run: python3 muse/build_dashboard.py --check

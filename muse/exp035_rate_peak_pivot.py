@@ -15,13 +15,17 @@ Design:
 - Inactive sleeves park in BIL (actual cash/T-bill ETF total return).
 """
 
+import argparse
 import json
 import math
 import time
 import datetime
+from pathlib import Path
 import requests
 import numpy as np
 import pandas as pd
+
+DEFAULT_OUTPUT = Path(__file__).resolve().parent / "exp035_results.json"
 
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 HEADERS = {"User-Agent": UA, "Accept-Encoding": "identity"}
@@ -212,7 +216,16 @@ def backtest(df, tickers, mode="dual_and", ma_win=55, fee_oneway=0.001, start="2
     }
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="EXP-035 read-only rate-peak pivot tracker")
+    parser.add_argument("--as-of", default=datetime.date.today().isoformat(), help="Inclusive end date YYYY-MM-DD")
+    parser.add_argument("--output", default=str(DEFAULT_OUTPUT), help="Output JSON path")
+    args = parser.parse_args(argv)
+    as_of = args.as_of
+    output_path = Path(args.output)
+    if not output_path.is_absolute():
+        output_path = (Path.cwd() / output_path).resolve()
+
     raw = {}
     for k, (sym, _, _) in ASSETS.items():
         raw[k] = fetch_adj(sym, "10y")
@@ -223,7 +236,7 @@ def main():
     all_tickers = list(ASSETS.keys())
 
     # Current live snapshot for the standalone tracker
-    last_dt = df.loc[:"2026-12-30"].index[-1]
+    last_dt = df.loc[:as_of].index[-1]
     tnx_now = float(df.loc[last_dt, "TNX"])
     tnx_ma55 = float(df["TNX"].rolling(55).mean().loc[last_dt])
     dxy_now = float(df.loc[last_dt, "DXY"])
@@ -271,7 +284,7 @@ def main():
 
     results = []
     for vid, tks, mode, label in variants:
-        r = backtest(df, tks, mode=mode)
+        r = backtest(df, tks, mode=mode, end=as_of)
         r["id"] = vid
         r["label"] = label
         results.append(r)
@@ -286,7 +299,7 @@ def main():
         "id": "EXP-035",
         "as_of": last_dt.strftime("%Y-%m-%d"),
         "mode": "READ_ONLY_OBSERVATION",
-        "window": "2018-06-01 ~ 2026-12-30",
+        "window": f"2018-06-01 ~ {as_of}",
         "macro_thermometer": {
             "tnx_close": round(tnx_now, 3),
             "tnx_ma55": round(tnx_ma55, 3),
@@ -298,12 +311,16 @@ def main():
         },
         "assets": asset_rows,
         "variants": results,
-        "bil_benchmark": compute_metrics(df.loc["2018-06-01":"2026-12-30", "BIL"], df["BIL"]),
+        "bil_benchmark": compute_metrics(df.loc["2018-06-01":as_of, "BIL"], df["BIL"]),
+        "isolated": True,
+        "isolated_from_trading_weights": True,
+        "override_hard_veto": False,
     }
-    with open("exp035_results.json", "w", encoding="utf-8") as f:
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(output_path, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False, indent=2)
     print("\nMACRO_PIVOT_STATE:", out["macro_thermometer"])
-    print("WROTE exp035_results.json")
+    print("WROTE", output_path)
 
 
 if __name__ == "__main__":

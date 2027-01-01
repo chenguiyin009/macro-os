@@ -103,9 +103,19 @@ def build_html() -> str:
         tv_charts = _escape_json_for_html(TV_CHARTS_PATH.read_text(encoding="utf-8"))
     else:
         tv_charts = "{}"
-    html = template.replace(
-        "__SNAPSHOT_JSON__", _escape_json_for_html(raw_snapshot)
-    ).replace("__TV_CHARTS_JSON__", tv_charts)
+    as_of = str((snapshot.get("meta") or {}).get("as_of") or "").strip()
+    if not as_of:
+        raise SystemExit("snapshot meta.as_of is missing; refusing to rebuild dashboard")
+    html = (
+        template.replace("__SNAPSHOT_JSON__", _escape_json_for_html(raw_snapshot))
+        .replace("__TV_CHARTS_JSON__", tv_charts)
+        .replace("__AS_OF__", as_of)
+        .replace("宏观舵 — 投资与交易监测系统 (2026-12-16)", f"宏观舵 — 投资与交易监测系统 ({as_of})")
+    )
+    if f"宏观舵 — 投资与交易监测系统 ({as_of})" not in html:
+        raise SystemExit("built dashboard title is missing the snapshot as_of date")
+    if "2026-12-16" in html.split("<title>", 1)[-1].split("</title>", 1)[0]:
+        raise SystemExit("built dashboard title still contains the hardcoded 2026-12-16 date")
     _assert_html(html, card_values)
     return html
 

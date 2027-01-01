@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宏观舵 — 投资与交易监测系统 (2026-12-16)</title>
+  <title>宏观舵 — 投资与交易监测系统 (__AS_OF__)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
@@ -76,6 +76,7 @@
     .dot-green { width: 6px; height: 6px; border-radius: 9999px; background: #4ADE80; display: inline-block; }
     .dot-yellow { width: 6px; height: 6px; border-radius: 9999px; background: #FACC15; display: inline-block; }
     .dot-gray { width: 6px; height: 6px; border-radius: 9999px; background: #7D8B99; display: inline-block; }
+    .dot-red { width: 6px; height: 6px; border-radius: 9999px; background: #F87171; display: inline-block; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #070B10; }
     ::-webkit-scrollbar-thumb { background: #1A2432; border-radius: 3px; }
@@ -801,8 +802,8 @@
         <div class="term-panel p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] mono text-[#F59E0B]">SATELLITE / GOLD & 513310 IOPV GATE</div>
-              <h3 class="text-sm font-bold text-white mt-0.5">黄金锚与中韩半导体（MA55 + 溢价门控）</h3>
+              <div class="text-[10px] mono text-[#F59E0B]">SATELLITE / GOLD & DUAL-LEG 513310+159915</div>
+              <h3 class="text-sm font-bold text-white mt-0.5">黄金锚与双腿卫星（513310 盘中 IOPV + 159915 MA55）</h3>
             </div>
             <span id="cn10y-status-badge" class="text-[10px] px-2 py-0.5 rounded badge-green mono">CN10Y</span>
           </div>
@@ -1145,27 +1146,52 @@
 
     // Module Health Strip
     const etfPending = m9.etfs.every(e => String(e.net_inflow_rmb || '').startsWith('待核'));
+    const asOfDay = DATA.meta.as_of;
+    const dayLag = (dt) => {
+      if (!dt || !asOfDay) return null;
+      const a = Date.parse(String(asOfDay).slice(0,10) + 'T00:00:00Z');
+      const b = Date.parse(String(dt).slice(0,10) + 'T00:00:00Z');
+      if (Number.isNaN(a) || Number.isNaN(b)) return null;
+      return Math.round((a - b) / 86400000);
+    };
+    const statusFromDate = (dt, missing, yellowAfter=2, redAfter=6) => {
+      if (missing || !dt) return 'red';
+      const lag = dayLag(dt);
+      if (lag === null) return 'red';
+      if (lag > redAfter) return 'red';
+      if (lag > yellowAfter) return 'yellow';
+      return 'green';
+    };
+    const bandDate = m7.price_as_of || ((m7.bands_36 || []).find(r => r.last_date) || {}).last_date || null;
+    const bandMissing = !bandDate || m7.price_coverage_ok === false;
+    const divDate = m10.csi_div_yield_date || null;
+    const divMissing = m10.csi_div_yield_pct === null || m10.csi_div_yield_pct === undefined;
+    let divStatus = statusFromDate(divDate, divMissing, 7, 21);
+    if (m10.cn10y_pct === null || m10.cn10y_pct === undefined) divStatus = divStatus === 'red' ? 'red' : 'yellow';
+    if (m10.csi_div_yield_stale) divStatus = divStatus === 'red' ? 'red' : 'yellow';
     const healthModules = [
-      { name: '宏观快照', dt: m1.as_of.slice(5), status: m1.stale_yellow_badge ? 'yellow' : 'green' },
-      { name: '行情/回撤带', dt: '12-15', status: 'green' },
-      { name: '机动仓', dt: DATA.meta.as_of.slice(5), status: 'green' },
-      { name: '美联储简报', dt: m2.sofr_date.slice(5), status: 'green' },
-      { name: '美林时钟', dt: DATA.meta.as_of.slice(5), status: 'green' },
-      { name: 'A股红利', dt: m10.cn10y_pct === null ? 'CN10Y待核' : '12-15', status: m10.cn10y_pct === null ? 'yellow' : 'green' },
-      { name: 'TV NVDA', dt: m6.as_of_utc.slice(5,10), status: 'green' },
-      { name: 'ETF资金', dt: etfPending ? '待核' : DATA.meta.as_of.slice(5), status: etfPending ? 'yellow' : 'green' }
+      { name: '宏观快照', dt: m1.as_of ? m1.as_of.slice(5) : '待核', status: !m1.as_of ? 'red' : (m1.stale_yellow_badge ? 'yellow' : 'green') },
+      { name: '行情/回撤带', dt: bandDate ? String(bandDate).slice(5) : '待核', status: statusFromDate(bandDate, bandMissing, 2, 6) },
+      { name: '机动仓', dt: DATA.meta.as_of ? DATA.meta.as_of.slice(5) : '待核', status: DATA.meta.as_of ? 'green' : 'red' },
+      { name: '美联储简报', dt: m2.sofr_date ? m2.sofr_date.slice(5) : '待核', status: statusFromDate(m2.sofr_date, !m2.sofr_date, 2, 6) },
+      { name: '美林时钟', dt: DATA.meta.as_of ? DATA.meta.as_of.slice(5) : '待核', status: DATA.meta.as_of ? 'green' : 'red' },
+      { name: 'A股红利', dt: (m10.cn10y_pct === null || m10.cn10y_pct === undefined) ? ((divDate ? String(divDate).slice(5) : '日期待核') + ' · CN10Y待核') : (divDate ? String(divDate).slice(5) : '待核'), status: divStatus },
+      { name: 'TV NVDA', dt: m6.as_of_utc ? m6.as_of_utc.slice(5,10) : '待核', status: statusFromDate(m6.as_of_utc, !m6.as_of_utc, 2, 6) },
+      { name: 'ETF资金', dt: etfPending ? '待核' : (DATA.meta.as_of ? DATA.meta.as_of.slice(5) : '待核'), status: etfPending ? 'yellow' : (DATA.meta.as_of ? 'green' : 'red') }
     ];
     const mhOk = healthModules.filter(x => x.status === 'green').length;
-    const mhWarn = healthModules.length - mhOk;
+    const mhWarn = healthModules.filter(x => x.status === 'yellow').length;
+    const mhBad = healthModules.filter(x => x.status === 'red').length;
     const mhSum = document.getElementById('mh-summary');
     if (mhSum) {
-      mhSum.innerHTML = `<span class="flex items-center gap-1.5"><span class="${mhWarn > 0 ? 'dot-yellow' : 'dot-green'}"></span><span class="text-[#CBD5E1] font-medium">数据健康</span><span class="text-[#4ADE80]">${mhOk} 正常</span><span class="text-[#475569]">/</span><span class="${mhWarn > 0 ? 'text-[#FACC15]' : 'text-[#94A3B8]'}">${mhWarn} 黄标待核</span></span><span class="text-[10px] text-[#64748B] group-open:rotate-180 transition-transform">▾</span>`;
+      const sumDot = mhBad > 0 ? 'dot-red' : (mhWarn > 0 ? 'dot-yellow' : 'dot-green');
+      mhSum.innerHTML = `<span class="flex items-center gap-1.5"><span class="${sumDot}"></span><span class="text-[#CBD5E1] font-medium">数据健康</span><span class="text-[#4ADE80]">${mhOk} 正常</span><span class="text-[#475569]">/</span><span class="${mhWarn > 0 ? 'text-[#FACC15]' : 'text-[#94A3B8]'}">${mhWarn} 黄标待核</span><span class="text-[#475569]">/</span><span class="${mhBad > 0 ? 'text-[#F87171]' : 'text-[#94A3B8]'}">${mhBad} 缺失</span></span><span class="text-[10px] text-[#64748B] group-open:rotate-180 transition-transform">▾</span>`;
     }
     document.getElementById('module-health-strip').innerHTML = healthModules.map(h => `
       <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0C1219] border border-[#1A2432] text-[#C9D1D9]">
-        <span class="${h.status==='green'?'dot-green':h.status==='yellow'?'dot-yellow':'dot-gray'}"></span>
+        <span class="${h.status==='green'?'dot-green':h.status==='yellow'?'dot-yellow':h.status==='red'?'dot-red':'dot-gray'}"></span>
         <span>${h.name}</span>
-        <span class="${h.status==='yellow'?'text-[#FACC15]':'text-[#4ADE80]'}">${h.dt}</span>
+        <span class="${h.status==='yellow'?'text-[#FACC15]':h.status==='red'?'text-[#F87171]':'text-[#4ADE80]'}">${h.dt}</span>
       </span>
     `).join('');
 
@@ -1327,6 +1353,7 @@
       let stTag = r.triggered ? '观察' : 'PASS';
       let stCls = r.triggered ? 'badge-yellow' : 'badge-green';
       if (r.id === 'R4') { stTag = '背景'; stCls = 'badge-gray'; }
+      else if (r.id === 'R8' && String(r.detail || '').includes('待核')) { stTag = '待核'; stCls = 'badge-yellow'; }
       else if ((r.id === 'R5' || r.id === 'R8') && !r.triggered) { stTag = '未触发'; stCls = 'badge-green'; }
       else if (r.id === 'R7') { stTag = '窗口内'; stCls = 'badge-green'; }
       return `
@@ -1811,7 +1838,8 @@
     document.getElementById('rmb-weight-table').innerHTML = [
       { k: 'A/H 红利底仓 (4标的)', c: '#F59E0B', v: m10.weights_4part.ah_dividend_base },
       { k: '黄金避险锚 · 518880', c: '#FACC15', v: goldW },
-      { k: '中韩半导体 · 513310', c: '#38BDF8', v: m10.weights_4part.tech_switch_active },
+      { k: '中韩半导体 · 513310', c: '#38BDF8', v: (m10.weights_4part.satellite_513310 ?? ((m10.tech_switch['513310'] || {}).target_pct) ?? 0) },
+      { k: '创业板 · 159915', c: '#A78BFA', v: (m10.weights_4part.satellite_159915 ?? ((m10.tech_switch['159915'] || {}).target_pct) ?? 0) },
       { k: '现金底线+复位 · 511880', c: '#64748B', v: m10.weights_4part.cash_and_511880_reset },
     ].map(x => `
       <div class="flex items-center justify-between text-[11px]">
@@ -1823,8 +1851,8 @@
     new Chart(document.getElementById('rmbWeightChart'), {
       type: 'doughnut',
       data: {
-        labels: ['A/H红利底仓', '黄金518880', '中韩半导体513310', '日利511880'],
-        datasets: [{ data: [m10.weights_4part.ah_dividend_base, goldW, m10.weights_4part.tech_switch_active, m10.weights_4part.cash_and_511880_reset], backgroundColor: ['#F59E0B', '#FACC15', '#38BDF8', '#475569'], borderWidth: 0 }]
+        labels: ['A/H红利底仓', '黄金518880', '中韩半导体513310', '创业板159915', '日利511880'],
+        datasets: [{ data: [m10.weights_4part.ah_dividend_base, goldW, (m10.weights_4part.satellite_513310 ?? 0), (m10.weights_4part.satellite_159915 ?? 0), m10.weights_4part.cash_and_511880_reset], backgroundColor: ['#F59E0B', '#FACC15', '#38BDF8', '#A78BFA', '#475569'], borderWidth: 0 }]
       },
       options: { cutout: '72%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
@@ -1835,7 +1863,8 @@
       const rows = [
         { k: 'A/H 红利底仓 (70%)', c: '#F59E0B', p: m10.weights_4part.ah_dividend_base },
         { k: '黄金避险锚 · 518880', c: '#FACC15', p: goldW },
-        { k: '中韩半导体 · 513310', c: '#38BDF8', p: m10.weights_4part.tech_switch_active },
+        { k: '中韩半导体 · 513310', c: '#38BDF8', p: (m10.weights_4part.satellite_513310 ?? ((m10.tech_switch['513310'] || {}).target_pct) ?? 0) },
+        { k: '创业板 · 159915', c: '#A78BFA', p: (m10.weights_4part.satellite_159915 ?? ((m10.tech_switch['159915'] || {}).target_pct) ?? 0) },
         { k: '现金底线+复位 · 511880', c: '#64748B', p: m10.weights_4part.cash_and_511880_reset },
       ];
       document.getElementById('rmb-sim-output').innerHTML = rows.map(x => `
@@ -1850,7 +1879,7 @@
     calcRmbSim();
 
     document.getElementById('rmb-ah-badge').textContent = m10.ah_state;
-    document.getElementById('ah-current-val').textContent = m10.ah_premium || '待核';
+    document.getElementById('ah-current-val').textContent = (m10.ah_premium === null || m10.ah_premium === undefined) ? (m10.ah_premium_display || '待核（沿用上期状态）') : m10.ah_premium;
     document.getElementById('ah-sim-input').value = m10.ah_premium || 136.26;
     document.getElementById('ah-state-select').value = m10.ah_state;
     document.getElementById('ah-test-btn').addEventListener('click', () => {
@@ -1882,7 +1911,7 @@
         <td class="py-1.5 text-right mono text-white">${v.target_pct.toFixed(2)}%</td>
       </tr>
     `).join('');
-    document.getElementById('rmb-borrow-note').textContent = m10.borrow_pool_note;
+    document.getElementById('rmb-borrow-note').textContent = m10.dividend_spread_copy ? `${m10.borrow_pool_note}` : m10.borrow_pool_note;
 
     document.getElementById('etf20-body').innerHTML = m9.etfs.map(e => `
       <tr>

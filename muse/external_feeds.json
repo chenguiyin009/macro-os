@@ -242,6 +242,46 @@
     },
     "status": "READ_ONLY_REFERENCE"
   },
+  "csi_000922_dividend_yield": {
+    "source": "etf.run (CSI 000922) manual fallback",
+    "yield_pct": 4.17,
+    "as_of": "2026-12-15",
+    "stale_after_days": 7,
+    "stale": true,
+    "note": "手工维护的 000922 股息率。无新来源时保留该值，并按 as_of 标明 stale/待核，严禁把过期股息率写成当日实测。"
+  },
+  "treasury_auctions": {
+    "source": "US TreasuryDirect TA_WS fallback (official auctioned notes/bonds)",
+    "as_of": "2026-12-10",
+    "status": "FALLBACK_EXTERNAL_FEEDS",
+    "note": "官方 TreasuryDirect 抓取失败时的只读 fallback。R8 必须按快照 as_of 计算账龄；超过 40 日标 stale / 待核。WI 缺失时尾部待核，不沿用过期硬编码尾部。",
+    "rows": [
+      {
+        "date": "2026-12-08",
+        "security": "10Y Reopening ($39B)",
+        "high_yield": 4.977,
+        "wi_yield": null,
+        "tail_bp": null,
+        "tail_gt_2bp": false,
+        "settle_date": "2026-12-15",
+        "source": "US TreasuryDirect TA_WS fallback",
+        "security_term": "9-Year 11-Month",
+        "original_security_term": "10-Year"
+      },
+      {
+        "date": "2026-12-10",
+        "security": "30Y Reopening ($22B)",
+        "high_yield": 5.300,
+        "wi_yield": null,
+        "tail_bp": null,
+        "tail_gt_2bp": false,
+        "settle_date": "2026-12-15",
+        "source": "US TreasuryDirect TA_WS fallback",
+        "security_term": "29-Year 11-Month",
+        "original_security_term": "30-Year"
+      }
+    ]
+  },
   "zq_sr1_basis_bp": {
     "source": "CME Settlement Reference (manual/scriptable hook; no free live history API)",
     "as_of_date": "2026-12-18",

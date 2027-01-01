@@ -5,7 +5,7 @@ Muse Investment & Trading Monitoring System (2026-12-16 Spec - Calibrated)
 Modules 1-11 Core Engine (Read-only personal decision observation layer).
 """
 import math
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
 
 
@@ -56,6 +56,186 @@ def _sma(vals: List[float], n: int) -> Optional[float]:
     if len(vals) < n:
         return None
     return round(sum(vals[-n:]) / n, 4)
+
+
+def _fmt_pct_or_pending(value: Optional[float], digits: Optional[int] = None) -> str:
+    if value is None:
+        return "待核"
+    if digits is None:
+        return f"{value}%"
+    return f"{value:.{digits}f}%"
+
+
+def _calendar_age_days(as_of_str: Optional[str], data_date_str: Optional[str]) -> Optional[int]:
+    if not as_of_str or not data_date_str:
+        return None
+    try:
+        d1 = datetime.strptime(str(as_of_str)[:10], "%Y-%m-%d").date()
+        d0 = datetime.strptime(str(data_date_str)[:10], "%Y-%m-%d").date()
+        return (d1 - d0).days
+    except ValueError:
+        return None
+
+
+def _parse_utc(ts: Optional[str]) -> Optional[datetime]:
+    if not ts:
+        return None
+    text = str(ts).strip()
+    for fmt in ("%Y-%m-%dT%H:%M:%SZ", "%Y-%m-%dT%H:%M:%S%z", "%Y-%m-%d %H:%M:%S"):
+        try:
+            dt = datetime.strptime(text.replace("+00:00", "Z"), fmt) if fmt.endswith("Z") else datetime.strptime(text, fmt)
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            return dt.astimezone(timezone.utc)
+        except ValueError:
+            continue
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt.astimezone(timezone.utc)
+    except ValueError:
+        return None
+
+
+def _shanghai_now(fetched_at_utc: Optional[str]) -> Optional[datetime]:
+    dt = _parse_utc(fetched_at_utc)
+    if dt is None:
+        return None
+    return dt + timedelta(hours=8)
+
+
+def _a_share_clock_session(fetched_at_utc: Optional[str]) -> bool:
+    local = _shanghai_now(fetched_at_utc)
+    if local is None:
+        return False
+    if local.weekday() >= 5:
+        return False
+    minutes = local.hour * 60 + local.minute
+    morning = 9 * 60 + 30 <= minutes <= 11 * 60 + 30
+    afternoon = 13 * 60 <= minutes <= 15 * 60
+    return morning or afternoon
+
+
+def _yahoo_last_date(obj: Optional[Dict[str, Any]]) -> Optional[str]:
+    if not isinstance(obj, dict):
+        return None
+    if obj.get("last_date"):
+        return str(obj["last_date"])[:10]
+    recs = obj.get("records") or []
+    if recs and isinstance(recs[-1], dict) and recs[-1].get("date"):
+        return str(recs[-1]["date"])[:10]
+    return None
+
+
+def _live_ashare_iopv_session(raw: Dict[str, Any]) -> bool:
+    """Live IOPV gate is valid only during A-share cash hours on a session day."""
+    fetched = raw.get("fetched_at_utc")
+    if not _a_share_clock_session(fetched):
+        return False
+    local = _shanghai_now(fetched)
+    yahoo = raw.get("yahoo") or {}
+    last_date = _yahoo_last_date(yahoo.get("513310.SS"))
+    if local is None or not last_date:
+        return False
+    return last_date == local.strftime("%Y-%m-%d")
+
+
+def _ma55_trend_state(yahoo_obj: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    if not yahoo_obj or len(yahoo_obj.get("records") or []) < 58:
+        return {"ok": False, "closes": [], "ma55": None, "below_ma55_3d": None, "price": None}
+    closes = [r["close"] for r in yahoo_obj["records"] if isinstance(r, dict) and r.get("close") is not None]
+    if len(closes) < 58:
+        return {"ok": False, "closes": closes, "ma55": None, "below_ma55_3d": None, "price": None}
+    below_3d = all(
+        closes[len(closes) - 1 - k] < sum(closes[len(closes) - 1 - k - 54:len(closes) - k]) / 55.0
+        for k in range(3)
+    )
+    ma55 = round(sum(closes[-55:]) / 55.0, 4)
+    return {
+        "ok": True,
+        "closes": closes,
+        "ma55": ma55,
+        "below_ma55_3d": below_3d,
+        "price": closes[-1],
+    }
+
+
+def _normalize_auction_row(row: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    if not isinstance(row, dict):
+        return None
+    date = row.get("date") or row.get("auction_date")
+    if not date:
+        return None
+    high_yield = _as_float(row.get("high_yield"))
+    wi_yield = _as_float(row.get("wi_yield"))
+    tail_bp = _as_float(row.get("tail_bp"))
+    if tail_bp is None and high_yield is not None and wi_yield is not None:
+        tail_bp = round((high_yield - wi_yield) * 100.0, 2)
+    tail_gt = bool(row.get("tail_gt_2bp")) if row.get("tail_gt_2bp") is not None else (tail_bp is not None and tail_bp > 2.0)
+    return {
+        "date": str(date)[:10],
+        "security": row.get("security") or row.get("security_term") or "待核",
+        "high_yield": high_yield,
+        "wi_yield": wi_yield,
+        "tail_bp": tail_bp,
+        "tail_gt_2bp": tail_gt if tail_bp is not None else False,
+        "settle_date": (str(row.get("settle_date") or row.get("issue_date") or "")[:10] or None),
+        "source": row.get("source"),
+    }
+
+
+def _resolve_treasury_auctions(raw: Dict[str, Any], today_str: str) -> Dict[str, Any]:
+    payload = raw.get("treasury_auctions") or {}
+    rows_in = payload.get("rows") if isinstance(payload, dict) else payload
+    if not isinstance(rows_in, list):
+        rows_in = []
+    rows = []
+    for item in rows_in:
+        norm = _normalize_auction_row(item)
+        if norm:
+            rows.append(norm)
+    rows.sort(key=lambda r: r["date"])
+    latest_date = rows[-1]["date"] if rows else None
+    age_days = _calendar_age_days(today_str, latest_date)
+    stale = (not rows) or (age_days is None) or (age_days > 40)
+    source = None
+    if isinstance(payload, dict):
+        source = payload.get("source")
+    if not source and rows:
+        source = rows[-1].get("source")
+    status = "待核" if not rows else ("stale / 待核" if stale else "OK")
+    tails_known = [r for r in rows if r.get("tail_bp") is not None]
+    any_tail = any(r.get("tail_gt_2bp") for r in rows)
+    if not rows:
+        detail = "国债拍卖结果待核（无官方或 fallback 记录）"
+    elif stale:
+        detail = f"stale / 待核：最近 10Y/30Y 拍卖 {latest_date}，距 {today_str} {age_days} 日"
+    elif not tails_known:
+        bits = []
+        for r in rows[-2:]:
+            hy = f"{r['high_yield']:.3f}%" if r.get("high_yield") is not None else "待核"
+            bits.append(f"{r['date'][5:].replace('-', '/')} {r['security']} 中标 {hy}（尾部待核）")
+        detail = " · ".join(bits) + "；WI 缺失，尾部待核"
+    else:
+        bits = []
+        for r in rows[-2:]:
+            if r.get("tail_bp") is None:
+                bits.append(f"{r['date'][5:].replace('-', '/')} {r['security']} 尾部待核")
+            else:
+                bits.append(f"{r['date'][5:].replace('-', '/')} {r['security']} tail {r['tail_bp']:+.1f}bp")
+        detail = " · ".join(bits) + ("（有>2bp尾部）" if any_tail else "（无>2bp尾部）")
+    return {
+        "rows": rows,
+        "latest_date": latest_date,
+        "age_days": age_days,
+        "stale": stale,
+        "status": status,
+        "source": source or "待核",
+        "r8_triggered": bool(any_tail) and not stale,
+        "r8_detail": detail,
+        "tails_known": bool(tails_known),
+    }
 
 
 def _realized_vol_21d(closes: List[float]) -> Optional[float]:
@@ -594,10 +774,8 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
     in_gse_window = 15 <= day_of_month <= 25
     is_corp_tax_window = day_of_month in (15, 16)
 
-    auctions = [
-        {"date": "2026-12-08", "security": "10Y Reopening ($39B)", "high_yield": 4.977, "wi_yield": 4.982, "tail_bp": -0.5, "tail_gt_2bp": False, "settle_date": "2026-12-15"},
-        {"date": "2026-12-10", "security": "30Y Reopening ($22B)", "high_yield": 5.300, "wi_yield": None, "tail_bp": None, "tail_gt_2bp": False, "settle_date": "2026-12-15"},
-    ]
+    auction_state = _resolve_treasury_auctions(raw, today_str)
+    auctions = auction_state["rows"]
 
     if missing:
         return {
@@ -613,6 +791,7 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
             "r1_r2_r3_verdict": [],
             "debt_ceiling": dts.get("debt_ceiling") if dts else None,
             "auctions": auctions,
+            "auction_status": auction_state,
             "notes": ["eSLR = structural buffer", "GSIB / Basel III Endgame = 2028"],
         }
 
@@ -634,7 +813,7 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
         {"id": "R5", "name": "7d Weekly ΔTGA Drain (> +$50B)", "triggered": tga_7d > 50.0, "detail": f"7日净变化={tga_7d:+.2f}B ({dts['ref_7d_date']}→{dts['date']})；单日参考{tga_1d:+.2f}B"},
         {"id": "R6", "name": "Tax / Auction Settlement Calendar", "triggered": is_corp_tax_window, "detail": "12/15-16企业税+10Y/30Y美债交割窗 (日历观察)"},
         {"id": "R7", "name": "GSE 15th-25th Buffer Window", "triggered": in_gse_window, "detail": f"12/{day_of_month} 处于GSE 15-25日资金回流喘息窗"},
-        {"id": "R8", "name": "Auction Tail > 2bp", "triggered": any(a["tail_gt_2bp"] for a in auctions), "detail": "12/8 10Y stop-through -0.5bp (无>2bp尾部)"},
+        {"id": "R8", "name": "Auction Tail > 2bp", "triggered": auction_state["r8_triggered"], "detail": auction_state["r8_detail"]},
     ]
 
     r1_r2_r3_verdict = [
@@ -732,9 +911,10 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
         "r1_r2_r3_verdict": r1_r2_r3_verdict,
         "persistence_gate": _compute_persistence_gate(raw, sofr_med, fred_iorb.get("latest_val"), today_str),
         "calendar_blind_window": _compute_calendar_blind_window(today_str),
-        "scoos_backdrop": _compute_scoos_backdrop(raw, any(a["tail_gt_2bp"] for a in auctions), today_str),
+        "scoos_backdrop": _compute_scoos_backdrop(raw, auction_state["r8_triggered"], today_str),
         "h41_backdrop": _compute_h41_readonly_backdrop(raw),
         "auctions": auctions,
+        "auction_status": auction_state,
         "notes": [
             f"ON RRP (${rrp_bn}B) < $10B 为缓冲见底常态，已移作背景脚注",
             "TGA 净增不等于银行准备金同额下降",
@@ -1167,8 +1347,13 @@ def compute_us_stocks(raw: Dict[str, Any]) -> Dict[str, Any]:
         if yahoo.get(sym) else {"symbol": sym, "price": None, "chg_pct": None, "last_date": "待核"}
         for sym in def_tickers
     ]
+    price_dates = [r.get("last_date") for r in bands_36 if r.get("last_date")]
+    price_as_of = max(price_dates) if price_dates else None
+    missing_prices = sum(1 for r in bands_36 if r.get("price") is None)
     return {
         "momentum_pool_count": len(mom_tickers),
+        "price_as_of": price_as_of,
+        "price_coverage_ok": missing_prices == 0 and bool(price_as_of),
         "bands_36": bands_36,
         "watch_today": watch_today,
         "vol21_ranking": eligible_v21,
@@ -1463,13 +1648,24 @@ def compute_ashare_etf_dashboard(raw: Dict[str, Any]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# MODULE 10: A-Share Dividend Strategy v2.2 (70% Base + 13% Gold 518880 + 12% 513310 + 5% Cash 511880)
+# MODULE 10: A-Share Dividend Strategy v2.2 EXP-034 v5
+# 70% A/H dividend + 13% 518880 gold + 6% 513310 + 6% 159915 + 5% 511880 cash
 # ---------------------------------------------------------------------------
-def compute_ashare_dividend_v22(raw: Dict[str, Any], prev_ah_state: str = "NEUTRAL") -> Dict[str, Any]:
+def compute_ashare_dividend_v22(
+    raw: Dict[str, Any],
+    prev_ah_state: str = "NEUTRAL",
+    as_of: Optional[str] = None,
+) -> Dict[str, Any]:
     em, yahoo, ci = raw.get("eastmoney_etfs", {}), raw.get("yahoo", {}), raw.get("china_indicators", {})
     ah, cn10y, div_yield = ci.get("ah_premium"), ci.get("cn10y_pct"), ci.get("csi_div_yield_pct")
+    div_yield_date = ci.get("csi_div_yield_date")
+    snapshot_as_of = as_of
+    if not snapshot_as_of:
+        local = _shanghai_now(raw.get("fetched_at_utc"))
+        snapshot_as_of = local.strftime("%Y-%m-%d") if local else None
 
-    new_ah_state = prev_ah_state
+    ah_pending = ah is None
+    new_ah_state = prev_ah_state if prev_ah_state in ("NEUTRAL", "HK-tilt", "A-tilt") else "NEUTRAL"
     if ah is not None:
         if prev_ah_state == "NEUTRAL":
             if ah > 144.0:
@@ -1480,6 +1676,7 @@ def compute_ashare_dividend_v22(raw: Dict[str, Any], prev_ah_state: str = "NEUTR
             new_ah_state = "NEUTRAL"
         elif prev_ah_state == "A-tilt" and ah > 132.0:
             new_ah_state = "NEUTRAL"
+    ah_premium_display = ah if ah is not None else "待核（沿用上期状态）"
 
     # 70.0% A/H Dividend Base (HK-tilt 65/35, A-tilt 35/65, NEUTRAL 50/50)
     if new_ah_state == "HK-tilt":
@@ -1489,22 +1686,19 @@ def compute_ashare_dividend_v22(raw: Dict[str, Any], prev_ah_state: str = "NEUTR
     else:
         base_split = {"513630": 17.50, "513920": 17.50, "512890": 17.50, "515080": 17.50}
 
-    # 13.0% Gold ETF (518880) Core Anchor + 12.0% China-Korea Semiconductor ETF (513310) Trend Satellite
+    # 13.0% Gold ETF (518880) Core Anchor + dual 6% satellite legs (EXP-034 v5)
     tech_status = {}
-    tech_active_pct = 0.0
 
     # 518880 Gold ETF (permanent 13% anchor, trend monitored)
     y_gold = yahoo.get("518880.SS")
     em_gold = em.get("518880") or {}
-    if y_gold and len(y_gold["records"]) >= 58:
-        g_closes = [r["close"] for r in y_gold["records"]]
-        g_below_3d = all(g_closes[len(g_closes) - 1 - k] < sum(g_closes[len(g_closes) - 1 - k - 54:len(g_closes) - k]) / 55.0 for k in range(3))
-        g_ma55 = round(sum(g_closes[-55:]) / 55.0, 4)
+    gold_trend = _ma55_trend_state(y_gold)
+    if gold_trend["ok"]:
         tech_status["518880"] = {
             "name": "华安黄金ETF (常驻避险锚)",
-            "price": round(em_gold.get("price") or g_closes[-1], 4),
-            "ma55": g_ma55,
-            "below_ma55_3d": g_below_3d,
+            "price": round(em_gold.get("price") or gold_trend["price"], 4),
+            "ma55": gold_trend["ma55"],
+            "below_ma55_3d": gold_trend["below_ma55_3d"],
             "iopv_premium_pct": None,
             "gate_note": "常驻13%（结合SB-03宏观压制分批落位）",
             "target_pct": 13.0,
@@ -1516,47 +1710,85 @@ def compute_ashare_dividend_v22(raw: Dict[str, Any], prev_ah_state: str = "NEUTR
             "iopv_premium_pct": None, "gate_note": "常驻13%（行情待核）", "target_pct": 13.0,
         }
 
-    # 513310 China-Korea Semiconductor ETF (12% trend sleeve: 3d < MA55 -> reset to 511880 + IOPV premium gate < 2.5%)
+    live_iopv_session = _live_ashare_iopv_session(raw)
     y_semi = yahoo.get("513310.SS")
     em_semi = em.get("513310") or {}
     semi_price = em_semi.get("price")
     semi_iopv = em_semi.get("iopv")
-    iopv_prem = round((semi_price / semi_iopv - 1.0) * 100.0, 2) if (semi_price and semi_iopv and semi_iopv > 0) else None
-    if iopv_prem is None:
-        gate_note = "IOPV待核（盘中核验：溢价<2.5%放行，>5%暂停）"
-        prem_blocked = False
-    elif iopv_prem > 5.0:
-        gate_note = f"高溢价警告 +{iopv_prem}% (>5% 暂停切入/降仓)"
-        prem_blocked = True
+    iopv_prem = None
+    if live_iopv_session and semi_price and semi_iopv and semi_iopv > 0:
+        iopv_prem = round((semi_price / semi_iopv - 1.0) * 100.0, 2)
+    semi_trend = _ma55_trend_state(y_semi)
+    if not live_iopv_session or iopv_prem is None:
+        gate_note = "IOPV待核（盘中核验）"
+        prem_ok = False
+        iopv_prem_out = None
     elif iopv_prem >= 2.5:
-        gate_note = f"溢价偏高 +{iopv_prem}% (2.5%–5% 暂不追买)"
-        prem_blocked = False
+        gate_note = f"IOPV溢价 {iopv_prem:+.2f}% ≥2.5% 门控关闭"
+        prem_ok = False
+        iopv_prem_out = iopv_prem
     else:
-        gate_note = f"溢价正常 {iopv_prem:+.2f}% (<2.5% 门控通过)"
-        prem_blocked = False
+        gate_note = f"IOPV溢价 {iopv_prem:+.2f}% (<2.5% 门控通过)"
+        prem_ok = True
+        iopv_prem_out = iopv_prem
 
-    if y_semi and len(y_semi["records"]) >= 58:
-        s_closes = [r["close"] for r in y_semi["records"]]
-        s_below_3d = all(s_closes[len(s_closes) - 1 - k] < sum(s_closes[len(s_closes) - 1 - k - 54:len(s_closes) - k]) / 55.0 for k in range(3))
-        s_ma55 = round(sum(s_closes[-55:]) / 55.0, 4)
-        semi_active = (not s_below_3d) and (not prem_blocked)
-        semi_target = 12.0 if semi_active else 0.0
-        tech_active_pct = semi_target
+    if semi_trend["ok"]:
+        semi_active = (not semi_trend["below_ma55_3d"]) and prem_ok
+        semi_target = 6.0 if semi_active else 0.0
         tech_status["513310"] = {
-            "name": "中韩半导体ETF (趋势卫星+溢价门控)",
-            "price": round(semi_price or s_closes[-1], 4),
-            "ma55": s_ma55,
-            "below_ma55_3d": s_below_3d,
-            "iopv_premium_pct": iopv_prem,
-            "gate_note": gate_note,
+            "name": "中韩半导体ETF (6% 卫星 · MA55 + 盘中 IOPV<2.5%)",
+            "price": round(semi_price or semi_trend["price"], 4),
+            "ma55": semi_trend["ma55"],
+            "below_ma55_3d": semi_trend["below_ma55_3d"],
+            "iopv_premium_pct": iopv_prem_out,
+            "gate_note": gate_note if semi_trend["ok"] else "IOPV待核（盘中核验）",
             "target_pct": semi_target,
+            "leg": "A",
+            "sleeve_pct": 6.0,
         }
+        if not prem_ok:
+            tech_status["513310"]["gate_note"] = gate_note
+        elif semi_trend["below_ma55_3d"]:
+            tech_status["513310"]["gate_note"] = f"{gate_note} · 连续三日<MA55 复位"
     else:
         tech_status["513310"] = {
-            "name": "中韩半导体ETF (趋势卫星+溢价门控)",
+            "name": "中韩半导体ETF (6% 卫星 · MA55 + 盘中 IOPV<2.5%)",
             "price": semi_price, "ma55": None, "below_ma55_3d": None,
-            "iopv_premium_pct": iopv_prem, "gate_note": gate_note, "target_pct": 0.0, "status": "待核",
+            "iopv_premium_pct": iopv_prem_out,
+            "gate_note": "IOPV待核（盘中核验）" if (not live_iopv_session or iopv_prem is None) else "MA55/价格待核",
+            "target_pct": 0.0, "status": "待核", "leg": "A", "sleeve_pct": 6.0,
         }
+
+    y_cyb = yahoo.get("159915.SZ")
+    em_cyb = em.get("159915") or {}
+    cyb_price = em_cyb.get("price")
+    cyb_trend = _ma55_trend_state(y_cyb)
+    if cyb_trend["ok"] and (cyb_price is not None or cyb_trend["price"] is not None) and cyb_trend["ma55"] is not None:
+        cyb_active = not cyb_trend["below_ma55_3d"]
+        cyb_target = 6.0 if cyb_active else 0.0
+        tech_status["159915"] = {
+            "name": "创业板ETF易方达 (6% 卫星 · 独立 MA55)",
+            "price": round(cyb_price or cyb_trend["price"], 4),
+            "ma55": cyb_trend["ma55"],
+            "below_ma55_3d": cyb_trend["below_ma55_3d"],
+            "iopv_premium_pct": None,
+            "gate_note": "独立MA55通过" if cyb_active else "连续三日<MA55 复位至 511880",
+            "target_pct": cyb_target,
+            "leg": "B",
+            "sleeve_pct": 6.0,
+        }
+    else:
+        tech_status["159915"] = {
+            "name": "创业板ETF易方达 (6% 卫星 · 独立 MA55)",
+            "price": cyb_price, "ma55": None, "below_ma55_3d": None,
+            "iopv_premium_pct": None, "gate_note": "价格/MA55待核（fail-closed 0%）",
+            "target_pct": 0.0, "status": "待核", "leg": "B", "sleeve_pct": 6.0,
+        }
+
+    tech_active_pct = round(
+        float(tech_status["513310"]["target_pct"]) + float(tech_status["159915"]["target_pct"]),
+        2,
+    )
 
     base_ma200 = {}
     for code, ysym in [("513630", "513630.SS"), ("513920", "513920.SS"), ("512890", "512890.SS"), ("515080", "515080.SS")]:
@@ -1569,9 +1801,26 @@ def compute_ashare_dividend_v22(raw: Dict[str, Any], prev_ah_state: str = "NEUTR
             base_ma200[code] = {"price_qfq": em.get(code, {}).get("price"), "ma200_qfq": None, "above_ma200": None}
 
     spread_div_cn10 = round(div_yield - cn10y, 2) if (div_yield is not None and cn10y is not None) else None
+    div_age = _calendar_age_days(snapshot_as_of, div_yield_date)
+    div_stale = bool(ci.get("csi_div_yield_stale")) or (div_age is not None and div_age > 7) or div_yield is None
+    yield_txt = _fmt_pct_or_pending(div_yield)
+    date_txt = div_yield_date or "待核"
+    if cn10y is None:
+        spread_copy = f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y 待核（利差待核）"
+    elif spread_div_cn10 is None:
+        spread_copy = f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y {_fmt_pct_or_pending(cn10y, 4)} · 利差待核"
+    else:
+        spread_copy = (
+            f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y {_fmt_pct_or_pending(cn10y, 4)}"
+            f" · 利差 {spread_div_cn10}%"
+        )
+    if div_stale and div_yield is not None:
+        spread_copy += " · 股息率 stale/待核"
     weights_4part = {
         "ah_dividend_base": 70.0,
         "gold_anchor_518880": 13.0,
+        "satellite_513310": float(tech_status["513310"]["target_pct"]),
+        "satellite_159915": float(tech_status["159915"]["target_pct"]),
         "tech_switch_active": tech_active_pct,
         "cash_and_511880_reset": round(5.0 + (12.0 - tech_active_pct), 2),
         # Compatibility alias for any downstream consumers
@@ -1590,15 +1839,27 @@ def compute_ashare_dividend_v22(raw: Dict[str, Any], prev_ah_state: str = "NEUTR
         "currency": "RMB",
         "isolated": True,
         "ah_premium": ah,
+        "ah_premium_display": ah_premium_display,
+        "ah_premium_status": "待核（沿用上期状态）" if ah_pending else "OK",
         "ah_state": new_ah_state,
+        "ah_state_inherited": ah_pending,
         "base_split_pct": base_split,
         "base_ma200_qfq": base_ma200,
         "tech_switch": tech_status,
         "csi_div_yield_pct": div_yield,
+        "csi_div_yield_date": div_yield_date,
+        "csi_div_yield_stale": div_stale,
+        "csi_div_yield_source": ci.get("csi_div_yield_source"),
         "cn10y_pct": cn10y,
         "div_minus_cn10y_pct": spread_div_cn10,
+        "dividend_spread_copy": spread_copy,
         "borrow_pool_6pct_active": False,
-        "borrow_pool_note": f"v2.2 进阶结构（已升级 JoinQuant v5 / EXP-034）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；执行 14:48卖→14:50买→14:55扫现金；000922股息率({div_yield}%)-CN10Y({cn10y}%)={spread_div_cn10}%。",
+        "borrow_pool_note": (
+            "v2.2 进阶结构（JoinQuant v5 / EXP-034 历史回测基准，非本环境实盘执行）："
+            "70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星"
+            "(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + "
+            f"5% 日利(511880)；{spread_copy}。"
+        ),
         "weights_4part": weights_4part,
         "weight_sum_pct": w_sum,
         "execution_profile": "JOINQUANT_V4_P0 (14:48 sell -> 14:50 buy -> 14:55 sweep 511880)",
