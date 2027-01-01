@@ -1,0 +1,2954 @@
+{
+  "meta": {
+    "system": "Muse Investment & Trading Monitoring System (2026-12-22 Calibrated)",
+    "as_of": "2026-12-22",
+    "fetched_at_utc": "2026-12-22T00:39:04Z",
+    "external_feeds_updated_utc": "2026-12-22T00:38:55Z",
+    "elapsed_sec": 8.48,
+    "mode": "READ_ONLY_OBSERVATION"
+  },
+  "module1_desk_data": {
+    "version": "2026-12-22.v3",
+    "as_of": "2026-12-22",
+    "stance": "risk_off",
+    "mode": "defend",
+    "composite_cap": 0.25,
+    "hardVeto": false,
+    "theme_tag": "美元利率死亡循环·流动性YELLOW观察",
+    "arbitration_rule": "NQ > 打法框架 > 叙事",
+    "stale_yellow_badge": true,
+    "stale_sources": [
+      "DFII10 (2026-12-18, 2d stale)",
+      "SOFR (2026-12-18, 2d stale)",
+      "TGA (2026-12-18, 2d stale)"
+    ],
+    "four_leg_breakdown": [
+      {
+        "leg": "① 分母 (Rates)",
+        "state": "BEAR",
+        "metric": "DFII10 2.84% · 政策利率 4.25%"
+      },
+      {
+        "leg": "② 减震器 (Liquidity)",
+        "state": "WARN",
+        "metric": "YELLOW · 7d ΔTGA +90.29B · GSE窗"
+      },
+      {
+        "leg": "③ 主题 (Dollar/Vol)",
+        "state": "BEAR",
+        "metric": "DXY 106.14 · VIX 17.0"
+      },
+      {
+        "leg": "④ NQ (State Machine)",
+        "state": "BEAR",
+        "metric": "MIXED-WAIT · bearCount 3/3 · 低于EMA21/55"
+      }
+    ],
+    "do_today": [
+      "保持 USD 账本防御姿态（cap=0.25，流动性 YELLOW），跟踪 QQQM 下一未跨越回撤档与 NQ 状态机",
+      "按独立 RMB v2.2 账本核对 70% A/H 红利底仓 + 13% 黄金(518880) + 12% 中韩半导体(513310 MA55/IOPV 门控) + 5% 日利（严禁跨账本混仓）",
+      "跟踪 12/17 ECB 决议、DTS Table II 现金流拆解与 SOFR-IORB 利差演进"
+    ],
+    "dont_today": [
+      "不在 NQ bearCount 3/3 且 DFII10 2.84% 高位时追高美股科技或手动加杠杆",
+      "不把 ON RRP < $10B 当作每日红/橙灯恐慌信号；不把 TGA 净增直接等同于准备金同额下降",
+      "不在 TV 黄金板 Danger 待核且大框架偏空时逆势追多 XAUUSD（区分 GC1! 期货溢价）"
+    ],
+    "legs": {
+      "rates_real_rate": {
+        "state": "BEAR",
+        "dfii10": 2.84,
+        "dfii10_date": "2026-12-18",
+        "fed_upper": 4.25
+      },
+      "dollar_dxy": {
+        "state": "BEAR",
+        "dxy": 106.145,
+        "dtwexbgs": 125.8799
+      },
+      "liquidity_v12": {
+        "state": "WARN",
+        "liq_state": "YELLOW",
+        "label": "黄灯·7d TGA净抽水偏紧"
+      },
+      "vol_breadth": {
+        "state": "BEAR",
+        "vix": 17.0,
+        "qqqm": 279.21,
+        "rsp": 214.79
+      }
+    },
+    "macro_framework": {
+      "name": "美元利率死亡循环",
+      "soft_landing_condition": "实际利率(DFII10)下行 + 美元(DXY)下行",
+      "soft_landing_met": false,
+      "key_levels": {
+        "DFII10": {
+          "current": 2.84,
+          "watch_support": 2.5,
+          "stress_ceil": 2.85
+        },
+        "DXY": {
+          "current": 106.145,
+          "watch_break": 104.0,
+          "stress_ceil": 106.5
+        },
+        "VIX": {
+          "current": 17.0,
+          "calm_below": 20.0,
+          "stress_above": 25.0
+        },
+        "US10Y_FRED": {
+          "current": 4.98,
+          "stress_ceil": 5.0
+        }
+      }
+    },
+    "gold_stance": "中性偏空/等回抽 (受实际利率2.84%+强美元106.14压制，不追高)",
+    "revision_log": [
+      {
+        "version": "2026-12-22.v3",
+        "ts": "2026-12-22T00:39:04Z",
+        "note": "实时状态：risk_off/defend cap=0.25；流动性v1.2=YELLOW (7d ΔTGA +90.29B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
+      }
+    ]
+  },
+  "module2_liquidity_v12": {
+    "version": "v1.2-calibrated",
+    "state": "YELLOW",
+    "label": "黄灯·7d TGA净抽水偏紧",
+    "r0_fail_closed": false,
+    "missing_fields": [],
+    "sofr_date": "2026-12-18",
+    "sofr_median": 4.18,
+    "sofr_p99": 4.24,
+    "effr_median": 4.14,
+    "effr_p99": 4.2,
+    "effr_vol_bn": 86,
+    "iorb": 4.15,
+    "srf_date": "2026-12-21",
+    "srf_accepted_bn": 0.002,
+    "srf_cap_rate": 4.25,
+    "srf_daily_history": [
+      {
+        "date": "2026-12-21",
+        "ops": [
+          {
+            "term": "Overnight",
+            "acc_usd": 0.0,
+            "sub_usd": 0.0,
+            "mat_date": "2026-12-22"
+          },
+          {
+            "term": "Overnight",
+            "acc_usd": 2000000.0,
+            "sub_usd": 2000000.0,
+            "mat_date": "2026-12-22"
+          }
+        ],
+        "total_acc_usd": 2000000.0,
+        "total_sub_usd": 2000000.0,
+        "net_change_m": -1000.0,
+        "total_acc_m": 2.0
+      },
+      {
+        "date": "2026-12-18",
+        "ops": [
+          {
+            "term": "Overnight",
+            "acc_usd": 1000000000.0,
+            "sub_usd": 1000000000.0,
+            "mat_date": "2026-12-21"
+          },
+          {
+            "term": "Overnight",
+            "acc_usd": 2000000.0,
+            "sub_usd": 2000000.0,
+            "mat_date": "2026-12-21"
+          }
+        ],
+        "total_acc_usd": 1002000000.0,
+        "total_sub_usd": 1002000000.0,
+        "net_change_m": 1001.0,
+        "total_acc_m": 1002.0
+      },
+      {
+        "date": "2026-12-17",
+        "ops": [
+          {
+            "term": "Overnight",
+            "acc_usd": 0.0,
+            "sub_usd": 0.0,
+            "mat_date": "2026-12-18"
+          },
+          {
+            "term": "Overnight",
+            "acc_usd": 1000000.0,
+            "sub_usd": 1000000.0,
+            "mat_date": "2026-12-18"
+          }
+        ],
+        "total_acc_usd": 1000000.0,
+        "total_sub_usd": 1000000.0,
+        "net_change_m": 0.0,
+        "total_acc_m": 1.0
+      },
+      {
+        "date": "2026-12-16",
+        "ops": [
+          {
+            "term": "Overnight",
+            "acc_usd": 0.0,
+            "sub_usd": 0.0,
+            "mat_date": "2026-12-17"
+          },
+          {
+            "term": "Overnight",
+            "acc_usd": 1000000.0,
+            "sub_usd": 1000000.0,
+            "mat_date": "2026-12-17"
+          }
+        ],
+        "total_acc_usd": 1000000.0,
+        "total_sub_usd": 1000000.0,
+        "net_change_m": 1.0,
+        "total_acc_m": 1.0
+      },
+      {
+        "date": "2026-12-15",
+        "ops": [
+          {
+            "term": "Overnight",
+            "acc_usd": 0.0,
+            "sub_usd": 0.0,
+            "mat_date": "2026-12-16"
+          },
+          {
+            "term": "Overnight",
+            "acc_usd": 0.0,
+            "sub_usd": 0.0,
+            "mat_date": "2026-12-16"
+          }
+        ],
+        "total_acc_usd": 0.0,
+        "total_sub_usd": 0.0,
+        "net_change_m": null,
+        "total_acc_m": 0.0
+      }
+    ],
+    "srf_yoy_same_day": "YoY 2025-12-22: $0.0M (NY Fed 官方)",
+    "funding_progression": [
+      {
+        "date": "2026-12-14",
+        "sofr_median": 4.14,
+        "sofr_p99": 4.22,
+        "sofr_vol_bn": 3270,
+        "effr_median": 4.14,
+        "effr_p99": 4.2,
+        "effr_vol_bn": 87,
+        "iorb": 4.15,
+        "sofr_minus_iorb_bp": -1,
+        "p99_minus_iorb_bp": 7,
+        "p99_minus_med_bp": 8,
+        "srf_acc_m": null,
+        "srf_net_chg_m": null
+      },
+      {
+        "date": "2026-12-15",
+        "sofr_median": 4.2,
+        "sofr_p99": 4.27,
+        "sofr_vol_bn": 3336,
+        "effr_median": 4.14,
+        "effr_p99": 4.2,
+        "effr_vol_bn": 87,
+        "iorb": 4.15,
+        "sofr_minus_iorb_bp": 5,
+        "p99_minus_iorb_bp": 12,
+        "p99_minus_med_bp": 7,
+        "srf_acc_m": 0.0,
+        "srf_net_chg_m": null
+      },
+      {
+        "date": "2026-12-16",
+        "sofr_median": 4.18,
+        "sofr_p99": 4.25,
+        "sofr_vol_bn": 3297,
+        "effr_median": 4.14,
+        "effr_p99": 4.2,
+        "effr_vol_bn": 82,
+        "iorb": 4.15,
+        "sofr_minus_iorb_bp": 3,
+        "p99_minus_iorb_bp": 10,
+        "p99_minus_med_bp": 7,
+        "srf_acc_m": 1.0,
+        "srf_net_chg_m": 1.0
+      },
+      {
+        "date": "2026-12-17",
+        "sofr_median": 4.17,
+        "sofr_p99": 4.24,
+        "sofr_vol_bn": 3257,
+        "effr_median": 4.14,
+        "effr_p99": 4.2,
+        "effr_vol_bn": 88,
+        "iorb": 4.15,
+        "sofr_minus_iorb_bp": 2,
+        "p99_minus_iorb_bp": 9,
+        "p99_minus_med_bp": 7,
+        "srf_acc_m": 1.0,
+        "srf_net_chg_m": 0.0
+      },
+      {
+        "date": "2026-12-18",
+        "sofr_median": 4.18,
+        "sofr_p99": 4.24,
+        "sofr_vol_bn": 3266,
+        "effr_median": 4.14,
+        "effr_p99": 4.2,
+        "effr_vol_bn": 86,
+        "iorb": 4.15,
+        "sofr_minus_iorb_bp": 3,
+        "p99_minus_iorb_bp": 9,
+        "p99_minus_med_bp": 6,
+        "srf_acc_m": 1002.0,
+        "srf_net_chg_m": 1001.0
+      }
+    ],
+    "funding_progression_summary": "12-15: +5/+12bp -> 12-16: +3/+10bp -> 12-17: +2/+9bp -> 12-18: +3/+9bp",
+    "on_rrp_date": "2026-12-21",
+    "on_rrp_bn": 0.296,
+    "on_rrp_footnote": "低于 100 亿美元为缓冲见底常态，不参与每日松紧状态切换",
+    "tga_date": "2026-12-18",
+    "tga_close_bn": 901.73,
+    "tga_7d_delta_bn": 90.291,
+    "tga_7d_ref_date": "2026-12-11",
+    "tga_1d_delta_bn": -1.2,
+    "dts_attribution": {
+      "date": "2026-12-18",
+      "source": "Treasury DTS Table II (Deposits & Withdrawals of Operating Cash)",
+      "daily": {
+        "delta_tga_bn": -1.2,
+        "corp_income_tax_bn": 0.388,
+        "net_treasury_issuance_bn": -1.254,
+        "coupon_interest_bn": -0.014,
+        "other_taxes_outlays_bn": -0.32
+      },
+      "weekly_7d": {
+        "ref_date": "2026-12-11",
+        "end_date": "2026-12-18",
+        "delta_tga_bn": 90.291,
+        "corp_income_tax_bn": 76.861,
+        "net_treasury_issuance_bn": 32.023,
+        "coupon_interest_bn": -6.858,
+        "other_taxes_outlays_bn": -11.735
+      },
+      "caveat": "TGA 净增不等于银行准备金同额下降"
+    },
+    "debt_ceiling": {
+      "date": "2026-12-18",
+      "statutory_limit_bn": 41104.0,
+      "debt_subject_to_limit_bn": 40655.53,
+      "remaining_headroom_bn": 448.47,
+      "est_x_date": "2027-02-16 (参考估算)",
+      "source": "Treasury DTS Table III-C"
+    },
+    "in_gse_window": true,
+    "is_corp_tax_window": false,
+    "rmp_ops": "常规公开市场操作，无异常RMP扩张",
+    "rules": [
+      {
+        "id": "R0",
+        "name": "Fail-Closed Gate",
+        "triggered": false,
+        "detail": "SRF, SOFR, 7d ΔTGA 均已到位"
+      },
+      {
+        "id": "R1",
+        "name": "SRF Usage Spike (> $10B)",
+        "triggered": false,
+        "detail": "SRF=$0.002B vs 上限4.25%"
+      },
+      {
+        "id": "R2",
+        "name": "SOFR Median >= SRF Cap",
+        "triggered": false,
+        "detail": "SOFR=4.18% vs 4.25%"
+      },
+      {
+        "id": "R3",
+        "name": "SOFR p99 Tail (> cap + 5bp)",
+        "triggered": false,
+        "detail": "p99=4.24% vs 4.30%"
+      },
+      {
+        "id": "R4",
+        "name": "ON RRP Background Footnote (<$10B)",
+        "triggered": false,
+        "detail": "ON RRP=$0.296B (低于100亿美元为缓冲见底常态，不参与每日松紧状态切换)"
+      },
+      {
+        "id": "R5",
+        "name": "7d Weekly ΔTGA Drain (> +$50B)",
+        "triggered": true,
+        "detail": "7日净变化=+90.29B (2026-12-11→2026-12-18)；单日参考-1.20B"
+      },
+      {
+        "id": "R6",
+        "name": "Tax / Auction Settlement Calendar",
+        "triggered": false,
+        "detail": "12/15-16企业税+10Y/30Y美债交割窗 (日历观察)"
+      },
+      {
+        "id": "R7",
+        "name": "GSE 15th-25th Buffer Window",
+        "triggered": true,
+        "detail": "12/22 处于GSE 15-25日资金回流喘息窗"
+      },
+      {
+        "id": "R8",
+        "name": "Auction Tail > 2bp",
+        "triggered": false,
+        "detail": "12/8 10Y stop-through -0.5bp (无>2bp尾部)"
+      }
+    ],
+    "r1_r2_r3_verdict": [
+      {
+        "rule": "R1 (SRF用量)",
+        "value": "$0.002B",
+        "threshold": "> $10B",
+        "pass": true
+      },
+      {
+        "rule": "R2 (SOFR中位)",
+        "value": "4.18%",
+        "threshold": ">= 4.25%",
+        "pass": true
+      },
+      {
+        "rule": "R3 (SOFR p99)",
+        "value": "4.24%",
+        "threshold": "> 4.30%",
+        "pass": true
+      }
+    ],
+    "auctions": [
+      {
+        "date": "2026-12-08",
+        "security": "10Y Reopening ($39B)",
+        "high_yield": 4.977,
+        "wi_yield": 4.982,
+        "tail_bp": -0.5,
+        "tail_gt_2bp": false,
+        "settle_date": "2026-12-15"
+      },
+      {
+        "date": "2026-12-10",
+        "security": "30Y Reopening ($22B)",
+        "high_yield": 5.3,
+        "wi_yield": null,
+        "tail_bp": null,
+        "tail_gt_2bp": false,
+        "settle_date": "2026-12-15"
+      }
+    ],
+    "notes": [
+      "ON RRP ($0.296B) < $10B 为缓冲见底常态，已移作背景脚注",
+      "TGA 净增不等于银行准备金同额下降",
+      "eSLR = structural buffer (非短期信号)",
+      "GSIB / Basel III Endgame = 2028时间表"
+    ],
+    "fx_bank_desk_overlay": {
+      "version": "v1.1",
+      "role": "READ_ONLY_PRECEDING_ANNOTATION",
+      "override_cap": false,
+      "override_hard_veto": false,
+      "state": "UNCONFIRMED_RALLY",
+      "label": "假反弹·汇率未确认",
+      "r0_fail_closed": false,
+      "beta_caution": false,
+      "missing_fields": [],
+      "headline": "SPY 5D +4.88% 走高，但 DXY 5D中位数仍强(106.14 / Med5 +0.60%)且 SOFR−IORB +3bp 偏紧，汇率未确认宽松。",
+      "fx_lead": {
+        "state": "USD_STRENGTHENING",
+        "label": "美元走强（5D中位数压制）",
+        "g3_confirmation": "G3 中位数共振走强 (EUR↓ / JPY↓)",
+        "dxy": {
+          "last": 106.145,
+          "ret_5d_pct": 0.21,
+          "med5_now": 106.145,
+          "med5_prev": 105.51,
+          "med5_ret_pct": 0.6,
+          "ma20": 105.0827,
+          "vs_ma20_pct": 1.01,
+          "spike_filtered": false
+        },
+        "eurusd": {
+          "last": 1.07,
+          "ret_5d_pct": -0.4,
+          "med5_now": 1.07,
+          "med5_prev": 1.0785,
+          "med5_ret_pct": -0.79,
+          "ma20": 1.0826,
+          "vs_ma20_pct": -1.16,
+          "spike_filtered": false
+        },
+        "usdjpy": {
+          "last": 161.786,
+          "ret_5d_pct": 0.01,
+          "med5_now": 161.786,
+          "med5_prev": 161.41,
+          "med5_ret_pct": 0.23,
+          "ma20": 160.7847,
+          "vs_ma20_pct": 0.62,
+          "spike_filtered": false
+        }
+      },
+      "fx_equity_beta": {
+        "window_days": 60,
+        "dxy_spy_corr_60d": -0.026,
+        "dxy_spy_beta_60d": -0.006,
+        "usdjpy_spy_corr_60d": 0.086,
+        "eurusd_spy_corr_60d": -0.182,
+        "obs": 60,
+        "contamination_level": "INDEPENDENT_FX_SIGNAL",
+        "contamination_label": "独立汇率信号（风险情绪污染低）"
+      },
+      "rates_curve": {
+        "dgs10": {
+          "last": 4.98,
+          "date": "2026-12-18",
+          "delta_5d_bp": 10.0
+        },
+        "dgs2": {
+          "last": 4.81,
+          "date": "2026-12-18",
+          "delta_5d_bp": 7.0
+        },
+        "dfii10": {
+          "last": 2.84,
+          "date": "2026-12-18",
+          "delta_5d_bp": 5.0
+        },
+        "curve_2s10s_bp": 17.0,
+        "yield_driver": "HAWKISH_REPRICING",
+        "yield_driver_cn": "短端鹰派重定价",
+        "bond_selloff": true
+      },
+      "equities": {
+        "spy": {
+          "last": 731.48,
+          "ret_5d_pct": 4.88,
+          "med5_now": 719.14,
+          "med5_prev": 705.29,
+          "med5_ret_pct": 1.96,
+          "ma20": 720.169,
+          "vs_ma20_pct": -0.14,
+          "spike_filtered": true
+        },
+        "qqqm": {
+          "last": 279.21,
+          "ret_5d_pct": 7.3,
+          "med5_now": 274.84,
+          "med5_prev": 263.72,
+          "med5_ret_pct": 4.22,
+          "ma20": 268.3865,
+          "vs_ma20_pct": 2.4,
+          "spike_filtered": true
+        },
+        "equity_up": true,
+        "equity_down": false
+      },
+      "funding": {
+        "sofr_minus_iorb_bp": 3,
+        "funding_tight": true
+      },
+      "forward_calendar": {
+        "horizon_days": 14,
+        "as_of": "2026-12-22",
+        "net_forward_bias": "MIXED_TWO_WAY",
+        "net_forward_label": "先松后紧 / 双向博弈",
+        "events": [
+          {
+            "window": "GSE 15-25日资金回流窗",
+            "range": "12-22 → 12-25",
+            "status": "ACTIVE",
+            "bias": "EASING",
+            "note": "房利美/房地美本息资金回流货币市场，阶段性缓解回购压力"
+          },
+          {
+            "window": "年末 G-SIB 缩表窗口",
+            "range": "12-26 → 12-31",
+            "status": "T+4",
+            "bias": "TIGHTENING",
+            "note": "大型银行年末/季末控制资产负债表规模，回购利差与美元融资易阶段性走紧"
+          }
+        ]
+      },
+      "governance": {
+        "cross_market_scope": "USD_LEDGER_ONLY",
+        "cross_market_note": "仅作用于 USD 账本观察；与 RMB/A-H 红利 v2.2 物理隔离，不将发达市场宏观-股指映射外推至新兴/A股",
+        "theory_sign_locks": {
+          "DXY_to_USD_liquidity": -1,
+          "SOFR_IORB_to_USD_liquidity": -1,
+          "DFII10_to_equity_valuation": -1
+        },
+        "sign_lock_note": "强制理论符号锁定（非负经济先验），禁止黑盒反向拟合"
+      },
+      "unobservable_plumbing": {
+        "fx_forward_hedging": "灰灯 / 免费源不可直接观测（定性校验：债跌时需警惕机构平仓美元空头对冲盘引发的名义美元敞口错配）",
+        "xccy_basis_3m": "灰灯 / 需付费终端（当前以 SOFR−IORB + G3 5D中位数汇率共振作为免费先行代理层）"
+      }
+    }
+  },
+  "module3_fed_treasury": {
+    "releases": [
+      {
+        "id": "FED-20261209",
+        "source": "Fed Board",
+        "date": "2026-12-09",
+        "title": "FOMC加息25bp至4.00%-4.25% (一致通过)，IORB上调至4.15%",
+        "dedup_hash": "fomc-20261209-425"
+      },
+      {
+        "id": "TREAS-20261210",
+        "source": "US Treasury / FSOC",
+        "date": "2026-12-10",
+        "title": "FSOC发布2026年度报告及非银金融机构指定新指引",
+        "dedup_hash": "fsoc-20261210"
+      },
+      {
+        "id": "TREAS-20261215",
+        "source": "US Treasury",
+        "date": "2026-12-15",
+        "title": "发布10月TIC国际资本流动数据；10Y/30Y再融资债券同日交割",
+        "dedup_hash": "treas-tic-20261215"
+      },
+      {
+        "id": "NYFED-20261215",
+        "source": "NY Fed",
+        "date": "2026-12-15",
+        "title": "SRF(净到期口径) 0.002B (上限4.25%), SOFR-IORB(12-15: +5/+12bp -> 12-16: +3/+10bp -> 12-17: +2/+9bp -> 12-18: +3/+9bp), 7d ΔTGA +90.29B",
+        "dedup_hash": "nyfed-ops-20261215"
+      }
+    ],
+    "fred_snapshot": {
+      "DFII10": 2.84,
+      "DFII10_date": "2026-12-18",
+      "DTWEXBGS": 125.8799,
+      "DTWEXBGS_date": "2026-12-18",
+      "RRPONTSYD_bn": 0.296,
+      "RRPONTSYD_date": "2026-12-21"
+    },
+    "fed_hawk_dove": {
+      "source_url": "https://driven.ai/board/fed-hawk-dove",
+      "upstream_source": "ocmacro.com/dashboard/fed (MacroMargin) + Polymarket",
+      "updated_at_utc": "2026-12-17T05:45:00Z",
+      "as_of_date": "2026-12-15",
+      "index": 3.1,
+      "index_delta_since_fomc": -0.08,
+      "fomc_meeting_1209_index": 3.18,
+      "label": "Hawkish (偏鹰派)",
+      "flow_recent_remarks": 2.6,
+      "flow_delta": -0.02,
+      "dispersion_std": 1.59,
+      "dispersion_delta": -0.01,
+      "official_risk_balance": 2.7,
+      "official_risk_delta": -0.01,
+      "risk_interpretation": ">0 更担忧通胀上行风险",
+      "recent_changes": [
+        {
+          "date": "12-09",
+          "delta": -0.07
+        },
+        {
+          "date": "12-10",
+          "delta": -0.02
+        },
+        {
+          "date": "12-11",
+          "delta": -0.01
+        },
+        {
+          "date": "12-13",
+          "delta": 0.0
+        },
+        {
+          "date": "12-14",
+          "delta": 0.0
+        },
+        {
+          "date": "12-15",
+          "delta": 0.01
+        }
+      ],
+      "polymarket_jan27": {
+        "saved_date": "2026-12-17",
+        "meeting_date": "2027-01-27",
+        "hike_25bp_pct": 78.5,
+        "hold_pct": 19.5,
+        "hike_50bp_pct": 1.3,
+        "cut_50bp_pct": 0.8,
+        "cut_25bp_pct": 0.4,
+        "weighted_exp_bp": 20
+      },
+      "driven_effr_note": "Driven 显示 EFFR 3.88% 为 11 月均值（不含 12/9 加息），Muse 主口径仍以 NY Fed 实时 4.14% (12/15) 为准",
+      "methodology": {
+        "scale": "-10 (鸽) 至 +10 (鹰)",
+        "method": "AI 辅助逐句分析官员演讲、采访、证词及新闻发布会，按投票权与职位加权；dispersion 为读数标准差（非点阵图分歧）",
+        "caveat": "研究版文本基调指标，非利率预测；上游未披露具体权重系数与完整数学公式"
+      },
+      "status": "READ_ONLY_REFERENCE"
+    },
+    "look_ahead_levels": [
+      "今日 12/16 08:30 ET: 美国11月零售销售 (预期 0% MoM)",
+      "明日 12/17: 欧洲央行(ECB)利率决议",
+      "资金面关口: 7d ΔTGA +90.29B (警戒 >+$50B)；债务上限剩余 $448.47B (预计 X-date 2027-02-16)",
+      "利率关口: DFII10 2.50%–2.85%区间；10Y美债 5.00%心理关口"
+    ]
+  },
+  "module4_merrill_clock": {
+    "us": {
+      "growth_score": 0.45,
+      "inflation_score": 0.65,
+      "quadrant": "Overheat (过热/晚周期紧缩)",
+      "basis_label": "已公布实际值(2026-11 CPI 3.7% / ISM 55.4) + 12/9 FOMC加息至4.25%"
+    },
+    "china": {
+      "growth_score": -0.25,
+      "inflation_score": -0.35,
+      "quadrant": "Recession / Weak Recovery (弱复苏偏通缩)",
+      "basis_label": "已公布实际值(2026-11 CPI 0.6% / 社零 0.5% / 固投 -8.9% / 综合PMI 50.0)"
+    },
+    "gold_stance_note": "黄金姿态不独立发令，直接服从 desk_data: 中性偏空/等回抽 (受实际利率2.84%+强美元106.14压制，不追高)",
+    "history_log": [
+      {
+        "date": "2026-12-16",
+        "us": "Overheat",
+        "china": "Recession/Weak Recovery",
+        "note": "12/9 FOMC加息后美债实际利率维持2.78%高位；中国内需仍偏弱。"
+      }
+    ]
+  },
+  "module5_btc_3layer": {
+    "note": "纯状态输出，不生成交易信号",
+    "btc_price_usd": 44954.3,
+    "layer1_rates": {
+      "state": "STRESS",
+      "spread_10y_1y_bp": 24.0,
+      "spread_20d_chg_bp": -18.0,
+      "dgs1_20d_chg_bp": 12.0,
+      "date": "2026-12-18"
+    },
+    "layer2_manual_events": {
+      "schema": "manual_json_ttl_decay_only",
+      "active_events": [
+        {
+          "event_id": "EVT-FOMC-1209",
+          "label": "FOMC 12/9 加息25bp至4.25%",
+          "polarity": "BEARISH_LIQ",
+          "weight": 0.8,
+          "created": "2026-12-09",
+          "ttl_days": 14,
+          "days_elapsed": 7,
+          "decayed_weight": 0.4
+        }
+      ]
+    },
+    "layer3_etf_flows": {
+      "source": "Farside Investors",
+      "latest_date": "2026-12-18",
+      "lag_days": 2,
+      "status": "PRELIM (12/14-15 ARKB待核)",
+      "latest_total_m": 12.6,
+      "latest_ibit_m": 18.6,
+      "sum_5d_m": -902.4,
+      "sum_dec7_11_m": 357.3,
+      "outflows_dec7_11": "2/5",
+      "reconciliation_note": "口径对账：12/7–12/11 已FINAL窗口为 +$357.3M (+5.71亿, 2/5日流出)；计入12/14(-289.0M)与12/15(-250.8M)后，12/9–12/15 五日转为 -$902.4M (4/5日流出，注12/14-15 ARKB仍为'-'待核)。",
+      "trigger_5d_lt_neg1b": false,
+      "outflow_streak_days": 0,
+      "trigger_streak_ge_4d": false,
+      "z120": "待核 (样本<120个交易日)",
+      "ibit_basis_unwind_warning": false,
+      "recent_flows": [
+        {
+          "date": "2026-12-10",
+          "total": -40.8,
+          "ibit": 40.8,
+          "fbtc": -41.2,
+          "arkb": 0.0,
+          "status": "FINAL"
+        },
+        {
+          "date": "2026-12-11",
+          "total": -197.2,
+          "ibit": -75.8,
+          "fbtc": -121.4,
+          "arkb": 0.0,
+          "status": "FINAL"
+        },
+        {
+          "date": "2026-12-14",
+          "total": -293.2,
+          "ibit": -153.9,
+          "fbtc": -115.4,
+          "arkb": -4.2,
+          "status": "FINAL"
+        },
+        {
+          "date": "2026-12-15",
+          "total": -250.8,
+          "ibit": -140.7,
+          "fbtc": -111.4,
+          "arkb": 0.0,
+          "status": "待核 / EX_TBIT"
+        },
+        {
+          "date": "2026-12-16",
+          "total": -281.6,
+          "ibit": -120.8,
+          "fbtc": -137.9,
+          "arkb": 0.0,
+          "status": "待核 / EX_TBIT"
+        },
+        {
+          "date": "2026-12-17",
+          "total": -89.4,
+          "ibit": -36.4,
+          "fbtc": -33.0,
+          "arkb": 0.0,
+          "status": "待核 / EX_TBIT"
+        },
+        {
+          "date": "2026-12-18",
+          "total": 12.6,
+          "ibit": 18.6,
+          "fbtc": 3.0,
+          "arkb": 0.0,
+          "status": "待核 / EX_TBIT"
+        }
+      ]
+    }
+  },
+  "module6_tv_superboards": {
+    "as_of_utc": "2026-12-16T00:31:53Z",
+    "source": "Gmail (alerts@alpha-tradingview.com)",
+    "boards": [
+      {
+        "id": "SB-01",
+        "name": "NQ Multi-Timeframe State Machine + Liquidity Filter",
+        "status": "ACTIVE",
+        "timestamp_utc": "2026-12-16T00:31:53Z",
+        "stale": false,
+        "headline": "NQ MIXED-WAIT: below EMA 21/55, RSI 26.4/34.4/38.9 — bearCount 3 of 3, dollar loose",
+        "signal": "MIXED-WAIT",
+        "metrics": {
+          "nq_15m_close": 25875.0,
+          "ema21": 26103.49,
+          "ema55": 26226.96,
+          "rsi14_15m_1h_4h": [
+            26.42,
+            34.4,
+            38.88
+          ],
+          "bear_count": "3/3",
+          "bull_count": "0/3",
+          "dxy": 105.809,
+          "dxy_12bar_1h_chg_pct": -0.28,
+          "adx_15m": 19.6,
+          "es": 6936.75,
+          "rty": 2599.2,
+          "soxx": 128.4
+        },
+        "setup_note": "Resting NQ1! short setup (2026-12-15T19:43Z): 15m close < 26243.5, stop 26388, target 25954.4 (R:R 2.0). Next macro test: Retail Sales Wed Dec 16 08:30 ET (est 0% MoM).",
+        "url": "https://alpha.tradingview.com/dashboards/0c9cdf82-03e7-40e7-846b-03445109337d"
+      },
+      {
+        "id": "SB-02",
+        "name": "总叙事输入板 — 脚本原料",
+        "status": "ACTIVE",
+        "timestamp_utc": "2026-12-16T00:31:44Z",
+        "stale": false,
+        "headline": "原料端：利率高位、广度集中、波动率抬升——压制组合未解",
+        "signal": "SUPPRESSIVE / RISK-OFF BIAS",
+        "metrics": {
+          "us10y": 4.823,
+          "us10y_1w_bp": -14.0,
+          "us30y": 5.223,
+          "spread_2s10s_bp": 15.1,
+          "policy_rate": 4.25,
+          "spy": 688.57,
+          "rsp": 207.44,
+          "iwm": 256.57,
+          "qqq": 626.53,
+          "vix": 25.39,
+          "move": 92.59,
+          "gold_tv": 3695.0,
+          "silver_tv": 42.555,
+          "copper_tv": 5.397,
+          "dxy_tv": 105.809
+        },
+        "setup_note": "仅提供原料对照，最终结论以desk_data及TradingView核心指标为准。",
+        "url": "https://alpha.tradingview.com/dashboards/75a65b0d-30e7-483f-9ed0-daaa849d5da2"
+      },
+      {
+        "id": "SB-03",
+        "name": "黄金分析 — XAUUSD",
+        "status": "ACTIVE",
+        "timestamp_utc": "2026-12-16T00:29:02Z",
+        "stale": false,
+        "headline": "XAUUSD 现货 vs GC1! 期货($3639.9，约+$19溢价)；已注入 desk_data 宏观层 → Macro Danger: HIGH (3/3 压制)（DFII10 2.84%≥2.2%、DXY 106.145≥105、LIQ YELLOW）。",
+        "signal": "NO LONG / SHORT PULLBACK 3721.9",
+        "metrics": {
+          "xauusd_spot_tv": 3713.5,
+          "gc1_short_entry": 3721.9,
+          "gc1_stop": 3740.3,
+          "gc1_t1": 3696.24,
+          "gc1_t2": 3673.3,
+          "adx_1h": 13.2,
+          "val": 3719.98,
+          "poc": 3800.59,
+          "danger_score": "待核 (宏观层缺失)",
+          "macro_danger": "HIGH (3/3 压制)",
+          "macro_drivers": "DFII10 2.84%≥2.2% / DXY 106.145≥105 / LIQ YELLOW"
+        },
+        "setup_note": "Danger分数无法计算；黄金总姿态仍以desk_data为准，本板仅作执行层参考。注意区分XAUUSD现货与GC1!期货（约~$19溢价口径差）。",
+        "url": "https://alpha.tradingview.com/dashboards/778c2bec-94bf-427e-b820-296a0713ad5b"
+      },
+      {
+        "id": "SB-04",
+        "name": "NVDA — Trade Plan (第二意见)",
+        "status": "ACTIVE",
+        "timestamp_utc": "2026-12-16T00:12:29Z",
+        "stale": false,
+        "headline": "No clean NVDA trade — nothing pays 1:1, so wait for a bounce into 152.55",
+        "signal": "NO TRADE / BEARISH (1D Strong Sell)",
+        "metrics": {
+          "close": 119.22,
+          "post_market": 119.81,
+          "chg_pct": -3.56,
+          "ema20": 143.3,
+          "ema50": 168.92,
+          "sma200": 199.65,
+          "adx": 44.8,
+          "rsi14": 29.42,
+          "bearish_bos": 124.5,
+          "nearest_support": 119.11,
+          "poc": 209.72,
+          "best_rr": "0.2:1"
+        },
+        "setup_note": "作为US Stocks Layer的第二意见参考；1D Strong Sell (16/26 Sell)，跌破124.50 BOS后处于超卖区。",
+        "url": "https://alpha.tradingview.com/dashboards/b402b58c-9916-44f5-9bd1-3bd91954885c"
+      },
+      {
+        "id": "SB-05",
+        "name": "自选列表复盘 — 12 个标的",
+        "status": "ACTIVE",
+        "timestamp_utc": "2026-12-15T15:02:38Z",
+        "stale": false,
+        "headline": "META 是唯一 Buy，TSLA 单日 +3.92% 属个股逆势反弹，NVDA 距 124.5 仅 1.08%",
+        "signal": "SELECTIVE (META Buy, 10/12 Sell)",
+        "metrics": {
+          "buy_count": 2,
+          "sell_count": 10,
+          "top_3": [
+            "META (668.8, Buy)",
+            "TSLA (376.8, +3.92%)",
+            "NVDA (123.17->119.22, Sell)"
+          ],
+          "btcusdt_tv": 45067.56,
+          "ethusdt_tv": 1390.14
+        },
+        "setup_note": "盘前12标的扫描，最新一封为2026-12-15 15:02Z（美东开盘前）。",
+        "url": "https://alpha.tradingview.com/dashboards/a19b4d8c-45a2-42cc-9fd2-9b6052eea113"
+      },
+      {
+        "id": "SB-06",
+        "name": "美股广度与板块轮动板",
+        "status": "ACTIVE",
+        "source": "AUTO_SYNTH (Yahoo)",
+        "timestamp_utc": "2026-12-22T00:39:04Z",
+        "signal": "NARROW_LEADERSHIP",
+        "headline": "RSP/SPY=0.2936（20D等权相对强弱 -2.50%）；XLK 20D +13.14% vs IWM +4.28%。",
+        "metrics": {
+          "rsp_spy_ratio": 0.2936,
+          "xlk_20d_pct": "+13.14%",
+          "iwm_20d_pct": "+4.28%"
+        }
+      },
+      {
+        "id": "SB-07",
+        "name": "美债曲线与实际利率板",
+        "status": "ACTIVE",
+        "source": "AUTO_SYNTH (FRED)",
+        "timestamp_utc": "2026-12-22T00:39:04Z",
+        "signal": "BEAR_STEEPEN_HIGH_REAL",
+        "headline": "DFII10=2.84% 高位压制估值；10Y-2Y=+17bp，10Y-1Y=+24bp（DGS10 4.98% / DGS2 4.81%）。",
+        "metrics": {
+          "dfii10_real": "2.84%",
+          "spread_10y_2y": "+17bp",
+          "spread_10y_1y": "+24bp"
+        }
+      },
+      {
+        "id": "SB-08",
+        "name": "美元与外汇动量板",
+        "status": "ACTIVE",
+        "source": "AUTO_SYNTH (Yahoo+FRED)",
+        "timestamp_utc": "2026-12-22T00:39:04Z",
+        "signal": "STRONG_USD_PRESSURE",
+        "headline": "DXY=106.145 维持强势；广义美元 DTWEXBGS=125.88；USD/JPY=161.79，USD/CNY=6.7。",
+        "metrics": {
+          "dxy_spot": 106.145,
+          "usd_jpy": 161.79,
+          "usd_cny": 6.7
+        }
+      },
+      {
+        "id": "SB-09",
+        "name": "BTC 链上与衍生品板",
+        "status": "ACTIVE",
+        "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
+        "timestamp_utc": "2026-12-22T00:39:04Z",
+        "signal": "BEAR_OUTFLOW",
+        "headline": "BTC $44,954；OKX 永续资金费率 -0.0012%；Deribit OI $715.5M；近5日现货 ETF 净流 $-902.4M（不含迁移期 TBIT）。",
+        "metrics": {
+          "okx_funding_8h": "-0.0012%",
+          "deribit_oi": "$715.5M",
+          "etf_5d_flow": "$-902.4M"
+        }
+      },
+      {
+        "id": "SB-10",
+        "name": "大宗商品与铜金比板",
+        "status": "ACTIVE",
+        "source": "AUTO_SYNTH (COMEX/NYMEX)",
+        "timestamp_utc": "2026-12-22T00:39:04Z",
+        "signal": "RISK_OFF_DEFENSIVE",
+        "headline": "COMEX 铜 $5.49/lb · 金 $3639.9/oz · 铜金比(×1000)=1.508；WTI 原油 $81.79/bbl（铜20D +0.2% vs 金20D +3.5%）。",
+        "metrics": {
+          "cu_au_x1000": 1.508,
+          "gc1_futures": "$3639.9",
+          "wti_crude": "$81.79"
+        }
+      }
+    ],
+    "active_count": 10,
+    "unconfigured_count": 0
+  },
+  "module7_us_stocks": {
+    "momentum_pool_count": 12,
+    "bands_36": [
+      {
+        "symbol": "NVDA",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 141.44,
+        "w52_high": 243.37,
+        "band_upper": 219.03,
+        "dist_pct": -35.42,
+        "in_watch_today": true,
+        "band_win_rate_20d": 55.2,
+        "baseline_win_rate_20d": 48.5,
+        "band_samples": 87,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "NVDA",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 141.44,
+        "w52_high": 243.37,
+        "band_upper": 194.7,
+        "dist_pct": -27.35,
+        "in_watch_today": true,
+        "band_win_rate_20d": 8.3,
+        "baseline_win_rate_20d": 48.5,
+        "band_samples": 12,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "NVDA",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 141.44,
+        "w52_high": 243.37,
+        "band_upper": 170.36,
+        "dist_pct": -16.98,
+        "in_watch_today": true,
+        "band_win_rate_20d": 12.5,
+        "baseline_win_rate_20d": 48.5,
+        "band_samples": 8,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "MSFT",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 458.76,
+        "w52_high": 559.15,
+        "band_upper": 503.24,
+        "dist_pct": -8.84,
+        "in_watch_today": true,
+        "band_win_rate_20d": 50.0,
+        "baseline_win_rate_20d": 45.9,
+        "band_samples": 124,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "MSFT",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 458.76,
+        "w52_high": 559.15,
+        "band_upper": 447.32,
+        "dist_pct": 2.56,
+        "in_watch_today": true,
+        "band_win_rate_20d": 93.2,
+        "baseline_win_rate_20d": 45.9,
+        "band_samples": 44,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "MSFT",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 458.76,
+        "w52_high": 559.15,
+        "band_upper": 391.4,
+        "dist_pct": 17.21,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 45.9,
+        "band_samples": 0,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GOOGL",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 290.16,
+        "w52_high": 408.61,
+        "band_upper": 367.75,
+        "dist_pct": -21.1,
+        "in_watch_today": true,
+        "band_win_rate_20d": 44.0,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 150,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GOOGL",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 290.16,
+        "w52_high": 408.61,
+        "band_upper": 326.89,
+        "dist_pct": -11.24,
+        "in_watch_today": true,
+        "band_win_rate_20d": 48.1,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 27,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GOOGL",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 290.16,
+        "w52_high": 408.61,
+        "band_upper": 286.03,
+        "dist_pct": 1.44,
+        "in_watch_today": true,
+        "band_win_rate_20d": 63.6,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 11,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSM",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 358.04,
+        "w52_high": 487.47,
+        "band_upper": 438.72,
+        "dist_pct": -18.39,
+        "in_watch_today": true,
+        "band_win_rate_20d": 63.4,
+        "baseline_win_rate_20d": 59.3,
+        "band_samples": 93,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSM",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 358.04,
+        "w52_high": 487.47,
+        "band_upper": 389.98,
+        "dist_pct": -8.19,
+        "in_watch_today": true,
+        "band_win_rate_20d": 44.4,
+        "baseline_win_rate_20d": 59.3,
+        "band_samples": 9,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSM",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 358.04,
+        "w52_high": 487.47,
+        "band_upper": 341.23,
+        "dist_pct": 4.93,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 59.3,
+        "band_samples": 1,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AAPL",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 342.01,
+        "w52_high": 360.83,
+        "band_upper": 324.75,
+        "dist_pct": 5.31,
+        "in_watch_today": false,
+        "band_win_rate_20d": 100.0,
+        "baseline_win_rate_20d": 64.5,
+        "band_samples": 28,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AAPL",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 342.01,
+        "w52_high": 360.83,
+        "band_upper": 288.66,
+        "dist_pct": 18.48,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 64.5,
+        "band_samples": 0,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AAPL",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 342.01,
+        "w52_high": 360.83,
+        "band_upper": 252.58,
+        "dist_pct": 35.41,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 64.5,
+        "band_samples": 0,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SPCX",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 151.77,
+        "w52_high": 225.64,
+        "band_upper": 203.08,
+        "dist_pct": -25.27,
+        "in_watch_today": true,
+        "band_win_rate_20d": 51.8,
+        "baseline_win_rate_20d": 50.4,
+        "band_samples": 110,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SPCX",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 151.77,
+        "w52_high": 225.64,
+        "band_upper": 180.51,
+        "dist_pct": -15.92,
+        "in_watch_today": true,
+        "band_win_rate_20d": 52.8,
+        "baseline_win_rate_20d": 50.4,
+        "band_samples": 108,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SPCX",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 151.77,
+        "w52_high": 225.64,
+        "band_upper": 157.95,
+        "dist_pct": -3.91,
+        "in_watch_today": true,
+        "band_win_rate_20d": 59.4,
+        "baseline_win_rate_20d": 50.4,
+        "band_samples": 96,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMZN",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 269.62,
+        "w52_high": 287.2,
+        "band_upper": 258.48,
+        "dist_pct": 4.31,
+        "in_watch_today": false,
+        "band_win_rate_20d": 73.0,
+        "baseline_win_rate_20d": 51.5,
+        "band_samples": 122,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMZN",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 269.62,
+        "w52_high": 287.2,
+        "band_upper": 229.76,
+        "dist_pct": 17.35,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 51.5,
+        "band_samples": 1,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMZN",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 269.62,
+        "w52_high": 287.2,
+        "band_upper": 201.04,
+        "dist_pct": 34.11,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 51.5,
+        "band_samples": 0,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "META",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 722.49,
+        "w52_high": 779.82,
+        "band_upper": 701.84,
+        "dist_pct": 2.94,
+        "in_watch_today": true,
+        "band_win_rate_20d": 52.1,
+        "baseline_win_rate_20d": 46.8,
+        "band_samples": 167,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "META",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 722.49,
+        "w52_high": 779.82,
+        "band_upper": 623.86,
+        "dist_pct": 15.81,
+        "in_watch_today": false,
+        "band_win_rate_20d": 86.8,
+        "baseline_win_rate_20d": 46.8,
+        "band_samples": 68,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "META",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 722.49,
+        "w52_high": 779.82,
+        "band_upper": 545.87,
+        "dist_pct": 32.36,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 46.8,
+        "band_samples": 0,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSLA",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 391.54,
+        "w52_high": 498.83,
+        "band_upper": 448.95,
+        "dist_pct": -12.79,
+        "in_watch_today": true,
+        "band_win_rate_20d": 45.0,
+        "baseline_win_rate_20d": 42.9,
+        "band_samples": 220,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSLA",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 391.54,
+        "w52_high": 498.83,
+        "band_upper": 399.06,
+        "dist_pct": -1.88,
+        "in_watch_today": true,
+        "band_win_rate_20d": 66.4,
+        "baseline_win_rate_20d": 42.9,
+        "band_samples": 140,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSLA",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 391.54,
+        "w52_high": 498.83,
+        "band_upper": 349.18,
+        "dist_pct": 12.13,
+        "in_watch_today": false,
+        "band_win_rate_20d": 100.0,
+        "baseline_win_rate_20d": 42.9,
+        "band_samples": 29,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMD",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 504.94,
+        "w52_high": 658.52,
+        "band_upper": 592.67,
+        "dist_pct": -14.8,
+        "in_watch_today": true,
+        "band_win_rate_20d": 61.2,
+        "baseline_win_rate_20d": 55.4,
+        "band_samples": 129,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMD",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 504.94,
+        "w52_high": 658.52,
+        "band_upper": 526.82,
+        "dist_pct": -4.15,
+        "in_watch_today": true,
+        "band_win_rate_20d": 68.4,
+        "baseline_win_rate_20d": 55.4,
+        "band_samples": 57,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMD",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 504.94,
+        "w52_high": 658.52,
+        "band_upper": 460.96,
+        "dist_pct": 9.54,
+        "in_watch_today": false,
+        "band_win_rate_20d": null,
+        "baseline_win_rate_20d": 55.4,
+        "band_samples": 3,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AVGO",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 399.79,
+        "w52_high": 495.0,
+        "band_upper": 445.5,
+        "dist_pct": -10.26,
+        "in_watch_today": true,
+        "band_win_rate_20d": 45.5,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 143,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AVGO",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 399.79,
+        "w52_high": 495.0,
+        "band_upper": 396.0,
+        "dist_pct": 0.96,
+        "in_watch_today": true,
+        "band_win_rate_20d": 42.9,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 105,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AVGO",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 399.79,
+        "w52_high": 495.0,
+        "band_upper": 346.5,
+        "dist_pct": 15.38,
+        "in_watch_today": false,
+        "band_win_rate_20d": 63.0,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 27,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "ORCL",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 120.98,
+        "w52_high": 250.25,
+        "band_upper": 225.22,
+        "dist_pct": -46.28,
+        "in_watch_today": true,
+        "band_win_rate_20d": 42.8,
+        "baseline_win_rate_20d": 38.1,
+        "band_samples": 194,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "ORCL",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 120.98,
+        "w52_high": 250.25,
+        "band_upper": 200.2,
+        "dist_pct": -39.57,
+        "in_watch_today": true,
+        "band_win_rate_20d": 41.1,
+        "baseline_win_rate_20d": 38.1,
+        "band_samples": 168,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "ORCL",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 120.98,
+        "w52_high": 250.25,
+        "band_upper": 175.17,
+        "dist_pct": -30.94,
+        "in_watch_today": true,
+        "band_win_rate_20d": 38.3,
+        "baseline_win_rate_20d": 38.1,
+        "band_samples": 120,
+        "last_date": "2026-12-21"
+      }
+    ],
+    "watch_today": [
+      {
+        "symbol": "NVDA",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 141.44,
+        "w52_high": 243.37,
+        "band_upper": 219.03,
+        "dist_pct": -35.42,
+        "in_watch_today": true,
+        "band_win_rate_20d": 55.2,
+        "baseline_win_rate_20d": 48.5,
+        "band_samples": 87,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "NVDA",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 141.44,
+        "w52_high": 243.37,
+        "band_upper": 194.7,
+        "dist_pct": -27.35,
+        "in_watch_today": true,
+        "band_win_rate_20d": 8.3,
+        "baseline_win_rate_20d": 48.5,
+        "band_samples": 12,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "NVDA",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 141.44,
+        "w52_high": 243.37,
+        "band_upper": 170.36,
+        "dist_pct": -16.98,
+        "in_watch_today": true,
+        "band_win_rate_20d": 12.5,
+        "baseline_win_rate_20d": 48.5,
+        "band_samples": 8,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "MSFT",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 458.76,
+        "w52_high": 559.15,
+        "band_upper": 503.24,
+        "dist_pct": -8.84,
+        "in_watch_today": true,
+        "band_win_rate_20d": 50.0,
+        "baseline_win_rate_20d": 45.9,
+        "band_samples": 124,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "MSFT",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 458.76,
+        "w52_high": 559.15,
+        "band_upper": 447.32,
+        "dist_pct": 2.56,
+        "in_watch_today": true,
+        "band_win_rate_20d": 93.2,
+        "baseline_win_rate_20d": 45.9,
+        "band_samples": 44,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GOOGL",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 290.16,
+        "w52_high": 408.61,
+        "band_upper": 367.75,
+        "dist_pct": -21.1,
+        "in_watch_today": true,
+        "band_win_rate_20d": 44.0,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 150,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GOOGL",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 290.16,
+        "w52_high": 408.61,
+        "band_upper": 326.89,
+        "dist_pct": -11.24,
+        "in_watch_today": true,
+        "band_win_rate_20d": 48.1,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 27,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GOOGL",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 290.16,
+        "w52_high": 408.61,
+        "band_upper": 286.03,
+        "dist_pct": 1.44,
+        "in_watch_today": true,
+        "band_win_rate_20d": 63.6,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 11,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSM",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 358.04,
+        "w52_high": 487.47,
+        "band_upper": 438.72,
+        "dist_pct": -18.39,
+        "in_watch_today": true,
+        "band_win_rate_20d": 63.4,
+        "baseline_win_rate_20d": 59.3,
+        "band_samples": 93,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSM",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 358.04,
+        "w52_high": 487.47,
+        "band_upper": 389.98,
+        "dist_pct": -8.19,
+        "in_watch_today": true,
+        "band_win_rate_20d": 44.4,
+        "baseline_win_rate_20d": 59.3,
+        "band_samples": 9,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SPCX",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 151.77,
+        "w52_high": 225.64,
+        "band_upper": 203.08,
+        "dist_pct": -25.27,
+        "in_watch_today": true,
+        "band_win_rate_20d": 51.8,
+        "baseline_win_rate_20d": 50.4,
+        "band_samples": 110,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SPCX",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 151.77,
+        "w52_high": 225.64,
+        "band_upper": 180.51,
+        "dist_pct": -15.92,
+        "in_watch_today": true,
+        "band_win_rate_20d": 52.8,
+        "baseline_win_rate_20d": 50.4,
+        "band_samples": 108,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SPCX",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 151.77,
+        "w52_high": 225.64,
+        "band_upper": 157.95,
+        "dist_pct": -3.91,
+        "in_watch_today": true,
+        "band_win_rate_20d": 59.4,
+        "baseline_win_rate_20d": 50.4,
+        "band_samples": 96,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "META",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 722.49,
+        "w52_high": 779.82,
+        "band_upper": 701.84,
+        "dist_pct": 2.94,
+        "in_watch_today": true,
+        "band_win_rate_20d": 52.1,
+        "baseline_win_rate_20d": 46.8,
+        "band_samples": 167,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSLA",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 391.54,
+        "w52_high": 498.83,
+        "band_upper": 448.95,
+        "dist_pct": -12.79,
+        "in_watch_today": true,
+        "band_win_rate_20d": 45.0,
+        "baseline_win_rate_20d": 42.9,
+        "band_samples": 220,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TSLA",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 391.54,
+        "w52_high": 498.83,
+        "band_upper": 399.06,
+        "dist_pct": -1.88,
+        "in_watch_today": true,
+        "band_win_rate_20d": 66.4,
+        "baseline_win_rate_20d": 42.9,
+        "band_samples": 140,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMD",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 504.94,
+        "w52_high": 658.52,
+        "band_upper": 592.67,
+        "dist_pct": -14.8,
+        "in_watch_today": true,
+        "band_win_rate_20d": 61.2,
+        "baseline_win_rate_20d": 55.4,
+        "band_samples": 129,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AMD",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 504.94,
+        "w52_high": 658.52,
+        "band_upper": 526.82,
+        "dist_pct": -4.15,
+        "in_watch_today": true,
+        "band_win_rate_20d": 68.4,
+        "baseline_win_rate_20d": 55.4,
+        "band_samples": 57,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AVGO",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 399.79,
+        "w52_high": 495.0,
+        "band_upper": 445.5,
+        "dist_pct": -10.26,
+        "in_watch_today": true,
+        "band_win_rate_20d": 45.5,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 143,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "AVGO",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 399.79,
+        "w52_high": 495.0,
+        "band_upper": 396.0,
+        "dist_pct": 0.96,
+        "in_watch_today": true,
+        "band_win_rate_20d": 42.9,
+        "baseline_win_rate_20d": 40.7,
+        "band_samples": 105,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "ORCL",
+        "tier": "T1 (-10%)",
+        "dd_pct": 10,
+        "price": 120.98,
+        "w52_high": 250.25,
+        "band_upper": 225.22,
+        "dist_pct": -46.28,
+        "in_watch_today": true,
+        "band_win_rate_20d": 42.8,
+        "baseline_win_rate_20d": 38.1,
+        "band_samples": 194,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "ORCL",
+        "tier": "T2 (-20%)",
+        "dd_pct": 20,
+        "price": 120.98,
+        "w52_high": 250.25,
+        "band_upper": 200.2,
+        "dist_pct": -39.57,
+        "in_watch_today": true,
+        "band_win_rate_20d": 41.1,
+        "baseline_win_rate_20d": 38.1,
+        "band_samples": 168,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "ORCL",
+        "tier": "T3 (-30%)",
+        "dd_pct": 30,
+        "price": 120.98,
+        "w52_high": 250.25,
+        "band_upper": 175.17,
+        "dist_pct": -30.94,
+        "in_watch_today": true,
+        "band_win_rate_20d": 38.3,
+        "baseline_win_rate_20d": 38.1,
+        "band_samples": 120,
+        "last_date": "2026-12-21"
+      }
+    ],
+    "vol21_ranking": [
+      {
+        "symbol": "AAPL",
+        "price": 342.01,
+        "eligible": true,
+        "ret_12_1m": 25.77,
+        "vol21": 23.01,
+        "score": 1.12
+      },
+      {
+        "symbol": "AMD",
+        "price": 504.94,
+        "eligible": true,
+        "ret_12_1m": 97.48,
+        "vol21": 104.43,
+        "score": 0.933
+      },
+      {
+        "symbol": "AMZN",
+        "price": 269.62,
+        "eligible": true,
+        "ret_12_1m": 6.32,
+        "vol21": 35.42,
+        "score": 0.179
+      },
+      {
+        "symbol": "TSM",
+        "price": 358.04,
+        "eligible": true,
+        "ret_12_1m": 7.33,
+        "vol21": 78.99,
+        "score": 0.093
+      },
+      {
+        "symbol": "MSFT",
+        "price": 458.76,
+        "eligible": true,
+        "ret_12_1m": -0.48,
+        "vol21": 38.7,
+        "score": -0.012
+      },
+      {
+        "symbol": "AVGO",
+        "price": 399.79,
+        "eligible": true,
+        "ret_12_1m": -12.86,
+        "vol21": 76.25,
+        "score": -0.169
+      },
+      {
+        "symbol": "NVDA",
+        "price": 141.44,
+        "eligible": true,
+        "ret_12_1m": -33.66,
+        "vol21": 130.59,
+        "score": -0.258
+      },
+      {
+        "symbol": "META",
+        "price": 722.49,
+        "eligible": true,
+        "ret_12_1m": -15.66,
+        "vol21": 49.36,
+        "score": -0.317
+      },
+      {
+        "symbol": "GOOGL",
+        "price": 290.16,
+        "eligible": true,
+        "ret_12_1m": -15.61,
+        "vol21": 46.6,
+        "score": -0.335
+      },
+      {
+        "symbol": "TSLA",
+        "price": 391.54,
+        "eligible": true,
+        "ret_12_1m": -28.78,
+        "vol21": 73.1,
+        "score": -0.394
+      },
+      {
+        "symbol": "ORCL",
+        "price": 120.98,
+        "eligible": true,
+        "ret_12_1m": -48.2,
+        "vol21": 83.07,
+        "score": -0.58
+      }
+    ],
+    "vol21_excluded": [
+      {
+        "symbol": "SPCX",
+        "price": 151.77,
+        "eligible": false,
+        "reason": "数据仅133日(<1年), 仅展示价格",
+        "ret_12_1m": null,
+        "vol21": null,
+        "score": null
+      }
+    ],
+    "vol21_top3": [
+      "AAPL",
+      "AMD",
+      "AMZN"
+    ],
+    "defensive_watchlist": [
+      {
+        "symbol": "KO",
+        "price": 92.78,
+        "chg_pct": 32.43,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "LLY",
+        "price": 1314.47,
+        "chg_pct": 22.68,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "BRK-B",
+        "price": 577.74,
+        "chg_pct": 16.83,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "SCHD",
+        "price": 34.19,
+        "chg_pct": 24.51,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "GLD",
+        "price": 331.29,
+        "chg_pct": -16.97,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "RSP",
+        "price": 214.79,
+        "chg_pct": 21.58,
+        "last_date": "2026-12-21"
+      },
+      {
+        "symbol": "TQQQ",
+        "price": 54.19,
+        "chg_pct": 1.25,
+        "last_date": "2026-12-21"
+      }
+    ],
+    "trinity_os": [
+      {
+        "symbol": "NVDA",
+        "price": 141.44,
+        "sma55": 178.08,
+        "ma60": 182.4,
+        "above_sma55": false,
+        "below_ma60_stop": true
+      },
+      {
+        "symbol": "MSFT",
+        "price": 458.76,
+        "sma55": 502.86,
+        "ma60": 503.64,
+        "above_sma55": false,
+        "below_ma60_stop": true
+      },
+      {
+        "symbol": "GOOGL",
+        "price": 290.16,
+        "sma55": 301.05,
+        "ma60": 304.45,
+        "above_sma55": false,
+        "below_ma60_stop": true
+      },
+      {
+        "symbol": "TSM",
+        "price": 358.04,
+        "sma55": 389.57,
+        "ma60": 395.4,
+        "above_sma55": false,
+        "below_ma60_stop": true
+      },
+      {
+        "symbol": "AAPL",
+        "price": 342.01,
+        "sma55": 344.73,
+        "ma60": 343.75,
+        "above_sma55": false,
+        "below_ma60_stop": true
+      },
+      {
+        "symbol": "SPCX",
+        "price": 151.77,
+        "sma55": 144.08,
+        "ma60": 144.62,
+        "above_sma55": true,
+        "below_ma60_stop": false
+      },
+      {
+        "symbol": "AMZN",
+        "price": 269.62,
+        "sma55": 256.74,
+        "ma60": 256.04,
+        "above_sma55": true,
+        "below_ma60_stop": false
+      },
+      {
+        "symbol": "META",
+        "price": 722.49,
+        "sma55": 656.92,
+        "ma60": 662.73,
+        "above_sma55": true,
+        "below_ma60_stop": false
+      },
+      {
+        "symbol": "TSLA",
+        "price": 391.54,
+        "sma55": 381.53,
+        "ma60": 379.56,
+        "above_sma55": true,
+        "below_ma60_stop": false
+      },
+      {
+        "symbol": "AMD",
+        "price": 504.94,
+        "sma55": 504.62,
+        "ma60": 513.85,
+        "above_sma55": true,
+        "below_ma60_stop": true
+      },
+      {
+        "symbol": "AVGO",
+        "price": 399.79,
+        "sma55": 338.43,
+        "ma60": 339.47,
+        "above_sma55": true,
+        "below_ma60_stop": false
+      },
+      {
+        "symbol": "ORCL",
+        "price": 120.98,
+        "sma55": 120.1,
+        "ma60": 121.56,
+        "above_sma55": true,
+        "below_ma60_stop": true
+      }
+    ]
+  },
+  "module8_usd_portfolio_v2": {
+    "ledger": "USD_PORTFOLIO_V2_0",
+    "currency": "USD",
+    "isolated": true,
+    "gate_a": "BEAR",
+    "multiplier": 0.0,
+    "exp013_gate_a": {
+      "id": "EXP-013",
+      "scope": "USD_LEDGER_ONLY",
+      "override_hard_veto": false,
+      "status": "ACTIVE",
+      "label": "WARN (0.50)",
+      "score": 2,
+      "multiplier": 0.5,
+      "tnx_latest": 5.01,
+      "d_tnx_20d_bp": 9.8,
+      "d_tnx_ok": true,
+      "move_latest": 86.93,
+      "d_move_20d": -19.38,
+      "d_move_ok": true,
+      "spy_latest": 731.48,
+      "spy_ma200": 736.18,
+      "spy_trend_ok": false,
+      "target_weights": {
+        "QQQM": 31.25,
+        "VOO_RSP": 15.62,
+        "MOMENTUM": 15.63,
+        "BIL": 37.5
+      },
+      "weight_sum_pct": 100.0,
+      "turnover_caveat": "OOS 年换手 ~901.7%/yr；无防抖快速响应 20D 拐点"
+    },
+    "cre_extend_pretend_proxy": {
+      "id": "EXP-019",
+      "source": "NY Fed Staff Report 1130 (Crosignani & Prazad, Oct 2024 / rev. Jun 2026, doi:10.59576/sr1130)",
+      "scope": "USD_LEDGER_ONLY",
+      "mode": "READ_ONLY_EARLY_WARNING",
+      "override_hard_veto": false,
+      "status": "STRESS",
+      "label": "橙/红灯 STRESS (2/3 承压：展期风险向表外定价扩散)",
+      "stress_score": 2,
+      "stress_rule": "below_ma200 OR rel_spy_20d_pp < -3.0pp",
+      "spy_ret_20d_pct": 6.04,
+      "proxies": {
+        "KRE": {
+          "desc": "区域银行 (CRE/C&I 资本与展期暴露)",
+          "close": 60.7,
+          "ma200": 70.75,
+          "below_ma200": true,
+          "ret_20d_pct": -11.15,
+          "rel_spy_20d_pp": -17.19,
+          "stressed": true,
+          "bars": 251
+        },
+        "VNQ": {
+          "desc": "美国 REITs (困境 CRE 关联)",
+          "close": 95.44,
+          "ma200": 95.08,
+          "below_ma200": false,
+          "ret_20d_pct": 3.11,
+          "rel_spy_20d_pp": -2.93,
+          "stressed": false,
+          "bars": 251
+        },
+        "CMBS": {
+          "desc": "商业抵押支持证券 (表外定价)",
+          "close": 47.44,
+          "ma200": 48.21,
+          "below_ma200": true,
+          "ret_20d_pct": -0.63,
+          "rel_spy_20d_pp": -6.67,
+          "stressed": true,
+          "bars": 251
+        }
+      },
+      "blind_spot": "SR 1130 仅证明银行表内展期保资本与 C&I 挤出，不直接决定长端美债涨跌；需结合 SOFR-IORB、10Y/30Y 拍卖尾部与 HYG/LQD 验证。"
+    },
+    "schd_monitor": {
+      "symbol": "SCHD",
+      "bucket": "STANDALONE_DEFENSIVE_DIVIDEND",
+      "scope": "USD_LEDGER_ONLY",
+      "mode": "READ_ONLY_MONITOR",
+      "override_hard_veto": false,
+      "included_in_100pct_target": false,
+      "status": "WATCH",
+      "label": "观察 (< MA50 或跑输SPY>3pp)",
+      "price": 34.19,
+      "w52_high": 36.38,
+      "drawdown_pct": 6.02,
+      "ma50": 34.92,
+      "ma200": 33.11,
+      "below_ma50": true,
+      "below_ma200": false,
+      "ret_20d_pct": 0.74,
+      "rel_spy_20d_pp": -5.3,
+      "bars": 251
+    },
+    "qqqm_price": 279.21,
+    "qqqm_52w_high": 314.12,
+    "qqqm_drawdown_pct": 11.11,
+    "recovery_99_price": 310.97,
+    "voo_price": 672.5,
+    "rsp_price": 214.79,
+    "bil_price": 91.58,
+    "target_weights": {
+      "QQQM": 20.0,
+      "VOO_RSP": 10.0,
+      "MOMENTUM": 10.0,
+      "BIL": 60.0
+    },
+    "weight_sum_pct": 100.0,
+    "static_holdings": {
+      "QQQM": 25.0,
+      "VOO_RSP": 12.0,
+      "MOMENTUM": 13.0,
+      "BIL": 50.0
+    },
+    "holdings_diff": {
+      "QQQM": -5.0,
+      "VOO_RSP": -2.0,
+      "MOMENTUM": -3.0,
+      "BIL": 10.0
+    },
+    "tiers": [
+      {
+        "tier": "T0",
+        "dd_pct": 0,
+        "trigger_price": 314.12,
+        "dist_pct": -11.11,
+        "near_trigger_le_2_5": false,
+        "active": true,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      },
+      {
+        "tier": "T1",
+        "dd_pct": 5,
+        "trigger_price": 298.41,
+        "dist_pct": -6.43,
+        "near_trigger_le_2_5": false,
+        "active": true,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      },
+      {
+        "tier": "T2",
+        "dd_pct": 10,
+        "trigger_price": 282.7,
+        "dist_pct": -1.23,
+        "near_trigger_le_2_5": false,
+        "active": true,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      },
+      {
+        "tier": "T3",
+        "dd_pct": 15,
+        "trigger_price": 267.0,
+        "dist_pct": 4.57,
+        "near_trigger_le_2_5": false,
+        "active": false,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      },
+      {
+        "tier": "T4",
+        "dd_pct": 20,
+        "trigger_price": 251.29,
+        "dist_pct": 11.11,
+        "near_trigger_le_2_5": false,
+        "active": false,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      },
+      {
+        "tier": "T5",
+        "dd_pct": 25,
+        "trigger_price": 235.59,
+        "dist_pct": 18.52,
+        "near_trigger_le_2_5": false,
+        "active": false,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      },
+      {
+        "tier": "T6",
+        "dd_pct": 30,
+        "trigger_price": 219.88,
+        "dist_pct": 26.98,
+        "near_trigger_le_2_5": false,
+        "active": false,
+        "qqqm_step_pct": 0.0,
+        "voo_rsp_step_pct": 0.0
+      }
+    ]
+  },
+  "module9_ashare_etf_dashboard": {
+    "currency": "RMB",
+    "etf_count": 20,
+    "etfs": [
+      {
+        "code": "159915",
+        "name": "创业板ETF易方达",
+        "price": 2.381,
+        "chg_pct": 1.23,
+        "turnover_rmb_m": 6743.51,
+        "total_shares": 63274455040.0,
+        "main_net_inflow_rmb_m": 776.03,
+        "net_inflow_rmb": "+¥776.0M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "588000",
+        "name": "科创50ETF华夏",
+        "price": 1.408,
+        "chg_pct": -0.56,
+        "turnover_rmb_m": 6677.97,
+        "total_shares": 105983668224.0,
+        "main_net_inflow_rmb_m": -1237.9,
+        "net_inflow_rmb": "-¥1237.9M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "510300",
+        "name": "沪深300ETF华泰柏瑞",
+        "price": 4.065,
+        "chg_pct": -0.32,
+        "turnover_rmb_m": 4621.14,
+        "total_shares": 63490087680.0,
+        "main_net_inflow_rmb_m": -233.42,
+        "net_inflow_rmb": "-¥233.4M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "510500",
+        "name": "中证500ETF南方",
+        "price": 6.608,
+        "chg_pct": 1.4,
+        "turnover_rmb_m": 4665.87,
+        "total_shares": 14568968704.0,
+        "main_net_inflow_rmb_m": -201.61,
+        "net_inflow_rmb": "-¥201.6M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512100",
+        "name": "中证1000ETF南方",
+        "price": 2.551,
+        "chg_pct": 2.04,
+        "turnover_rmb_m": 3978.39,
+        "total_shares": 32569217536.0,
+        "main_net_inflow_rmb_m": 235.28,
+        "net_inflow_rmb": "+¥235.3M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512000",
+        "name": "券商ETF华宝",
+        "price": 0.461,
+        "chg_pct": 0.66,
+        "turnover_rmb_m": 493.05,
+        "total_shares": 70322434048.0,
+        "main_net_inflow_rmb_m": 25.44,
+        "net_inflow_rmb": "+¥25.4M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512880",
+        "name": "证券ETF国泰",
+        "price": 0.963,
+        "chg_pct": 0.73,
+        "turnover_rmb_m": 806.58,
+        "total_shares": 51491291392.0,
+        "main_net_inflow_rmb_m": 144.5,
+        "net_inflow_rmb": "+¥144.5M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512660",
+        "name": "军工ETF国泰",
+        "price": 0.979,
+        "chg_pct": 3.27,
+        "turnover_rmb_m": 302.51,
+        "total_shares": 7002080000.0,
+        "main_net_inflow_rmb_m": 54.85,
+        "net_inflow_rmb": "+¥54.9M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512480",
+        "name": "半导体ETF国联安",
+        "price": 0.802,
+        "chg_pct": -0.25,
+        "turnover_rmb_m": 764.65,
+        "total_shares": 21318007296.0,
+        "main_net_inflow_rmb_m": -106.89,
+        "net_inflow_rmb": "-¥106.9M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "515030",
+        "name": "新能源车ETF华夏",
+        "price": 1.249,
+        "chg_pct": 1.88,
+        "turnover_rmb_m": 116.55,
+        "total_shares": 1248384000.0,
+        "main_net_inflow_rmb_m": -30.88,
+        "net_inflow_rmb": "-¥30.9M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512010",
+        "name": "医药ETF易方达",
+        "price": 0.387,
+        "chg_pct": 1.04,
+        "turnover_rmb_m": 228.46,
+        "total_shares": 36128694784.0,
+        "main_net_inflow_rmb_m": 21.69,
+        "net_inflow_rmb": "+¥21.7M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512800",
+        "name": "银行ETF华宝",
+        "price": 0.886,
+        "chg_pct": -0.89,
+        "turnover_rmb_m": 697.59,
+        "total_shares": 12149679872.0,
+        "main_net_inflow_rmb_m": -61.6,
+        "net_inflow_rmb": "-¥61.6M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "515790",
+        "name": "光伏ETF华泰柏瑞",
+        "price": 0.653,
+        "chg_pct": 2.35,
+        "turnover_rmb_m": 142.84,
+        "total_shares": 6239493888.0,
+        "main_net_inflow_rmb_m": 18.45,
+        "net_inflow_rmb": "+¥18.4M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512690",
+        "name": "酒ETF鹏华",
+        "price": 0.466,
+        "chg_pct": -0.64,
+        "turnover_rmb_m": 476.98,
+        "total_shares": 29240350208.0,
+        "main_net_inflow_rmb_m": -8.43,
+        "net_inflow_rmb": "-¥8.4M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512980",
+        "name": "传媒ETF广发",
+        "price": 0.766,
+        "chg_pct": 4.5,
+        "turnover_rmb_m": 291.96,
+        "total_shares": 6473924352.0,
+        "main_net_inflow_rmb_m": 38.54,
+        "net_inflow_rmb": "+¥38.5M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "516160",
+        "name": "新能源ETF南方",
+        "price": 1.848,
+        "chg_pct": 1.54,
+        "turnover_rmb_m": 69.96,
+        "total_shares": 1422642000.0,
+        "main_net_inflow_rmb_m": 7.56,
+        "net_inflow_rmb": "+¥7.6M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "513630",
+        "name": "港股低波红利ETF摩根",
+        "price": 1.553,
+        "chg_pct": -0.51,
+        "turnover_rmb_m": 244.27,
+        "total_shares": 6840358912.0,
+        "main_net_inflow_rmb_m": -2.02,
+        "net_inflow_rmb": "-¥2.0M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "513920",
+        "name": "港股通央企红利ETF华安",
+        "price": 1.551,
+        "chg_pct": -0.13,
+        "turnover_rmb_m": 57.4,
+        "total_shares": 1674731008.0,
+        "main_net_inflow_rmb_m": 1.89,
+        "net_inflow_rmb": "+¥1.9M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "512890",
+        "name": "红利低波ETF华泰柏瑞",
+        "price": 1.226,
+        "chg_pct": -0.89,
+        "turnover_rmb_m": 611.09,
+        "total_shares": 23551110912.0,
+        "main_net_inflow_rmb_m": -94.64,
+        "net_inflow_rmb": "-¥94.6M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      },
+      {
+        "code": "515080",
+        "name": "XD中证红利ETF招商",
+        "price": 1.55,
+        "chg_pct": -0.58,
+        "turnover_rmb_m": 412.82,
+        "total_shares": 7404148992.0,
+        "main_net_inflow_rmb_m": -49.65,
+        "net_inflow_rmb": "-¥49.7M (盘口主力)",
+        "accum_index_100": "待次日归档",
+        "lag_label": "主力12-22 · 份额已归档"
+      }
+    ],
+    "national_team_card": {
+      "tracked_proxies": [
+        "510300 (沪深300)",
+        "510500 (中证500)",
+        "512100 (中证1000)",
+        "588000 (科创50)"
+      ],
+      "combined_turnover_bn_rmb": 19.94,
+      "estimated_net_buy": "盘口主力净流 -¥1.44B（二级市场口径，非官方申赎）",
+      "methodology_note": "严格口径分离：二级市场盘口主力净流 ≠ 一级市场官方份额变化×NAV"
+    }
+  },
+  "module10_ashare_dividend_v21": {
+    "ledger": "RMB_ASHARE_DIVIDEND_V2_2",
+    "version": "v2.2",
+    "currency": "RMB",
+    "isolated": true,
+    "ah_premium": 134.15,
+    "ah_state": "NEUTRAL",
+    "base_split_pct": {
+      "513630": 17.5,
+      "513920": 17.5,
+      "512890": 17.5,
+      "515080": 17.5
+    },
+    "base_ma200_qfq": {
+      "513630": {
+        "price_qfq": 1.5624,
+        "ma200_qfq": 1.589,
+        "above_ma200": false
+      },
+      "513920": {
+        "price_qfq": 1.5547,
+        "ma200_qfq": 1.5749,
+        "above_ma200": false
+      },
+      "512890": {
+        "price_qfq": 1.2367,
+        "ma200_qfq": 1.1881,
+        "above_ma200": true
+      },
+      "515080": {
+        "price_qfq": 1.5579,
+        "ma200_qfq": 1.5322,
+        "above_ma200": true
+      }
+    },
+    "tech_switch": {
+      "518880": {
+        "name": "华安黄金ETF (常驻避险锚)",
+        "price": 7.493,
+        "ma55": 7.9725,
+        "below_ma55_3d": true,
+        "iopv_premium_pct": null,
+        "gate_note": "常驻13%（结合SB-03宏观压制分批落位）",
+        "target_pct": 13.0
+      },
+      "513310": {
+        "name": "中韩半导体ETF (趋势卫星+溢价门控)",
+        "price": 3.751,
+        "ma55": 3.7957,
+        "below_ma55_3d": true,
+        "iopv_premium_pct": 8.72,
+        "gate_note": "高溢价警告 +8.72% (>5% 暂停切入/降仓)",
+        "target_pct": 0.0
+      }
+    },
+    "csi_div_yield_pct": 4.17,
+    "cn10y_pct": 1.5292,
+    "div_minus_cn10y_pct": 2.64,
+    "borrow_pool_6pct_active": false,
+    "borrow_pool_note": "v2.2 进阶结构：70% A/H 红利底仓 + 13% 黄金(518880) + 12% 中韩半导体(513310，3日<MA55复位+IOPV<2.5%门控) + 5% 日利(511880)；000922股息率(4.17%)-CN10Y(1.5292%)=2.64%。",
+    "weights_4part": {
+      "ah_dividend_base": 70.0,
+      "gold_anchor_518880": 13.0,
+      "tech_switch_active": 0.0,
+      "cash_and_511880_reset": 17.0,
+      "swing_parked_511880": 13.0
+    },
+    "weight_sum_pct": 100.0
+  },
+  "module11_backtest": {
+    "pre_registered_criteria": "Sharpe > Benchmark AND Calmar > Benchmark AND MaxDD < Benchmark (三项全过才算通过)",
+    "usd_v2_proxy_test": {
+      "window": "2025-12-22 ~ 2026-12-21 (251d)",
+      "strategy_proxy": {
+        "cagr_pct": 8.24,
+        "sharpe": 0.6,
+        "max_dd_pct": 12.23,
+        "calmar": 0.67
+      },
+      "benchmark_qqqm": {
+        "cagr_pct": 10.0,
+        "sharpe": 0.52,
+        "max_dd_pct": 19.67,
+        "calmar": 0.51
+      },
+      "pass_sharpe": true,
+      "pass_calmar": true,
+      "pass_mdd": true,
+      "all_3_passed": true
+    },
+    "rmb_v22_10y_test": {
+      "window": "2017-03-28 ~ 2026-12-17 (9.75年 / 2359交易日)",
+      "v22_advanced": {
+        "total_pct": 135.3,
+        "cagr_pct": 9.17,
+        "sharpe": 0.59,
+        "calmar": 0.58,
+        "max_dd_pct": 15.9
+      },
+      "v21_baseline": {
+        "total_pct": 87.1,
+        "cagr_pct": 6.64,
+        "sharpe": 0.48,
+        "calmar": 0.54,
+        "max_dd_pct": 12.25
+      },
+      "recent_3_2y_cagr_pct": 17.79,
+      "recent_3_2y_max_dd_pct": 9.33
+    },
+    "research_ledger": {
+      "policy": "APPEND_ONLY_TRUE_BACKTESTING (Rob Carver / Vertox Quant discipline: never delete tested variants)",
+      "entries_sha256_16": "d42123d6c5098084",
+      "total_variants_k": 20,
+      "active_count": 2,
+      "rejected_or_failed_count": 7,
+      "carver_haircut_multiplier": 0.5,
+      "rmb_v22_backtest_sharpe_95y": 0.643,
+      "rmb_v22_carver_expected_live_sharpe": 0.322,
+      "usd_v2_carver_expected_live_sharpe": 0.455,
+      "ma_blend_test_verdict": "MA55_3D 胜出 (9.47年 Sharpe 0.643 / MaxDD 17.73% vs MA20/55/120混合 0.620 / 18.22%，保留现行 MA55_3D，失败试验永久留档)",
+      "overfitting_note": "已永久记录 K=20 个试验变体（含跑输/前向失败）；按 Carver 0.5× 经验折减及 Vertox 有效独立试验数 N(Σ)<K 口径，实盘预期夏普须按回测约 50% 评估，严禁按回测最大回撤盲目加杠杆。",
+      "recent_entries": [
+        {
+          "id": "EXP-016",
+          "date": "2026-12-18",
+          "ledger": "USD_V2",
+          "variant": "EXP-016 (3D + ±10bp)",
+          "window": "2017-10-06 -> 2026-12-17 (OOS 2022-01-01+)",
+          "cagr_pct": 12.55,
+          "sharpe": 0.917,
+          "max_dd_pct": 19.44,
+          "calmar": 0.645,
+          "oos_sharpe": 0.612,
+          "carver_05x_sharpe": 0.458,
+          "status": "RESEARCH_NOTE",
+          "note": "OOS CAGR 7.71% / MDD 19.26% / Turn 396.2%/yr; NOT deployed live"
+        },
+        {
+          "id": "EXP-016b",
+          "date": "2026-12-18",
+          "ledger": "USD_V2",
+          "variant": "EXP-016b (3D + ±10bp + ΔMOVE±3)",
+          "window": "2017-10-06 -> 2026-12-17 (OOS 2022-01-01+)",
+          "cagr_pct": 12.98,
+          "sharpe": 0.935,
+          "max_dd_pct": 19.17,
+          "calmar": 0.677,
+          "oos_sharpe": 0.624,
+          "carver_05x_sharpe": 0.468,
+          "status": "RESEARCH_NOTE",
+          "note": "OOS CAGR 8.04% / MDD 18.99% / Turn 378.0%/yr; NOT deployed live"
+        },
+        {
+          "id": "EXP-017",
+          "date": "2026-12-18",
+          "ledger": "USD_V2",
+          "variant": "PROMOTION: EXP-013 Rate-of-Change Gate A (Active USD_LEDGER_ONLY)",
+          "window": "live from 2026-12-18",
+          "cagr_pct": 13.7,
+          "sharpe": 0.997,
+          "max_dd_pct": 17.81,
+          "calmar": 0.77,
+          "oos_sharpe": 0.766,
+          "carver_05x_sharpe": 0.498,
+          "status": "ACTIVE_RULE",
+          "note": "User explicitly promoted EXP-013 (20D ΔTNX<=+25bp + 20D ΔMOVE<=0 + SPY>=MA200). High-turnover caveat logged (~901.7%/yr OOS); override_hard_veto=False; physically isolated from RMB v2.2."
+        },
+        {
+          "id": "EXP-018",
+          "date": "2026-12-18",
+          "ledger": "RMB_V2_2",
+          "variant": "JoinQuant Independent Backtest (RMB v2.2, use_real_price=True, 1bp)",
+          "window": "2018-12-31 -> 2026-12-17 (8.0y)",
+          "cagr_pct": 9.93,
+          "sharpe": 0.652,
+          "max_dd_pct": 15.56,
+          "calmar": 0.638,
+          "carver_05x_sharpe": 0.326,
+          "status": "RECONCILED_OK",
+          "note": "Total return 107.83%, Vol 9.1%, Sortino 0.782, Win 83.3% (40W/8L). Matches local Python Carver 0.5x Sharpe (0.326 vs 0.322). Benchmark 000922.XSHG flattened at 5.29% after 2020 (ignore Alpha/Beta/Excess); 2026/03-06 MaxDD 15.56% occurred in full 7-ETF live window."
+        },
+        {
+          "id": "EXP-019",
+          "date": "2026-12-18",
+          "ledger": "USD_V2",
+          "variant": "NY Fed SR 1130 CRE Extend-and-Pretend Maturity-Wall Proxy (KRE/VNQ/CMBS)",
+          "window": "live observation from 2026-12-18",
+          "cagr_pct": null,
+          "sharpe": null,
+          "max_dd_pct": null,
+          "calmar": null,
+          "oos_sharpe": null,
+          "carver_05x_sharpe": null,
+          "status": "ACTIVE_OBSERVATION",
+          "note": "Read-only early-warning proxy in compute_usd_portfolio_v2() (override_hard_veto=False, USD_LEDGER_ONLY). Anchored to Crosignani & Prazad (NY Fed SR 1130, Oct 2024 / rev. Jun 2026, doi:10.59576/sr1130): weakly capitalized banks extend CRE & REIT loans to preserve capital, crowding out new CRE/C&I credit and compressing the maturity wall. Tracks KRE, VNQ, CMBS (<MA200 or 20D rel vs SPY < -3.0pp). Does not predict long-end UST direction alone; cross-check with SOFR-IORB, 10Y/30Y tails, and HYG/LQD."
+        }
+      ]
+    },
+    "disclosures": [
+      "样本选择偏差披露：12只动量池标的(NVDA/MSFT/META等)为当前市值与主题龙头，存在后视幸存者偏差。",
+      "代理口径披露：USD组合回测使用静态50% QQQM + 20% VOO + 30% BIL作为v2.0简化代理，未含盘中滑点与动态Gate A切换成本。"
+    ]
+  },
+  "fx_bank_desk_overlay": {
+    "version": "v1.1",
+    "role": "READ_ONLY_PRECEDING_ANNOTATION",
+    "override_cap": false,
+    "override_hard_veto": false,
+    "state": "UNCONFIRMED_RALLY",
+    "label": "假反弹·汇率未确认",
+    "r0_fail_closed": false,
+    "beta_caution": false,
+    "missing_fields": [],
+    "headline": "SPY 5D +4.88% 走高，但 DXY 5D中位数仍强(106.14 / Med5 +0.60%)且 SOFR−IORB +3bp 偏紧，汇率未确认宽松。",
+    "fx_lead": {
+      "state": "USD_STRENGTHENING",
+      "label": "美元走强（5D中位数压制）",
+      "g3_confirmation": "G3 中位数共振走强 (EUR↓ / JPY↓)",
+      "dxy": {
+        "last": 106.145,
+        "ret_5d_pct": 0.21,
+        "med5_now": 106.145,
+        "med5_prev": 105.51,
+        "med5_ret_pct": 0.6,
+        "ma20": 105.0827,
+        "vs_ma20_pct": 1.01,
+        "spike_filtered": false
+      },
+      "eurusd": {
+        "last": 1.07,
+        "ret_5d_pct": -0.4,
+        "med5_now": 1.07,
+        "med5_prev": 1.0785,
+        "med5_ret_pct": -0.79,
+        "ma20": 1.0826,
+        "vs_ma20_pct": -1.16,
+        "spike_filtered": false
+      },
+      "usdjpy": {
+        "last": 161.786,
+        "ret_5d_pct": 0.01,
+        "med5_now": 161.786,
+        "med5_prev": 161.41,
+        "med5_ret_pct": 0.23,
+        "ma20": 160.7847,
+        "vs_ma20_pct": 0.62,
+        "spike_filtered": false
+      }
+    },
+    "fx_equity_beta": {
+      "window_days": 60,
+      "dxy_spy_corr_60d": -0.026,
+      "dxy_spy_beta_60d": -0.006,
+      "usdjpy_spy_corr_60d": 0.086,
+      "eurusd_spy_corr_60d": -0.182,
+      "obs": 60,
+      "contamination_level": "INDEPENDENT_FX_SIGNAL",
+      "contamination_label": "独立汇率信号（风险情绪污染低）"
+    },
+    "rates_curve": {
+      "dgs10": {
+        "last": 4.98,
+        "date": "2026-12-18",
+        "delta_5d_bp": 10.0
+      },
+      "dgs2": {
+        "last": 4.81,
+        "date": "2026-12-18",
+        "delta_5d_bp": 7.0
+      },
+      "dfii10": {
+        "last": 2.84,
+        "date": "2026-12-18",
+        "delta_5d_bp": 5.0
+      },
+      "curve_2s10s_bp": 17.0,
+      "yield_driver": "HAWKISH_REPRICING",
+      "yield_driver_cn": "短端鹰派重定价",
+      "bond_selloff": true
+    },
+    "equities": {
+      "spy": {
+        "last": 731.48,
+        "ret_5d_pct": 4.88,
+        "med5_now": 719.14,
+        "med5_prev": 705.29,
+        "med5_ret_pct": 1.96,
+        "ma20": 720.169,
+        "vs_ma20_pct": -0.14,
+        "spike_filtered": true
+      },
+      "qqqm": {
+        "last": 279.21,
+        "ret_5d_pct": 7.3,
+        "med5_now": 274.84,
+        "med5_prev": 263.72,
+        "med5_ret_pct": 4.22,
+        "ma20": 268.3865,
+        "vs_ma20_pct": 2.4,
+        "spike_filtered": true
+      },
+      "equity_up": true,
+      "equity_down": false
+    },
+    "funding": {
+      "sofr_minus_iorb_bp": 3,
+      "funding_tight": true
+    },
+    "forward_calendar": {
+      "horizon_days": 14,
+      "as_of": "2026-12-22",
+      "net_forward_bias": "MIXED_TWO_WAY",
+      "net_forward_label": "先松后紧 / 双向博弈",
+      "events": [
+        {
+          "window": "GSE 15-25日资金回流窗",
+          "range": "12-22 → 12-25",
+          "status": "ACTIVE",
+          "bias": "EASING",
+          "note": "房利美/房地美本息资金回流货币市场，阶段性缓解回购压力"
+        },
+        {
+          "window": "年末 G-SIB 缩表窗口",
+          "range": "12-26 → 12-31",
+          "status": "T+4",
+          "bias": "TIGHTENING",
+          "note": "大型银行年末/季末控制资产负债表规模，回购利差与美元融资易阶段性走紧"
+        }
+      ]
+    },
+    "governance": {
+      "cross_market_scope": "USD_LEDGER_ONLY",
+      "cross_market_note": "仅作用于 USD 账本观察；与 RMB/A-H 红利 v2.2 物理隔离，不将发达市场宏观-股指映射外推至新兴/A股",
+      "theory_sign_locks": {
+        "DXY_to_USD_liquidity": -1,
+        "SOFR_IORB_to_USD_liquidity": -1,
+        "DFII10_to_equity_valuation": -1
+      },
+      "sign_lock_note": "强制理论符号锁定（非负经济先验），禁止黑盒反向拟合"
+    },
+    "unobservable_plumbing": {
+      "fx_forward_hedging": "灰灯 / 免费源不可直接观测（定性校验：债跌时需警惕机构平仓美元空头对冲盘引发的名义美元敞口错配）",
+      "xccy_basis_3m": "灰灯 / 需付费终端（当前以 SOFR−IORB + G3 5D中位数汇率共振作为免费先行代理层）"
+    }
+  },
+  "day_over_day_diff": {
+    "has_previous": true,
+    "prev_as_of": "2026-12-19",
+    "curr_as_of": "2026-12-22",
+    "summary": "自动对比 2026-12-19 → 2026-12-22 关键状态与指标变动",
+    "items": [
+      {
+        "metric": "desk_data 姿态 / 上限",
+        "change": "risk_off/defend (0.25) → risk_off/defend (0.25)"
+      },
+      {
+        "metric": "流动性 v1.2 状态",
+        "change": "YELLOW → YELLOW | 7d ΔTGA 97.389 → 90.291 (-7.1B)"
+      },
+      {
+        "metric": "SOFR 中位 / 债务上限剩余",
+        "change": "SOFR 4.17 → 4.18 (+0.01%) | 剩余 448.66 → 448.47 (-0.19B)"
+      },
+      {
+        "metric": "DFII10 / DXY / VIX",
+        "change": "DFII10 2.86 → 2.84 (-0.02%) | DXY 106.441 → 106.145 (-0.3) | VIX 17.39 → 17.0 (-0.39)"
+      },
+      {
+        "metric": "USD 账本 QQQM / Gate A",
+        "change": "QQQM 279.05 → 279.21 (+0.16) | Gate A BEAR → BEAR"
+      },
+      {
+        "metric": "RMB 账本 AH 溢价 / CN10Y",
+        "change": "AH 135.4 → 134.15 (-1.25) (NEUTRAL → NEUTRAL) | CN10Y 1.5187 → 1.5292 (+0.0105%)"
+      },
+      {
+        "metric": "Fed 鹰鸽指数 (driven.ai)",
+        "change": "3.1 → 3.1 (0.0) | 1/27加息 78.5 → 78.5 (0.0%)"
+      }
+    ]
+  }
+}

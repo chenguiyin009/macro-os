@@ -1,0 +1,194 @@
+[
+  {
+    "date": "2026-12-28",
+    "title": "美债 2Y / 5Y 同日拍卖（12/31 结算）",
+    "label": "12/28 美债 2Y/5Y 同日拍卖 (2Y 11:30 ET / 5Y 13:00 ET, 12/31 结算)",
+    "phase": "TREASURY_AUCTION",
+    "note": "2Y 11:30 ET、5Y 13:00 ET，罕见同日拍卖，12/31 统一结算。",
+    "references": [
+      "https://jorgai.com/blog/treasury-auction-schedule-december-28-29-2026"
+    ]
+  },
+  {
+    "date": "2026-12-29",
+    "title": "美债 7Y 拍卖（12/31 结算）",
+    "label": "12/29 美债 7Y 拍卖 (12/31 结算)",
+    "phase": "TREASURY_AUCTION",
+    "note": "12/31 统一结算，撞上 SEC 美债现券中央清算合规日与年末收缩窗口。",
+    "references": [
+      "https://jorgai.com/blog/treasury-auction-schedule-december-28-29-2026"
+    ]
+  },
+  {
+    "date": "2026-12-30",
+    "title": "12 月 FOMC 会议纪要公布（12/9 会议）",
+    "label": "12/30 09:45 ET 芝加哥PMI · 14:00 ET FOMC纪要",
+    "phase": "FOMC_MINUTES",
+    "time": "14:00 ET / 12:00 MST / 11:00 PT",
+    "note": "聚焦「2027 年再加两次（中值 4.6%）」内部共识强度，恰逢美债拍卖与年末薄流动性窗口。",
+    "references": [
+      "https://lirunex.com/week-ahead-december-fomc-minutes/"
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "title": "2026 年终正式收盘：US10Y 5.21%、布油 $90.33、标普 7,265.61（四连阴）",
+    "label": "12/31 正式年终收盘：US10Y 5.21% (+15bp)、SPX 7,265.61 (-0.90%)、布油 $90.33、铜 $6.0310",
+    "phase": "YEAR_END_OFFICIAL_CLOSE",
+    "time": "2026-12-31 16:00 ET 正式收盘",
+    "status": "OFFICIAL_CLOSE",
+    "note": "正式年终收盘（物理隔离，不改动 USD v2.0 / RMB v2.2 权重）：US10Y 正式收 5.21%（较周三 5.06% +15bp，1999 年以来最高年末收盘，站上 2000 年末 5.12% 观察位）；US2Y 报 4.98%（dshort; AP 报 4.99%）；DXY 107.47–107.48（+0.44%）；标普 500 7,265.61（-0.90%，四连跌且月线四连阴，2026 全年 +6.14%）、纳指 24,493.17（-0.96%）、道指 49,520.78（-0.88%）、NVDA $134.85（-1.33%）；布油 3 月结算 $90.33（+7.13%，全年 +48%）、WTI 2 月结算 $80.87（+5.91%）、Comex 铜 $6.0310/lb（+10.06%）。SOFR 12/30 中位数 4.20%，SOFR99（12/30）与 SOFR（12/31）仍待核。",
+    "references": [
+      "https://www.stocktitan.net/articles/stock-market-today-live-december-31-2026",
+      "https://www.fool.com/investing/2026/12/31/prediction-a-usd10-000-investment-in-nvidia-on-the-first-trading-day-of-2027-will-be-worth-this-much-by-year-s-end/",
+      "https://www.advisorperspectives.com/dshort/updates/2026/12/31/treasury-yields-snapshot-december-31-2026?topic=energy",
+      "https://tradingeconomics.com/united-states/currency",
+      "https://fred.stlouisfed.org/series/SOFR",
+      "https://fred.stlouisfed.org/series/SOFR99"
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "title": "BTC 量子升级（Waystone）方案修订引发盘中回吐",
+    "label": "12/31 L2 BTC 事件：Waystone 修订后冲高 $51,657 回落至 ~$49,163（简报内 50,862 vs 50,664 口径不一）",
+    "phase": "CRYPTO_L2_EVENT",
+    "time": "2026-12-31T17:15:00Z / 09:15 PST（文章发布时间）",
+    "status": "ACTIVE",
+    "note": "开发者 Matt Corallo 于 12/30 20:40 UTC 宣布修订 Waystone 量子升级提案，允许钱包继续单独使用现有 secp256k1 签名；NSA/CISA/ONCD（21:59 UTC）维持威胁评估并建议尽快迁移。BTC 由约 $48,200 冲至隔夜高点 $51,657 后回吐约三分之二涨幅，至 $49,163–$49,380 一带（CryptoSlate 16:30 UTC 报 ~$49,180）。注：同日 13:53Z TV 简报内 BTC 报价存在 50,862.02 vs 50,664.05（口径不一，系回落前快照）。",
+    "references": [
+      "https://cryptoslate.com/bitcoin-gave-up-two-thirds-of-its-rally-after-developers-revised-their-quantum-plan/"
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "title": "SEC 美债现券中央清算强制合规日",
+    "label": "12/31 SEC 美债现券中央清算强制合规日",
+    "phase": "CASH_TREASURY",
+    "note": "现券阶段落地，恰逢年末资产负债表收缩窗口，重点盯做市商承接与 SOFR / SRF 利差波动。",
+    "references": [
+      "https://www.sec.gov/featured-topics/treasury-clearing-implementation",
+      "https://www.sifma.org/news/blog/countdown-to-clearing-preparing-for-the-shift-to-u-s-treasury-central-clearing"
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "title": "TV 12 标的简报更新：AAPL 降至 Neutral，Top 3 为 TSLA/AMZN/ETHUSDT",
+    "label": "12/31 13:53Z TV 12标的简报：AAPL Buy→Neutral (339.98)、NVDA 维持 Sell (136.67)",
+    "phase": "TV_SUPERBOARD_UPDATE",
+    "time": "2026-12-31T13:53:59Z",
+    "status": "ACTIVE",
+    "note": "来源 Gmail thread-f:1886100117456661993：机会前三 TSLA (387.54, Buy, 紧贴 387.53 支撑) / AMZN (271.84, Buy) / ETHUSDT (1,637.38, Buy)；AAPL 由 Buy 降至 Neutral（343.40→339.98，距支撑 338.89 仅 0.32%）；NVDA 维持 Sell（136.67，空单参考 152.55）；简报内 BTC 报价存在口径不一（50,862.02 vs 50,664.05）。",
+    "references": [
+      "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886100117456661993"
+    ]
+  },
+  {
+    "date": "2026-12-31",
+    "title": "美债市场提前收盘（14:00 ET / 12:00 MST）& 2Y/5Y/7Y 结算",
+    "label": "12/31 美债提前收盘 14:00 ET & 2Y/5Y/7Y 结算",
+    "phase": "YEAR_END_SETTLEMENT",
+    "note": "美股正常交易，债市提前收盘；同步完成 2Y/5Y/7Y 统一结算。",
+    "references": [
+      "https://openyld.com/bond-market-holiday-calendar/"
+    ]
+  },
+  {
+    "date": "2027-01-01",
+    "title": "S. 6088 AI 芯片出口管制法案预计生效（2027-01-01 至 01-02，待联邦公报确认）",
+    "label": "2027/01/01–01/02 S. 6088 预计生效（待联邦公报确认）",
+    "phase": "S6088_ENACTMENT",
+    "note": "若不签署不否决，第 10 日（不含周日）为 2027-01-01；参照联邦公报 2026 年 7 月两部未签法案惯例可能落至 2027-01-02（周六），以联邦公报最终记录为准。",
+    "references": [
+      "https://www.supercomputing.news/ai/export-controls-modernization-act-ai-chip-access-rules"
+    ]
+  },
+  {
+    "date": "2027-01-01",
+    "title": "元旦：美股与美债双双休市",
+    "label": "2027/01/01 元旦：美股与美债双双休市",
+    "phase": "MARKET_HOLIDAY",
+    "note": "元旦假期，美股与美债市场全天休市。",
+    "references": [
+      "https://www.nyse.com/markets/hours-calendars"
+    ]
+  },
+  {
+    "date": "2027-01-04",
+    "title": "NY Fed 年末 $20.5B SRF 到期（12/31 投放）& 2027 首个 SOFR 公布",
+    "category": "LIQUIDITY",
+    "impact": "HIGH",
+    "note": "12/31 AM $20.5B（国债 $20B + MBS $0.5B）、PM $0B，2027-01-04 到期；YoY 2025-12-31 为 $74.6B"
+  },
+  {
+    "date": "2027-01-08",
+    "title": "非农就业报告（12月）",
+    "label": "01/08 08:30 ET 非农就业报告 (12月)",
+    "phase": "MACRO_DATA",
+    "time": "08:30 ET",
+    "note": "美国 12 月非农就业与薪资增速发布。",
+    "references": []
+  },
+  {
+    "date": "2027-01-13",
+    "title": "美国 CPI（12月）",
+    "label": "01/13 08:30 ET 美国CPI (12月)",
+    "phase": "MACRO_DATA",
+    "time": "08:30 ET",
+    "note": "美国 12 月 CPI 通胀数据发布，重点影响利率路径定价。",
+    "references": []
+  },
+  {
+    "date": "2027-01-19",
+    "title": "BIS 11 月远程访问规则意见截止日",
+    "label": "2027/01/19 BIS 11 月规则公众意见截止",
+    "phase": "BIS_COMMENT_DEADLINE",
+    "note": "针对 2026-11-19 发布的远程访问/海外数据中心规则（744.24，12,000,000 合计 TPP 门槛）的公众意见截止日。",
+    "references": [
+      "https://www.supercomputing.news/ai/export-controls-modernization-act-ai-chip-access-rules"
+    ]
+  },
+  {
+    "date": "2027-01-27",
+    "title": "FOMC 利率决议",
+    "label": "01/27 14:00 ET FOMC利率决议",
+    "phase": "FOMC_DECISION",
+    "time": "14:00 ET",
+    "note": "2027 年首场 FOMC 利率决议与新闻发布会。",
+    "references": []
+  },
+  {
+    "date": "2027-01-28",
+    "title": "四大云厂 2027 Capex 指引核验（1–2 月财报季）",
+    "category": "EXP-026",
+    "impact": "HIGH",
+    "note": "对照 Aurelion Research 2026-12-29 汇总 17 家卖方二手引用：AI 支出预期 2027 $1.4T (+42%) vs 2028 +8%；NVDA+MU 贡献标普盈利增量 48%"
+  },
+  {
+    "date": "2027-03-03",
+    "title": "S. 6088 生效后 60 天：BIS 远程访问许可最终规则截止（约 03-02 至 03-03）",
+    "label": "2027/03/02–03/03 S. 6088 生效后 60 天 BIS 远程访问许可细则",
+    "phase": "S6088_ACCESS_RULES_60D",
+    "note": "§1758A(f)(1) 要求生效后 60 天内发布受限 AI 芯片远程访问许可最终规则（按 1/2 计为 3/3，按 1/1 计为 3/2）。",
+    "references": [
+      "https://www.supercomputing.news/ai/export-controls-modernization-act-ai-chip-access-rules"
+    ]
+  },
+  {
+    "date": "2027-04-01",
+    "title": "霍尔木兹海峡通航假设复核（油价 $78 情景）",
+    "category": "MACRO",
+    "impact": "MEDIUM",
+    "note": "对照 Aurelion Research 2026-12-29 二手引用：部分看空至 $78 预测假设 4 月重开；Kalshi 定价年底前恢复正常概率仅 29%（预测市场定价/非机构共识）"
+  },
+  {
+    "date": "2027-06-30",
+    "title": "SEC 美债回购中央清算强制合规日",
+    "label": "2027/06/30 SEC 美债回购中央清算强制合规日",
+    "phase": "REPO_TREASURY",
+    "note": "买方冲击更重的回购阶段强制合规落地，重点关注回购市场与融资利差波动。",
+    "references": [
+      "https://www.sec.gov/featured-topics/treasury-clearing-implementation",
+      "https://www.sifma.org/news/blog/countdown-to-clearing-preparing-for-the-shift-to-u-s-treasury-central-clearing"
+    ]
+  }
+]

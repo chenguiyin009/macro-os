@@ -1,0 +1,1120 @@
+{
+  "id": "EXP-039",
+  "title": "Read-Only Backtest Overfitting Audit (Lo 2002 / DSR 2014 / PBO-CSCV 2017)",
+  "mode": "READ_ONLY_OBSERVATION",
+  "status": "DESCRIPTIVE_ONLY / AUDIT_TOOL",
+  "isolated": true,
+  "isolated_from_trading_weights": true,
+  "override_hard_veto": false,
+  "references": [
+    "Lo (2002): The Statistics of Sharpe Ratios",
+    "Bailey & López de Prado (2014): The Deflated Sharpe Ratio",
+    "Bailey, Borwein, López de Prado & Zhu (2017): The Probability of Backtest Overfitting (CSCV)"
+  ],
+  "n_global_note": "保守累计独立试验次数 N_global=100（基于研究台账 EXP-023..EXP-038 跨实验参数与标的尝试数估记）",
+  "self_tests": {
+    "status": "PASS",
+    "lo_iid_eta": 1.153,
+    "lo_ar1_inflation_pct": 46.76,
+    "dsr_signal_local": 1.0,
+    "dsr_noise_global": 0.0063,
+    "pbo_noise": 0.4,
+    "pbo_planted_alpha": 0.0
+  },
+  "audits": {
+    "EXP-038": {
+      "SPY_GLD": {
+        "2017_2026": {
+          "label": "EXP-038 SPY_GLD 2017_2026",
+          "primary_strategy": "RP_1x",
+          "n_local": 7,
+          "n_global": 100,
+          "ann_days": 252,
+          "n_obs": 2513,
+          "lo_2002": {
+            "n_obs": 2513,
+            "q": 10,
+            "sr_naive_ann": 1.079,
+            "sr_lo_ann": 1.157,
+            "eta_factor": 0.8698,
+            "eta_raw": 0.8698,
+            "inflation_pct": -6.74,
+            "autocorr_lag1": -0.0346,
+            "autocorrs_1_5": [
+              -0.0346,
+              0.0448,
+              -0.0236,
+              -0.0269,
+              -0.0006
+            ]
+          },
+          "dsr": {
+            "n_obs": 2513,
+            "sr_daily": 0.06798,
+            "sr_ann": 1.079,
+            "skew": -0.175,
+            "kurt": 11.519,
+            "dsr_local": {
+              "n_trials": 7,
+              "sr0_daily": 0.008395,
+              "var_sr_daily": 3.665e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 2.951,
+              "dsr": 0.9984,
+              "label": "SIGNIFICANT (>0.95)"
+            },
+            "dsr_global": {
+              "n_trials": 100,
+              "sr0_daily": 0.015319,
+              "var_sr_daily": 3.665e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 2.608,
+              "dsr": 0.9955,
+              "label": "SIGNIFICANT (>0.95)"
+            }
+          },
+          "pbo_cscv": {
+            "n_strategies": 7,
+            "n_obs_used": 2510,
+            "n_blocks": 10,
+            "n_splits": 252,
+            "pbo": 0.619,
+            "pbo_pct": 61.9,
+            "median_logit": 0.0,
+            "prob_oos_sr_neg": 0.0,
+            "top_is_winners": [
+              {
+                "name": "RP_15vol_0cost",
+                "wins": 107,
+                "pct": 42.5
+              },
+              {
+                "name": "FIX_50_50",
+                "wins": 60,
+                "pct": 23.8
+              },
+              {
+                "name": "RP_1x",
+                "wins": 54,
+                "pct": 21.4
+              }
+            ]
+          },
+          "all_strategy_sharpes": {
+            "RP_1x": 1.079,
+            "RP_15vol_0cost": 1.121,
+            "RP_15vol_realcost_cash0": 1.037,
+            "RP_15vol_realcost_rf": 1.041,
+            "FIX_100_0": 0.821,
+            "FIX_70_30": 0.983,
+            "FIX_50_50": 1.025
+          }
+        },
+        "2004_2026": {
+          "label": "EXP-038 SPY_GLD 2004_2026",
+          "primary_strategy": "RP_1x",
+          "n_local": 7,
+          "n_global": 100,
+          "ann_days": 252,
+          "n_obs": 5500,
+          "lo_2002": {
+            "n_obs": 5500,
+            "q": 10,
+            "sr_naive_ann": 0.878,
+            "sr_lo_ann": 0.97,
+            "eta_factor": 0.8191,
+            "eta_raw": 0.8191,
+            "inflation_pct": -9.5,
+            "autocorr_lag1": -0.0459,
+            "autocorrs_1_5": [
+              -0.0459,
+              -0.0062,
+              0.0094,
+              -0.0277,
+              -0.0044
+            ]
+          },
+          "dsr": {
+            "n_obs": 5500,
+            "sr_daily": 0.05531,
+            "sr_ann": 0.878,
+            "skew": -0.131,
+            "kurt": 11.906,
+            "dsr_local": {
+              "n_trials": 7,
+              "sr0_daily": 0.008429,
+              "var_sr_daily": 3.695e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 3.45,
+              "dsr": 0.9997,
+              "label": "SIGNIFICANT (>0.95)"
+            },
+            "dsr_global": {
+              "n_trials": 100,
+              "sr0_daily": 0.015382,
+              "var_sr_daily": 3.695e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 2.938,
+              "dsr": 0.9983,
+              "label": "SIGNIFICANT (>0.95)"
+            }
+          },
+          "pbo_cscv": {
+            "n_strategies": 7,
+            "n_obs_used": 5500,
+            "n_blocks": 10,
+            "n_splits": 252,
+            "pbo": 0.4365,
+            "pbo_pct": 43.65,
+            "median_logit": 0.511,
+            "prob_oos_sr_neg": 0.0,
+            "top_is_winners": [
+              {
+                "name": "RP_15vol_0cost",
+                "wins": 148,
+                "pct": 58.7
+              },
+              {
+                "name": "RP_1x",
+                "wins": 60,
+                "pct": 23.8
+              },
+              {
+                "name": "FIX_70_30",
+                "wins": 24,
+                "pct": 9.5
+              }
+            ]
+          },
+          "all_strategy_sharpes": {
+            "RP_1x": 0.878,
+            "RP_15vol_0cost": 0.919,
+            "RP_15vol_realcost_cash0": 0.855,
+            "RP_15vol_realcost_rf": 0.857,
+            "FIX_100_0": 0.624,
+            "FIX_70_30": 0.782,
+            "FIX_50_50": 0.827
+          }
+        }
+      },
+      "QQQ_GLD": {
+        "2017_2026": {
+          "label": "EXP-038 QQQ_GLD 2017_2026",
+          "primary_strategy": "RP_1x",
+          "n_local": 7,
+          "n_global": 100,
+          "ann_days": 252,
+          "n_obs": 2513,
+          "lo_2002": {
+            "n_obs": 2513,
+            "q": 10,
+            "sr_naive_ann": 1.102,
+            "sr_lo_ann": 1.209,
+            "eta_factor": 0.8304,
+            "eta_raw": 0.8304,
+            "inflation_pct": -8.87,
+            "autocorr_lag1": -0.0519,
+            "autocorrs_1_5": [
+              -0.0519,
+              0.026,
+              -0.0174,
+              -0.0167,
+              -0.0078
+            ]
+          },
+          "dsr": {
+            "n_obs": 2513,
+            "sr_daily": 0.0694,
+            "sr_ann": 1.102,
+            "skew": -0.235,
+            "kurt": 8.823,
+            "dsr_local": {
+              "n_trials": 7,
+              "sr0_daily": 0.009363,
+              "var_sr_daily": 4.558e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 2.971,
+              "dsr": 0.9985,
+              "label": "SIGNIFICANT (>0.95)"
+            },
+            "dsr_global": {
+              "n_trials": 100,
+              "sr0_daily": 0.017086,
+              "var_sr_daily": 4.558e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 2.589,
+              "dsr": 0.9952,
+              "label": "SIGNIFICANT (>0.95)"
+            }
+          },
+          "pbo_cscv": {
+            "n_strategies": 7,
+            "n_obs_used": 2510,
+            "n_blocks": 10,
+            "n_splits": 252,
+            "pbo": 0.5159,
+            "pbo_pct": 51.59,
+            "median_logit": 0.0,
+            "prob_oos_sr_neg": 0.0,
+            "top_is_winners": [
+              {
+                "name": "RP_15vol_0cost",
+                "wins": 145,
+                "pct": 57.5
+              },
+              {
+                "name": "FIX_50_50",
+                "wins": 47,
+                "pct": 18.7
+              },
+              {
+                "name": "RP_1x",
+                "wins": 28,
+                "pct": 11.1
+              }
+            ]
+          },
+          "all_strategy_sharpes": {
+            "RP_1x": 1.102,
+            "RP_15vol_0cost": 1.211,
+            "RP_15vol_realcost_cash0": 1.153,
+            "RP_15vol_realcost_rf": 1.161,
+            "FIX_100_0": 0.89,
+            "FIX_70_30": 1.02,
+            "FIX_50_50": 1.069
+          }
+        },
+        "2004_2026": {
+          "label": "EXP-038 QQQ_GLD 2004_2026",
+          "primary_strategy": "RP_1x",
+          "n_local": 7,
+          "n_global": 100,
+          "ann_days": 252,
+          "n_obs": 5500,
+          "lo_2002": {
+            "n_obs": 5500,
+            "q": 10,
+            "sr_naive_ann": 0.952,
+            "sr_lo_ann": 1.043,
+            "eta_factor": 0.8326,
+            "eta_raw": 0.8326,
+            "inflation_pct": -8.75,
+            "autocorr_lag1": -0.0412,
+            "autocorrs_1_5": [
+              -0.0412,
+              0.0013,
+              0.0037,
+              -0.0282,
+              -0.0024
+            ]
+          },
+          "dsr": {
+            "n_obs": 5500,
+            "sr_daily": 0.05998,
+            "sr_ann": 0.952,
+            "skew": -0.17,
+            "kurt": 8.885,
+            "dsr_local": {
+              "n_trials": 7,
+              "sr0_daily": 0.007584,
+              "var_sr_daily": 2.991e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 3.852,
+              "dsr": 0.9999,
+              "label": "SIGNIFICANT (>0.95)"
+            },
+            "dsr_global": {
+              "n_trials": 100,
+              "sr0_daily": 0.01384,
+              "var_sr_daily": 2.991e-05,
+              "var_sr_is_approx": false,
+              "z_stat": 3.392,
+              "dsr": 0.9997,
+              "label": "SIGNIFICANT (>0.95)"
+            }
+          },
+          "pbo_cscv": {
+            "n_strategies": 7,
+            "n_obs_used": 5500,
+            "n_blocks": 10,
+            "n_splits": 252,
+            "pbo": 0.4286,
+            "pbo_pct": 42.86,
+            "median_logit": 0.511,
+            "prob_oos_sr_neg": 0.0,
+            "top_is_winners": [
+              {
+                "name": "RP_15vol_0cost",
+                "wins": 172,
+                "pct": 68.3
+              },
+              {
+                "name": "RP_1x",
+                "wins": 29,
+                "pct": 11.5
+              },
+              {
+                "name": "FIX_70_30",
+                "wins": 28,
+                "pct": 11.1
+              }
+            ]
+          },
+          "all_strategy_sharpes": {
+            "RP_1x": 0.952,
+            "RP_15vol_0cost": 1.012,
+            "RP_15vol_realcost_cash0": 0.966,
+            "RP_15vol_realcost_rf": 0.971,
+            "FIX_100_0": 0.747,
+            "FIX_70_30": 0.886,
+            "FIX_50_50": 0.922
+          }
+        }
+      }
+    },
+    "EXP-037": {
+      "BTC-USD": {
+        "label": "EXP-037 BTC-USD (9 ST + 2 MA55)",
+        "primary_strategy": "ST_10_3.0",
+        "n_local": 11,
+        "n_global": 100,
+        "ann_days": 365,
+        "n_obs": 4429,
+        "lo_2002": {
+          "n_obs": 4429,
+          "q": 10,
+          "sr_naive_ann": 1.057,
+          "sr_lo_ann": 0.907,
+          "eta_factor": 1.36,
+          "eta_raw": 1.36,
+          "inflation_pct": 16.62,
+          "autocorr_lag1": 0.0742,
+          "autocorrs_1_5": [
+            0.0742,
+            0.0213,
+            0.0243,
+            0.0379,
+            0.0503
+          ]
+        },
+        "dsr": {
+          "n_obs": 4429,
+          "sr_daily": 0.05534,
+          "sr_ann": 1.057,
+          "skew": 0.664,
+          "kurt": 16.206,
+          "dsr_local": {
+            "n_trials": 11,
+            "sr0_daily": 0.006745,
+            "var_sr_daily": 1.729e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 3.275,
+            "dsr": 0.9995,
+            "label": "SIGNIFICANT (>0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.010523,
+            "var_sr_daily": 1.729e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 3.021,
+            "dsr": 0.9987,
+            "label": "SIGNIFICANT (>0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 11,
+          "n_obs_used": 4420,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.5,
+          "pbo_pct": 50.0,
+          "median_logit": 0.168,
+          "prob_oos_sr_neg": 0.0,
+          "top_is_winners": [
+            {
+              "name": "ST_7_2.0",
+              "wins": 103,
+              "pct": 40.9
+            },
+            {
+              "name": "MA55_1d",
+              "wins": 85,
+              "pct": 33.7
+            },
+            {
+              "name": "ST_14_2.0",
+              "wins": 36,
+              "pct": 14.3
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "ST_7_2.0": 1.298,
+          "ST_7_3.0": 1.243,
+          "ST_7_3.5": 1.201,
+          "ST_10_2.0": 1.155,
+          "ST_10_3.0": 1.057,
+          "ST_10_3.5": 1.118,
+          "ST_14_2.0": 1.21,
+          "ST_14_3.0": 1.067,
+          "ST_14_3.5": 1.112,
+          "MA55_1d": 1.264,
+          "MA55_3d": 1.192
+        }
+      },
+      "QQQ": {
+        "label": "EXP-037 QQQ (9 ST + 2 MA55)",
+        "primary_strategy": "ST_10_3.0",
+        "n_local": 11,
+        "n_global": 100,
+        "ann_days": 252,
+        "n_obs": 6730,
+        "lo_2002": {
+          "n_obs": 6730,
+          "q": 10,
+          "sr_naive_ann": 0.43,
+          "sr_lo_ann": 0.451,
+          "eta_factor": 0.9116,
+          "eta_raw": 0.9116,
+          "inflation_pct": -4.52,
+          "autocorr_lag1": -0.01,
+          "autocorrs_1_5": [
+            -0.01,
+            -0.0319,
+            -0.0107,
+            -0.0021,
+            -0.0094
+          ]
+        },
+        "dsr": {
+          "n_obs": 6730,
+          "sr_daily": 0.0271,
+          "sr_ann": 0.43,
+          "skew": -0.305,
+          "kurt": 12.491,
+          "dsr_local": {
+            "n_trials": 11,
+            "sr0_daily": 0.006598,
+            "var_sr_daily": 1.654e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.673,
+            "dsr": 0.9529,
+            "label": "SIGNIFICANT (>0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.010293,
+            "var_sr_daily": 1.654e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.372,
+            "dsr": 0.9149,
+            "label": "MARGINAL (0.50-0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 11,
+          "n_obs_used": 6730,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.7103,
+          "pbo_pct": 71.03,
+          "median_logit": -0.336,
+          "prob_oos_sr_neg": 0.0,
+          "top_is_winners": [
+            {
+              "name": "ST_7_2.0",
+              "wins": 87,
+              "pct": 34.5
+            },
+            {
+              "name": "ST_14_3.5",
+              "wins": 50,
+              "pct": 19.8
+            },
+            {
+              "name": "ST_7_3.5",
+              "wins": 48,
+              "pct": 19.0
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "ST_7_2.0": 0.533,
+          "ST_7_3.0": 0.458,
+          "ST_7_3.5": 0.497,
+          "ST_10_2.0": 0.437,
+          "ST_10_3.0": 0.43,
+          "ST_10_3.5": 0.546,
+          "ST_14_2.0": 0.336,
+          "ST_14_3.0": 0.408,
+          "ST_14_3.5": 0.55,
+          "MA55_1d": 0.471,
+          "MA55_3d": 0.485
+        }
+      },
+      "513310.SS": {
+        "label": "EXP-037 513310.SS (9 ST + 2 MA55)",
+        "primary_strategy": "ST_10_3.0",
+        "n_local": 11,
+        "n_global": 100,
+        "ann_days": 252,
+        "n_obs": 923,
+        "lo_2002": {
+          "n_obs": 923,
+          "q": 10,
+          "sr_naive_ann": 1.162,
+          "sr_lo_ann": 1.226,
+          "eta_factor": 0.8979,
+          "eta_raw": 0.8979,
+          "inflation_pct": -5.24,
+          "autocorr_lag1": -0.0234,
+          "autocorrs_1_5": [
+            -0.0234,
+            0.0143,
+            -0.0216,
+            0.0357,
+            -0.0708
+          ]
+        },
+        "dsr": {
+          "n_obs": 923,
+          "sr_daily": 0.0732,
+          "sr_ann": 1.162,
+          "skew": 0.942,
+          "kurt": 10.231,
+          "dsr_local": {
+            "n_trials": 11,
+            "sr0_daily": 0.021302,
+            "var_sr_daily": 0.00017244,
+            "var_sr_is_approx": false,
+            "z_stat": 1.622,
+            "dsr": 0.9476,
+            "label": "MARGINAL (0.50-0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.033231,
+            "var_sr_daily": 0.00017244,
+            "var_sr_is_approx": false,
+            "z_stat": 1.249,
+            "dsr": 0.8942,
+            "label": "MARGINAL (0.50-0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 11,
+          "n_obs_used": 920,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.5794,
+          "pbo_pct": 57.94,
+          "median_logit": 0.0,
+          "prob_oos_sr_neg": 0.0119,
+          "top_is_winners": [
+            {
+              "name": "MA55_1d",
+              "wins": 110,
+              "pct": 43.7
+            },
+            {
+              "name": "ST_10_3.0",
+              "wins": 46,
+              "pct": 18.3
+            },
+            {
+              "name": "ST_7_3.5",
+              "wins": 45,
+              "pct": 17.9
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "ST_7_2.0": 0.771,
+          "ST_7_3.0": 1.126,
+          "ST_7_3.5": 1.108,
+          "ST_10_2.0": 0.769,
+          "ST_10_3.0": 1.162,
+          "ST_10_3.5": 1.138,
+          "ST_14_2.0": 0.642,
+          "ST_14_3.0": 0.898,
+          "ST_14_3.5": 0.99,
+          "MA55_1d": 1.258,
+          "MA55_3d": 1.226
+        }
+      },
+      "518880.SS": {
+        "label": "EXP-037 518880.SS (9 ST + 2 MA55)",
+        "primary_strategy": "ST_10_3.0",
+        "n_local": 11,
+        "n_global": 100,
+        "ann_days": 252,
+        "n_obs": 3206,
+        "lo_2002": {
+          "n_obs": 3206,
+          "q": 10,
+          "sr_naive_ann": 0.452,
+          "sr_lo_ann": 0.437,
+          "eta_factor": 1.0738,
+          "eta_raw": 1.0738,
+          "inflation_pct": 3.62,
+          "autocorr_lag1": 0.0249,
+          "autocorrs_1_5": [
+            0.0249,
+            0.0123,
+            0.0368,
+            0.0152,
+            -0.0353
+          ]
+        },
+        "dsr": {
+          "n_obs": 3206,
+          "sr_daily": 0.0285,
+          "sr_ann": 0.452,
+          "skew": -1.32,
+          "kurt": 29.06,
+          "dsr_local": {
+            "n_trials": 11,
+            "sr0_daily": 0.013509,
+            "var_sr_daily": 6.935e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 0.831,
+            "dsr": 0.797,
+            "label": "MARGINAL (0.50-0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.021074,
+            "var_sr_daily": 6.935e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 0.412,
+            "dsr": 0.6597,
+            "label": "MARGINAL (0.50-0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 11,
+          "n_obs_used": 3200,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.4405,
+          "pbo_pct": 44.05,
+          "median_logit": 0.336,
+          "prob_oos_sr_neg": 0.004,
+          "top_is_winners": [
+            {
+              "name": "ST_7_3.5",
+              "wins": 129,
+              "pct": 51.2
+            },
+            {
+              "name": "MA55_3d",
+              "wins": 28,
+              "pct": 11.1
+            },
+            {
+              "name": "ST_7_3.0",
+              "wins": 23,
+              "pct": 9.1
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "ST_7_2.0": 0.311,
+          "ST_7_3.0": 0.584,
+          "ST_7_3.5": 0.713,
+          "ST_10_2.0": 0.35,
+          "ST_10_3.0": 0.452,
+          "ST_10_3.5": 0.632,
+          "ST_14_2.0": 0.381,
+          "ST_14_3.0": 0.384,
+          "ST_14_3.5": 0.529,
+          "MA55_1d": 0.571,
+          "MA55_3d": 0.607
+        }
+      }
+    },
+    "EXP-036": {
+      "GC=F": {
+        "label": "EXP-036 GC=F (Singha + EMA6 + MA55)",
+        "primary_strategy": "Singha_NoEMA",
+        "n_local": 8,
+        "n_global": 100,
+        "ann_days": 252,
+        "n_obs": 6548,
+        "lo_2002": {
+          "n_obs": 6548,
+          "q": 10,
+          "sr_naive_ann": 0.418,
+          "sr_lo_ann": 0.426,
+          "eta_factor": 0.9663,
+          "eta_raw": 0.9663,
+          "inflation_pct": -1.7,
+          "autocorr_lag1": -0.0192,
+          "autocorrs_1_5": [
+            -0.0192,
+            -0.0004,
+            0.0127,
+            -0.0053,
+            0.0203
+          ]
+        },
+        "dsr": {
+          "n_obs": 6548,
+          "sr_daily": 0.02636,
+          "sr_ann": 0.418,
+          "skew": -0.536,
+          "kurt": 12.533,
+          "dsr_local": {
+            "n_trials": 8,
+            "sr0_daily": 0.004693,
+            "var_sr_daily": 1.035e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.739,
+            "dsr": 0.959,
+            "label": "SIGNIFICANT (>0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.00814,
+            "var_sr_daily": 1.035e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.463,
+            "dsr": 0.9282,
+            "label": "MARGINAL (0.50-0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 8,
+          "n_obs_used": 6540,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.4127,
+          "pbo_pct": 41.27,
+          "median_logit": 0.223,
+          "prob_oos_sr_neg": 0.0238,
+          "top_is_winners": [
+            {
+              "name": "MA55",
+              "wins": 101,
+              "pct": 40.1
+            },
+            {
+              "name": "Singha_NoEMA",
+              "wins": 87,
+              "pct": 34.5
+            },
+            {
+              "name": "Singha_EMA60",
+              "wins": 33,
+              "pct": 13.1
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "Singha_NoEMA": 0.418,
+          "Singha_EMA5": 0.31,
+          "Singha_EMA10": 0.317,
+          "Singha_EMA20": 0.31,
+          "Singha_EMA30": 0.327,
+          "Singha_EMA45": 0.341,
+          "Singha_EMA60": 0.406,
+          "MA55": 0.427
+        }
+      },
+      "GLD": {
+        "label": "EXP-036 GLD (Singha + EMA6 + MA55)",
+        "primary_strategy": "Singha_NoEMA",
+        "n_local": 8,
+        "n_global": 100,
+        "ann_days": 252,
+        "n_obs": 5503,
+        "lo_2002": {
+          "n_obs": 5503,
+          "q": 10,
+          "sr_naive_ann": 0.461,
+          "sr_lo_ann": 0.449,
+          "eta_factor": 1.0535,
+          "eta_raw": 1.0535,
+          "inflation_pct": 2.64,
+          "autocorr_lag1": -0.0003,
+          "autocorrs_1_5": [
+            -0.0003,
+            0.0107,
+            0.0081,
+            0.0113,
+            0.0024
+          ]
+        },
+        "dsr": {
+          "n_obs": 5503,
+          "sr_daily": 0.02902,
+          "sr_ann": 0.461,
+          "skew": -0.709,
+          "kurt": 11.823,
+          "dsr_local": {
+            "n_trials": 8,
+            "sr0_daily": 0.004816,
+            "var_sr_daily": 1.09e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.775,
+            "dsr": 0.9621,
+            "label": "SIGNIFICANT (>0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.008354,
+            "var_sr_daily": 1.09e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.516,
+            "dsr": 0.9352,
+            "label": "MARGINAL (0.50-0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 8,
+          "n_obs_used": 5500,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.6349,
+          "pbo_pct": 63.49,
+          "median_logit": -0.693,
+          "prob_oos_sr_neg": 0.1151,
+          "top_is_winners": [
+            {
+              "name": "Singha_EMA5",
+              "wins": 96,
+              "pct": 38.1
+            },
+            {
+              "name": "Singha_NoEMA",
+              "wins": 73,
+              "pct": 29.0
+            },
+            {
+              "name": "Singha_EMA10",
+              "wins": 34,
+              "pct": 13.5
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "Singha_NoEMA": 0.461,
+          "Singha_EMA5": 0.444,
+          "Singha_EMA10": 0.42,
+          "Singha_EMA20": 0.357,
+          "Singha_EMA30": 0.308,
+          "Singha_EMA45": 0.343,
+          "Singha_EMA60": 0.367,
+          "MA55": 0.381
+        }
+      },
+      "518880.SS": {
+        "label": "EXP-036 518880.SS (Singha + EMA6 + MA55)",
+        "primary_strategy": "Singha_NoEMA",
+        "n_local": 8,
+        "n_global": 100,
+        "ann_days": 252,
+        "n_obs": 3205,
+        "lo_2002": {
+          "n_obs": 3205,
+          "q": 10,
+          "sr_naive_ann": 0.538,
+          "sr_lo_ann": 0.552,
+          "eta_factor": 0.9508,
+          "eta_raw": 0.9508,
+          "inflation_pct": -2.49,
+          "autocorr_lag1": 0.0034,
+          "autocorrs_1_5": [
+            0.0034,
+            -0.0324,
+            0.0459,
+            0.0195,
+            -0.0539
+          ]
+        },
+        "dsr": {
+          "n_obs": 3205,
+          "sr_daily": 0.0339,
+          "sr_ann": 0.538,
+          "skew": -1.089,
+          "kurt": 27.55,
+          "dsr_local": {
+            "n_trials": 8,
+            "sr0_daily": 0.006115,
+            "var_sr_daily": 1.757e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.539,
+            "dsr": 0.9381,
+            "label": "MARGINAL (0.50-0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.010606,
+            "var_sr_daily": 1.757e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 1.29,
+            "dsr": 0.9015,
+            "label": "MARGINAL (0.50-0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 8,
+          "n_obs_used": 3200,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.3373,
+          "pbo_pct": 33.73,
+          "median_logit": 0.223,
+          "prob_oos_sr_neg": 0.0238,
+          "top_is_winners": [
+            {
+              "name": "MA55",
+              "wins": 134,
+              "pct": 53.2
+            },
+            {
+              "name": "Singha_NoEMA",
+              "wins": 90,
+              "pct": 35.7
+            },
+            {
+              "name": "Singha_EMA60",
+              "wins": 13,
+              "pct": 5.2
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "Singha_NoEMA": 0.538,
+          "Singha_EMA5": 0.397,
+          "Singha_EMA10": 0.417,
+          "Singha_EMA20": 0.384,
+          "Singha_EMA30": 0.443,
+          "Singha_EMA45": 0.474,
+          "Singha_EMA60": 0.485,
+          "MA55": 0.571
+        }
+      },
+      "BTC-USD": {
+        "label": "EXP-036 BTC-USD (Singha + EMA6 + MA55)",
+        "primary_strategy": "Singha_NoEMA",
+        "n_local": 8,
+        "n_global": 100,
+        "ann_days": 365,
+        "n_obs": 4428,
+        "lo_2002": {
+          "n_obs": 4428,
+          "q": 10,
+          "sr_naive_ann": 1.092,
+          "sr_lo_ann": 0.998,
+          "eta_factor": 1.196,
+          "eta_raw": 1.196,
+          "inflation_pct": 9.36,
+          "autocorr_lag1": 0.0375,
+          "autocorrs_1_5": [
+            0.0375,
+            0.0182,
+            0.0084,
+            0.0023,
+            0.0338
+          ]
+        },
+        "dsr": {
+          "n_obs": 4428,
+          "sr_daily": 0.05714,
+          "sr_ann": 1.092,
+          "skew": 0.503,
+          "kurt": 15.302,
+          "dsr_local": {
+            "n_trials": 8,
+            "sr0_daily": 0.008527,
+            "var_sr_daily": 3.416e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 3.263,
+            "dsr": 0.9994,
+            "label": "SIGNIFICANT (>0.95)"
+          },
+          "dsr_global": {
+            "n_trials": 100,
+            "sr0_daily": 0.01479,
+            "var_sr_daily": 3.416e-05,
+            "var_sr_is_approx": false,
+            "z_stat": 2.842,
+            "dsr": 0.9978,
+            "label": "SIGNIFICANT (>0.95)"
+          }
+        },
+        "pbo_cscv": {
+          "n_strategies": 8,
+          "n_obs_used": 4420,
+          "n_blocks": 10,
+          "n_splits": 252,
+          "pbo": 0.2579,
+          "pbo_pct": 25.79,
+          "median_logit": 0.693,
+          "prob_oos_sr_neg": 0.0,
+          "top_is_winners": [
+            {
+              "name": "Singha_EMA20",
+              "wins": 140,
+              "pct": 55.6
+            },
+            {
+              "name": "Singha_EMA30",
+              "wins": 63,
+              "pct": 25.0
+            },
+            {
+              "name": "MA55",
+              "wins": 43,
+              "pct": 17.1
+            }
+          ]
+        },
+        "all_strategy_sharpes": {
+          "Singha_NoEMA": 1.092,
+          "Singha_EMA5": 1.223,
+          "Singha_EMA10": 1.256,
+          "Singha_EMA20": 1.399,
+          "Singha_EMA30": 1.357,
+          "Singha_EMA45": 1.22,
+          "Singha_EMA60": 1.083,
+          "MA55": 1.264
+        }
+      }
+    },
+    "EXP-034": {
+      "data_availability": "PARTIAL_SUMMARY_ONLY",
+      "limitation": "本地仅保存 JoinQuant 汇总指标，缺少逐日收益序列/多策略日收益矩阵；Lo(2002) 自相关修正与 PBO/CSCV 严格标记为待核。",
+      "lo_2002": "待核（缺 JoinQuant 逐日收益序列）",
+      "pbo_cscv": "待核（缺 JoinQuant 多策略日收益矩阵）",
+      "windows": {
+        "common_window_2024_2026": {
+          "window": "2024-01-01 ~ 2026-12-29",
+          "reported_sharpe_ann": 1.067,
+          "approx_t_days": 726,
+          "normal_approx_assumption": "skew=0, kurt=3, var_sr≈1/(T-1)（仅供参考，待 JoinQuant 逐日序列核实）",
+          "dsr_local_approx": {
+            "n_trials": 4,
+            "sr0_daily": 0.039075,
+            "var_sr_daily": 0.00137931,
+            "var_sr_is_approx": true,
+            "z_stat": 0.757,
+            "dsr": 0.7754,
+            "label": "MARGINAL (0.50-0.95)"
+          },
+          "dsr_global_approx": {
+            "n_trials": 100,
+            "sr0_daily": 0.093984,
+            "var_sr_daily": 0.00137931,
+            "var_sr_is_approx": true,
+            "z_stat": -0.72,
+            "dsr": 0.2358,
+            "label": "HIGH_NOISE (<0.50)"
+          }
+        }
+      }
+    }
+  }
+}

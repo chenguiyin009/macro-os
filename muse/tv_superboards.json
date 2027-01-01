@@ -1,0 +1,159 @@
+{
+  "as_of_utc": "2026-12-31T13:53:59Z",
+  "source": "Gmail (alerts@alpha-tradingview.com)",
+  "boards": [
+    {
+      "id": "SB-01",
+      "name": "NQ Multi-Timeframe State Machine + Liquidity Filter",
+      "status": "ACTIVE",
+      "timestamp_utc": "2026-12-31T00:29:00Z",
+      "stale": false,
+      "headline": "NQ MIXED-WAIT (27,793.00): DXY 106.981 blocks new long; defer to desk_data on conflict",
+      "signal": "MIXED-WAIT",
+      "metrics": {
+        "nq_close": 27793.0,
+        "dxy": 106.981
+      },
+      "setup_note": "Synced from Gmail alert 2026-12-31T00:29Z (msg-f:1886049497068912313).",
+      "url": "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886049497068912313|msg-f:1886049497068912313"
+    },
+    {
+      "id": "SB-02",
+      "name": "总叙事输入板 — 脚本原料",
+      "status": "ACTIVE",
+      "timestamp_utc": "2026-12-31T00:28:00Z",
+      "stale": false,
+      "headline": "10Y 5.076% / 2s10s +22.2bp / 3m10y +65.3bp / XAUUSD 现货 3,519.86",
+      "signal": "SUPPRESSIVE / RISK-OFF BIAS",
+      "metrics": {
+        "us10y": 5.076,
+        "spread_2s10s_bp": 22.2,
+        "spread_3m10y_bp": 65.3,
+        "xauusd_spot_tv": 3519.86
+      },
+      "setup_note": "Synced from Gmail alert 2026-12-31T00:28Z (msg-f:1886049453151896158).",
+      "url": "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886049453151896158|msg-f:1886049453151896158"
+    },
+    {
+      "id": "SB-03",
+      "name": "黄金分析 — XAUUSD",
+      "status": "ACTIVE",
+      "timestamp_utc": "2026-12-31T00:26:00Z",
+      "stale": false,
+      "headline": "GC1! 期货 3,528.60（较现货 +$8.74）；1D Strong Sell，参考卖压 3,572.24 / 止损 3,642.38 / T1 3,425.2",
+      "signal": "1D STRONG SELL / PULLBACK 3,572.24",
+      "metrics": {
+        "gc1_futures": 3528.6,
+        "xauusd_spot": 3519.86,
+        "futures_spot_spread": 8.74,
+        "gc1_sell_limit": 3572.24,
+        "gc1_stop": 3642.38,
+        "gc1_t1": 3425.2
+      },
+      "setup_note": "区分 XAUUSD 现货与 GC1! 期货（本次实测差 +$8.74；历史参考约 ~$19）。Synced from 2026-12-31T00:26Z.",
+      "url": "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886049343010837980|msg-f:1886049343010837980"
+    },
+    {
+      "id": "SB-04",
+      "name": "NVDA — Trade Plan (第二意见)",
+      "status": "ACTIVE",
+      "timestamp_utc": "2026-12-31T00:09:00Z",
+      "stale": false,
+      "headline": "NVDA 收 136.67 (-2.46%)；第二意见卖压位 152.55，止损 167.50，T1 124.50，FVG 124.44–134.57",
+      "signal": "SECOND OPINION / RESISTANCE 152.55",
+      "metrics": {
+        "close": 136.67,
+        "chg_pct": -2.46,
+        "sell_limit": 152.55,
+        "stop": 167.5,
+        "t1": 124.5,
+        "fvg_zone": "124.44-134.57"
+      },
+      "setup_note": "Synced from Gmail alert 2026-12-31T00:09Z (msg-f:1886048236212269982).",
+      "url": "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886048236212269982|msg-f:1886048236212269982"
+    },
+    {
+      "id": "SB-05",
+      "name": "自选列表复盘 — 12 个标的",
+      "status": "ACTIVE",
+      "timestamp_utc": "2026-12-31T13:53:59Z",
+      "stale": false,
+      "headline": "Top 3: TSLA (387.54, Buy) / AMZN (271.84, Buy) / ETHUSDT (1,637.38, Buy); AAPL Buy→Neutral (339.98, 距支撑 338.89 仅 0.32%); NVDA 维持 Sell (136.67); BTC 口径不一 50,862 vs 50,664",
+      "signal": "TOP3: TSLA / AMZN / ETHUSDT | AAPL BUY->NEUTRAL",
+      "metrics": {
+        "top_3": [
+          "TSLA",
+          "AMZN",
+          "ETHUSDT"
+        ],
+        "aapl_close": 339.98,
+        "aapl_rating": "Neutral",
+        "aapl_prev_rating": "Buy",
+        "aapl_support": 338.89,
+        "aapl_dist_to_support_pct": 0.32,
+        "nvda_close": 136.67,
+        "nvda_rating": "Sell",
+        "nvda_short_entry": 152.55,
+        "tsla_close": 387.54,
+        "tsla_rating": "Buy",
+        "amzn_close": 271.84,
+        "amzn_rating": "Buy",
+        "ethusdt_close": 1637.38,
+        "ethusdt_rating": "Buy",
+        "btcusdt_quote_a": 50862.02,
+        "btcusdt_quote_b": 50664.05,
+        "btcusdt_quote_flag": "口径不一 (50,862.02 vs 50,664.05)",
+        "spy_close": 729.61,
+        "qqq_close": 669.63,
+        "xauusd_close": 3567.805
+      },
+      "setup_note": "Synced from Gmail thread-f:1886100117456661993 (2026-12-31T13:53:59Z, alerts@alpha-tradingview.com). AAPL 由 Buy 降至 Neutral（三星内存涨价 30% 报道）；NVDA 维持 Sell（136.67）；BTC 存在简报内口径不一 50,862.02 vs 50,664.05。",
+      "url": "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886100117456661993|msg-f:1886100117456661993"
+    },
+    {
+      "id": "SB-06",
+      "name": "美股广度与板块轮动板",
+      "status": "UNCONFIGURED",
+      "timestamp_utc": null,
+      "stale": true,
+      "headline": "待接入 (Gmail暂无邮件)",
+      "signal": "待核"
+    },
+    {
+      "id": "SB-07",
+      "name": "美债曲线与实际利率板",
+      "status": "UNCONFIGURED",
+      "timestamp_utc": null,
+      "stale": true,
+      "headline": "待接入 (Gmail暂无邮件)",
+      "signal": "待核"
+    },
+    {
+      "id": "SB-08",
+      "name": "美元与外汇动量板",
+      "status": "UNCONFIGURED",
+      "timestamp_utc": null,
+      "stale": true,
+      "headline": "待接入 (Gmail暂无邮件)",
+      "signal": "待核"
+    },
+    {
+      "id": "SB-09",
+      "name": "BTC 链上与衍生品板",
+      "status": "UNCONFIGURED",
+      "timestamp_utc": null,
+      "stale": true,
+      "headline": "待接入 (Gmail暂无邮件)",
+      "signal": "待核"
+    },
+    {
+      "id": "SB-10",
+      "name": "大宗商品与铜金比板",
+      "status": "UNCONFIGURED",
+      "timestamp_utc": null,
+      "stale": true,
+      "headline": "待接入 (Gmail暂无邮件)",
+      "signal": "待核"
+    }
+  ]
+}

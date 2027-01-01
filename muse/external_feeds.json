@@ -1,0 +1,365 @@
+{
+  "updated_at_utc": "2026-12-31T00:54:46Z",
+  "farside_btc_flows": {
+    "source": "Farside Investors (https://farside.co.uk/btc/)",
+    "updated_at_utc": "2026-12-31T00:54:46Z",
+    "rows": [
+      {
+        "date": "2026-11-27",
+        "ibit": -327.2,
+        "fbtc": -20.8,
+        "total": -389.0,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-11-30",
+        "ibit": -410.0,
+        "fbtc": 0.0,
+        "total": -423.5,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-01",
+        "ibit": -398.4,
+        "fbtc": 21.0,
+        "total": -314.4,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-02",
+        "ibit": 221.5,
+        "fbtc": -16.9,
+        "total": 190.2,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-03",
+        "ibit": -420.4,
+        "fbtc": -203.6,
+        "total": -715.6,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-04",
+        "ibit": -528.4,
+        "fbtc": 0.0,
+        "total": -535.7,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-07",
+        "ibit": -119.6,
+        "fbtc": 340.4,
+        "total": 214.0,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-08",
+        "ibit": 135.9,
+        "fbtc": 298.2,
+        "total": 418.2,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-09",
+        "ibit": 60.9,
+        "fbtc": 130.1,
+        "total": 177.1,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-10",
+        "ibit": 40.8,
+        "fbtc": -41.2,
+        "total": -40.8,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-11",
+        "ibit": -75.8,
+        "fbtc": -121.4,
+        "total": -197.2,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-14",
+        "ibit": -153.9,
+        "fbtc": -115.4,
+        "arkb": -4.2,
+        "total": -293.2,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-15",
+        "ibit": -140.7,
+        "fbtc": -111.4,
+        "arkb": 0.0,
+        "total": -250.8,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-16",
+        "ibit": -120.8,
+        "fbtc": -137.9,
+        "arkb": 0.0,
+        "total": -281.6,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-17",
+        "ibit": -36.4,
+        "fbtc": -33.0,
+        "arkb": 0.0,
+        "total": -89.4,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-18",
+        "ibit": 18.6,
+        "fbtc": 3.0,
+        "arkb": 0.0,
+        "total": 12.6,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-21",
+        "ibit": -102.0,
+        "fbtc": -100.8,
+        "arkb": 0.0,
+        "total": -216.6,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-22",
+        "ibit": 8.3,
+        "fbtc": -4.0,
+        "bitb": -45.0,
+        "tbit": -30.5,
+        "ezbc": -13.3,
+        "msbt": 7.2,
+        "total": -77.3,
+        "status": "FINAL"
+      },
+      {
+        "date": "2026-12-23",
+        "total": 19.8,
+        "ibit": 58.7,
+        "fbtc": 5.1,
+        "arkb": -8.6,
+        "status": "FINAL",
+        "source": "Farside Investors"
+      },
+      {
+        "date": "2026-12-24",
+        "total": 281.7,
+        "ibit": 135.7,
+        "fbtc": 140.8,
+        "bitb": 5.2,
+        "arkb": 0.0,
+        "gbtc": 0.0,
+        "status": "FINAL_EX_TBIT",
+        "source": "Farside Investors"
+      },
+      {
+        "date": "2026-12-28",
+        "total": 147.8,
+        "ibit": 78.1,
+        "fbtc": 67.6,
+        "bitb": 6.0,
+        "btc": 2.1,
+        "arkb": 0.0,
+        "status": "FINAL_EX_TBIT",
+        "source": "Farside Investors / Coinpaper"
+      },
+      {
+        "date": "2026-12-29",
+        "ibit": -14.1,
+        "fbtc": 13.5,
+        "tbit": -12.1,
+        "total": -12.7,
+        "status": "FINAL",
+        "source": "Farside Investors / CryptoRank / WEEX"
+      }
+    ]
+  },
+  "fed_hawk_dove": {
+    "source_url": "https://driven.ai/board/fed-hawk-dove",
+    "upstream_source": "ocmacro.com/dashboard/fed (MacroMargin) + Polymarket",
+    "updated_at_utc": "2026-12-17T05:45:00Z",
+    "as_of_date": "2026-12-15",
+    "index": 3.1,
+    "index_delta_since_fomc": -0.08,
+    "fomc_meeting_1209_index": 3.18,
+    "label": "Hawkish (偏鹰派)",
+    "flow_recent_remarks": 2.6,
+    "flow_delta": -0.02,
+    "dispersion_std": 1.59,
+    "dispersion_delta": -0.01,
+    "official_risk_balance": 2.7,
+    "official_risk_delta": -0.01,
+    "risk_interpretation": ">0 更担忧通胀上行风险",
+    "recent_changes": [
+      {
+        "date": "12-09",
+        "delta": -0.07
+      },
+      {
+        "date": "12-10",
+        "delta": -0.02
+      },
+      {
+        "date": "12-11",
+        "delta": -0.01
+      },
+      {
+        "date": "12-13",
+        "delta": 0.0
+      },
+      {
+        "date": "12-14",
+        "delta": 0.0
+      },
+      {
+        "date": "12-15",
+        "delta": 0.01
+      }
+    ],
+    "polymarket_jan27": {
+      "saved_date": "2026-12-17",
+      "meeting_date": "2027-01-27",
+      "hike_25bp_pct": 78.5,
+      "hold_pct": 19.5,
+      "hike_50bp_pct": 1.3,
+      "cut_50bp_pct": 0.8,
+      "cut_25bp_pct": 0.4,
+      "weighted_exp_bp": 20
+    },
+    "driven_effr_note": "Driven 显示 EFFR 3.88% 为 11 月均值（不含 12/9 加息），Muse 主口径仍以 NY Fed 实时 4.14% (12/15) 为准",
+    "methodology": {
+      "scale": "-10 (鸽) 至 +10 (鹰)",
+      "method": "AI 辅助逐句分析官员演讲、采访、证词及新闻发布会，按投票权与职位加权；dispersion 为读数标准差（非点阵图分歧）",
+      "caveat": "研究版文本基调指标，非利率预测；上游未披露具体权重系数与完整数学公式"
+    },
+    "status": "READ_ONLY_REFERENCE"
+  },
+  "zq_sr1_basis_bp": {
+    "source": "CME Settlement Reference (manual/scriptable hook; no free live history API)",
+    "as_of_date": "2026-12-18",
+    "updated_at_utc": "2026-12-23T06:07:56Z",
+    "baseline_settlement_bp": {
+      "dec_2026": 4.0,
+      "jan_2027": 4.0,
+      "feb_2027": 3.5
+    },
+    "latest_bp": {
+      "dec_2026": null,
+      "jan_2027": null,
+      "feb_2027": null
+    },
+    "status": "BASELINE_ONLY_LIVE_PENDING",
+    "note": "ZQ - SR1*100 隐含 SOFR-EFFR 月均利差。缺失实时更新时 fail-closed 标注 待核，严禁造数。"
+  },
+  "valuation_pe_anchors": {
+    "source": "蛋卷/回调助手 低频估值参考 (manual/weekly; no fragile daily scraper)",
+    "as_of_date": "2026-12-22",
+    "status": "READ_ONLY_WEEKLY_REFERENCE",
+    "sp500": {
+      "pe_ttm": 22.22,
+      "pe_10y_pct": 21.6,
+      "pb": 5.09,
+      "pb_10y_pct": 83.2
+    },
+    "ndx100": {
+      "pe_ttm": 28.09,
+      "pe_10y_pct": 35.2,
+      "pb": 8.19,
+      "pb_10y_pct": 58.8
+    },
+    "note": "估值不用于短期择时，仅作周期位置只读锚点；缺失标 待核。"
+  },
+  "fed_scoos": {
+    "source_url": "https://www.federalreserve.gov/data/scoos/scoos-202612.htm",
+    "index_url": "https://www.federalreserve.gov/data/scoos.htm",
+    "edition": "2026-12",
+    "survey_window": "2026-11-03 to 2026-11-16",
+    "last_update_date": "2026-12-17",
+    "updated_at_utc": "2026-12-24T06:41:50Z",
+    "respondents": 20,
+    "status": "READ_ONLY_QUARTERLY_ANCHOR",
+    "core_terms": {
+      "q1_dealers_unchanged_pct": 100.0,
+      "q3_ccp_spillover_to_bilateral_pct": 50.0,
+      "q4_hf_price_terms_tightened_pct": 10.0,
+      "q5_hf_nonprice_terms_tightened_pct": 10.0,
+      "q8_hf_leverage_net_decrease_pct": 15.0,
+      "q9_undrawn_leverage_unchanged_pct": 100.0,
+      "q44_eq_deriv_im_tightened_pct": 16.7,
+      "q51_commodity_dispute_up_pct": 21.4
+    },
+    "securities_financing": {
+      "q52_ig_corp_spread_changed_pct": 15.0,
+      "q56_hy_corp_spread_changed_pct": 15.8,
+      "q57_hy_corp_haircut_tightened_pct": 10.5,
+      "q58_hy_term_funding_gt30d_up_pct": 15.8,
+      "q59_hy_liquidity_deteriorated_pct": 10.5,
+      "q60_equity_haircuts_unchanged_pct": 100.0,
+      "q66_nonagency_rmbs_spread_widened_pct": 21.4,
+      "q70_cmbs_spread_widened_pct": 13.3,
+      "q77_consumer_abs_liquidity_deteriorated_pct": 20.0
+    },
+    "treasury_plumbing_special": {
+      "q81_ust_mm_capacity_net_pct": 25.0,
+      "q81_ust_mm_capacity_inc_frac": "7/20",
+      "q81_ust_mm_capacity_dec_frac": "2/20",
+      "q84_ust_mm_next_yr_net_pct": 40.0,
+      "q85_top_constraints": [
+        "risk_based_capital (11)",
+        "leverage_ratio (10)",
+        "liquidity_requirements (9)"
+      ],
+      "q86_ust_repo_capacity_net_pct": 26.3,
+      "q86_ust_repo_capacity_inc_frac": "7/19",
+      "q86_ust_repo_capacity_dec_frac": "2/19",
+      "q87a_top_repo_driver": "central clearing / balance-sheet netting efficiency (5/7 #1)",
+      "q91_basis_trade_largest_decrease_pct": 63.2,
+      "q91_basis_trade_largest_decrease_frac": "12/19",
+      "q90_swap_spread_increased_pct": 52.6,
+      "q90_yield_curve_rv_increased_pct": 36.8,
+      "q92_ust_repo_next_yr_inc_pct": 47.4,
+      "q92_ust_repo_next_yr_dec_pct": 5.3
+    },
+    "note": "低频季度结构锚（反映 9-11 月变化，调查滞后），不覆盖 Liquidity v1.2 日频 NY Fed/DTS 状态机；override_hard_veto=False。",
+    "history": [
+      {
+        "edition": "2026-06",
+        "last_update_date": "2026-06-25",
+        "source_url": "https://www.federalreserve.gov/data/scoos/scoos-202606.htm",
+        "q44_eq_deriv_im_tightened_pct": 0.0,
+        "q59_hy_liquidity_deteriorated_pct": 0.0,
+        "q66_nonagency_rmbs_spread_widened_pct": 6.7,
+        "q77_consumer_abs_liquidity_deteriorated_pct": 0.0,
+        "core_4p_avg_pct": 1.68
+      },
+      {
+        "edition": "2026-09",
+        "last_update_date": "2026-09-24",
+        "source_url": "https://www.federalreserve.gov/data/scoos/scoos-202609.htm",
+        "q44_eq_deriv_im_tightened_pct": 13.3,
+        "q59_hy_liquidity_deteriorated_pct": 12.5,
+        "q66_nonagency_rmbs_spread_widened_pct": 0.0,
+        "q77_consumer_abs_liquidity_deteriorated_pct": 0.0,
+        "core_4p_avg_pct": 6.45
+      },
+      {
+        "edition": "2026-12",
+        "last_update_date": "2026-12-17",
+        "source_url": "https://www.federalreserve.gov/data/scoos/scoos-202612.htm",
+        "q44_eq_deriv_im_tightened_pct": 16.7,
+        "q59_hy_liquidity_deteriorated_pct": 10.5,
+        "q66_nonagency_rmbs_spread_widened_pct": 21.4,
+        "q77_consumer_abs_liquidity_deteriorated_pct": 20.0,
+        "core_4p_avg_pct": 17.15
+      }
+    ]
+  }
+}
