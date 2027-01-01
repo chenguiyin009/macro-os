@@ -34,6 +34,24 @@ def _pct(a: Optional[float], b: Optional[float]) -> Optional[float]:
     return round((a - b) / b * 100.0, 2)
 
 
+def _as_float(value: Any) -> Optional[float]:
+    if value is None or value == "":
+        return None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        text = value.strip().replace("$", "").replace(",", "")
+        if not text or text == "待核":
+            return None
+        try:
+            return float(text)
+        except ValueError:
+            return None
+    return None
+
+
 def _sma(vals: List[float], n: int) -> Optional[float]:
     if len(vals) < n:
         return None
@@ -998,9 +1016,10 @@ def compute_btc_3layer(raw: Dict[str, Any], today_str: str = "2026-12-16") -> Di
         # Skip incomplete intraday rows where neither IBIT nor FBTC is published yet
         if row.get("ibit") is None and row.get("fbtc") is None:
             continue
-        # During 21Shares ARKB->TBIT rebrand (2026-12-15 onward), never label 0/missing ARKB row as FINAL
-        if row.get("date", "") >= "2026-12-15" and (row.get("arkb") in (None, 0, 0.0)):
-            row["status"] = "待核 / EX_TBIT"
+        # Preserve the source status from external_feeds / live Farside.
+        # Do not rewrite FINAL or FINAL_EX_TBIT just because ARKB/TBIT is 0 or absent.
+        if not str(row.get("status") or "").strip():
+            row["status"] = "待核"
         flows.append(row)
     latest_flow_date = flows[-1]["date"] if flows else None
     lag_days = _biz_days_lag(today_str, latest_flow_date)
@@ -1051,8 +1070,8 @@ def compute_btc_3layer(raw: Dict[str, Any], today_str: str = "2026-12-16") -> Di
             "status": (
                 "DEGRADED" if degraded
                 else (
-                    "OK (FINAL_EX_TBIT待核)"
-                    if flows and "EX_TBIT" in str(flows[-1].get("status", ""))
+                    "OK (FINAL_EX_TBIT)"
+                    if flows and str(flows[-1].get("status", "")).upper() == "FINAL_EX_TBIT"
                     else (
                         "OK (FINAL)"
                         if flows and str(flows[-1].get("status", "")).upper() == "FINAL"
@@ -1924,6 +1943,12 @@ def compute_tv_superboards(
         },
     }
 
+    sb02_spot = None
+    for src_board in out.get("boards", []):
+        if src_board.get("id") == "SB-02":
+            sb02_spot = _as_float((src_board.get("metrics") or {}).get("xauusd_spot_tv"))
+            break
+
     synth_map = {"SB-06": sb06, "SB-07": sb07, "SB-08": sb08, "SB-09": sb09, "SB-10": sb10}
     new_boards = []
     for b in out.get("boards", []):
@@ -1931,9 +1956,41 @@ def compute_tv_superboards(
         if bid == "SB-03":
             b = dict(b)
             b["metrics"] = dict(b.get("metrics") or {})
-            b["metrics"]["macro_danger"] = macro_danger_label
-            b["metrics"]["macro_drivers"] = " / ".join(danger_reasons) if danger_reasons else "无明显压制"
-            b["headline"] = f"XAUUSD 现货 vs GC1! 期货(${gc_p}，约+$19溢价)；已注入 desk_data 宏观层 → Macro Danger: {macro_danger_label}（{'、'.join(danger_reasons)}）。"
+            metrics = b["metrics"]
+            spot = _as_float(metrics.get("xauusd_spot"))
+            if spot is None:
+                spot = sb02_spot
+            fut = _as_float(metrics.get("gc1_futures"))
+            fut_source = "GC1!"
+            if fut is None and gc_p is not None:
+                # Yahoo GC=F is the live COMEX gold futures fallback when the TV GC1! leg is missing.
+                fut = float(gc_p)
+                fut_source = "GC=F"
+            spread = round(fut - spot, 2) if (fut is not None and spot is not None) else None
+            metrics["macro_danger"] = macro_danger_label
+            metrics["macro_drivers"] = " / ".join(danger_reasons) if danger_reasons else "无明显压制"
+            if spread is not None:
+                metrics["xauusd_spot"] = round(spot, 2)
+                metrics["gc1_futures"] = round(fut, 2)
+                metrics["futures_spot_spread"] = spread
+                metrics["futures_spot_spread_status"] = "OK"
+                sign = "+" if spread >= 0 else "-"
+                gold_leg = (
+                    f"XAUUSD 现货 ${spot:,.2f} vs {fut_source} 期货 ${fut:,.2f}"
+                    f"（期货−现货 {sign}${abs(spread):.2f}）"
+                )
+            else:
+                metrics["futures_spot_spread"] = None
+                metrics["futures_spot_spread_status"] = "待核"
+                if spot is not None:
+                    metrics["xauusd_spot"] = round(spot, 2)
+                if fut is not None:
+                    metrics["gc1_futures"] = round(fut, 2)
+                gold_leg = "XAUUSD 现货 vs GC1! 期货 待核（缺现货或期货报价）"
+            b["headline"] = (
+                f"{gold_leg}；已注入 desk_data 宏观层 → Macro Danger: {macro_danger_label}"
+                f"（{'、'.join(danger_reasons)}）。"
+            )
             new_boards.append(b)
         elif bid in synth_map and b.get("status") != "ACTIVE":
             new_boards.append(synth_map[bid])

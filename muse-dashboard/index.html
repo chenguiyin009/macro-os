@@ -504,7 +504,7 @@
 
       <div class="term-panel px-4 py-2.5 flex items-center gap-2 text-xs text-[#9CA3AF]">
         <span class="px-1.5 py-0.5 rounded badge-cyan mono text-[10px]">口径分离</span>
-        <span>TV 板使用各自告警时间与行情口径；其 DXY / VIX 不替换晨报主快照。ACTIVE 仅表示已接入，不代表指标全部就绪。XAUUSD 现货 vs GC1! 期货约 +$19 溢价。</span>
+        <span>TV 板使用各自告警时间与行情口径；其 DXY / VIX 不替换晨报主快照。ACTIVE 仅表示已接入，不代表指标全部就绪。XAUUSD 现货与 GC1! 期货分列报价，期货−现货溢价按当次可用数据计算，缺腿标待核。</span>
       </div>
     </section>
 
@@ -1074,11 +1074,11 @@
   "meta": {
     "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
-    "fetched_at_utc": "2027-01-01T12:57:48Z",
+    "fetched_at_utc": "2027-01-01T15:06:00Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 10.53,
+    "elapsed_sec": 14.38,
     "mode": "READ_ONLY_OBSERVATION",
-    "observation_cards_attached_utc": "2027-01-01T12:57:48Z"
+    "observation_cards_attached_utc": "2027-01-01T15:06:00Z"
   },
   "module1_desk_data": {
     "version": "2027-01-01.v3",
@@ -1222,7 +1222,7 @@
     "revision_log": [
       {
         "version": "2027-01-01.v3",
-        "ts": "2027-01-01T12:57:48Z",
+        "ts": "2027-01-01T15:06:00Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -1982,7 +1982,7 @@
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 49320.88,
+    "btc_price_usd": 48966.45,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -2029,7 +2029,7 @@
           "fbtc": 3.0,
           "arkb": 0.0,
           "total": 12.6,
-          "status": "待核 / EX_TBIT"
+          "status": "FINAL"
         },
         {
           "date": "2026-12-21",
@@ -2037,7 +2037,7 @@
           "fbtc": -100.8,
           "arkb": 0.0,
           "total": -216.6,
-          "status": "待核 / EX_TBIT"
+          "status": "FINAL"
         },
         {
           "date": "2026-12-22",
@@ -2048,7 +2048,7 @@
           "ezbc": -13.3,
           "msbt": 7.2,
           "total": -77.3,
-          "status": "待核 / EX_TBIT"
+          "status": "FINAL"
         },
         {
           "date": "2026-12-23",
@@ -2067,7 +2067,7 @@
           "bitb": 5.2,
           "arkb": 0.0,
           "gbtc": 0.0,
-          "status": "待核 / EX_TBIT",
+          "status": "FINAL_EX_TBIT",
           "source": "Farside Investors"
         },
         {
@@ -2078,7 +2078,7 @@
           "bitb": 6.0,
           "btc": 2.1,
           "arkb": 0.0,
-          "status": "待核 / EX_TBIT",
+          "status": "FINAL_EX_TBIT",
           "source": "Farside Investors / Coinpaper"
         },
         {
@@ -2087,7 +2087,7 @@
           "fbtc": 13.5,
           "tbit": -12.1,
           "total": -12.7,
-          "status": "待核 / EX_TBIT",
+          "status": "FINAL",
           "source": "Farside Investors / CryptoRank / WEEX"
         }
       ]
@@ -2135,7 +2135,7 @@
         "status": "ACTIVE",
         "timestamp_utc": "2026-12-31T00:26:00Z",
         "stale": false,
-        "headline": "XAUUSD 现货 vs GC1! 期货($3588.9，约+$19溢价)；已注入 desk_data 宏观层 → Macro Danger: HIGH (3/3 压制)（DFII10 2.9%≥2.2%、DXY 107.447≥105、LIQ RED）。",
+        "headline": "XAUUSD 现货 $3,519.86 vs GC1! 期货 $3,528.60（期货−现货 +$8.74）；已注入 desk_data 宏观层 → Macro Danger: HIGH (3/3 压制)（DFII10 2.9%≥2.2%、DXY 107.447≥105、LIQ RED）。",
         "signal": "1D STRONG SELL / PULLBACK 3,572.24",
         "metrics": {
           "gc1_futures": 3528.6,
@@ -2145,7 +2145,8 @@
           "gc1_stop": 3642.38,
           "gc1_t1": 3425.2,
           "macro_danger": "HIGH (3/3 压制)",
-          "macro_drivers": "DFII10 2.9%≥2.2% / DXY 107.447≥105 / LIQ RED"
+          "macro_drivers": "DFII10 2.9%≥2.2% / DXY 107.447≥105 / LIQ RED",
+          "futures_spot_spread_status": "OK"
         },
         "setup_note": "区分 XAUUSD 现货与 GC1! 期货（本次实测差 +$8.74；历史参考约 ~$19）。Synced from 2026-12-31T00:26Z.",
         "url": "https://mail.google.com/mail/?authuser=youssousondermann966@gmail.com#all/thread-f:1886049343010837980|msg-f:1886049343010837980"
@@ -2212,7 +2213,7 @@
         "name": "美股广度与板块轮动板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-01T12:57:48Z",
+        "timestamp_utc": "2027-01-01T15:06:00Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -2226,7 +2227,7 @@
         "name": "美债曲线与实际利率板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-01T12:57:48Z",
+        "timestamp_utc": "2027-01-01T15:06:00Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -2240,7 +2241,7 @@
         "name": "美元与外汇动量板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-01T12:57:48Z",
+        "timestamp_utc": "2027-01-01T15:06:00Z",
         "signal": "STRONG_USD_PRESSURE",
         "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.67。",
         "metrics": {
@@ -2254,12 +2255,12 @@
         "name": "BTC 链上与衍生品板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-01T12:57:48Z",
+        "timestamp_utc": "2027-01-01T15:06:00Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $49,321；OKX 永续资金费率 +0.0020%；Deribit OI $566.5M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
+        "headline": "BTC $48,966；OKX 永续资金费率 +0.0020%；Deribit OI $567.0M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
         "metrics": {
           "okx_funding_8h": "+0.0020%",
-          "deribit_oi": "$566.5M",
+          "deribit_oi": "$567.0M",
           "etf_5d_flow": "$359.3M"
         }
       },
@@ -2268,7 +2269,7 @@
         "name": "大宗商品与铜金比板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-01T12:57:48Z",
+        "timestamp_utc": "2027-01-01T15:06:00Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -5373,7 +5374,7 @@
       "low_lt20": "SPY -2.44%/-3.56% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-01T12:57:48Z"
+    "updated_at_utc": "2027-01-01T15:06:00Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -5606,7 +5607,7 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-01T12:57:48Z"
+    "updated_at_utc": "2027-01-01T15:06:00Z"
   }
 }
 ;
