@@ -327,8 +327,9 @@ def test_rmb_v22_dual_satellite_legs_and_iopv_fail_closed():
 
     note = both_off["borrow_pool_note"]
     assert "None%" not in note
-    assert "CN10Y 待核（利差待核）" in note
-    assert "000922 股息率 4.17%（2026-12-15）" in note
+    assert "待核（股息率已过期）" in note
+    assert both_off["dividend_spread_copy"] == "待核（股息率已过期）"
+    assert both_off["div_minus_cn10y_pct"] is None
     print("T8_RMB_V22_DUAL_SATELLITE_AND_IOPV_FAIL_CLOSED: PASS")
 
 
@@ -369,6 +370,9 @@ def test_dashboard_title_health_and_no_none_pct():
     note = (snap.get("module10_ashare_dividend_v22") or {}).get("borrow_pool_note") or ""
     assert "None%" not in note
     assert "None%" not in published
+    assert "NQ 3/3 空" not in template
+    assert "NQ BEAR 3/3" not in template
+    assert "NQ 3/3 空" not in published
     print("T10_DASHBOARD_TITLE_HEALTH_AND_NO_NONE_PCT: PASS")
 
 
@@ -383,6 +387,227 @@ def test_treasury_auctions_not_hardcoded_in_modules():
     assert feeds["csi_000922_dividend_yield"]["as_of"]
     assert "treasury_auctions" in feeds
     print("T11_TREASURY_AUCTIONS_AND_DIV_YIELD_FEEDS: PASS")
+
+
+def _liq_raw_ok(today: str = "2027-01-02") -> dict:
+    return {
+        "fetched_at_utc": f"{today}T12:00:00Z",
+        "nyfed": {
+            "sofr": {"date": today, "median": 4.10, "p99": 4.15, "history": []},
+            "srf": {"date": today, "accepted_usd": 1.0e9, "cap_rate": 4.25, "daily_history": []},
+            "on_rrp": {"date": today, "accepted_bn": 22.276},
+        },
+        "treasury_dts": {
+            "date": today,
+            "delta_7d_bn": -12.0,
+            "delta_1d_bn": -1.0,
+            "close_bn": 800.0,
+            "ref_7d_date": "2026-12-24",
+        },
+        "fred": {
+            "IORB": {"latest_val": 4.15, "series": []},
+            "DFII10": {"latest_val": 2.1, "prev_val": 2.2, "latest_date": today, "series": []},
+            "DGS10": {"latest_val": 4.2, "latest_date": today, "series": []},
+            "BAMLH0A0HYM2": {
+                "latest_val": 3.10,
+                "latest_date": today,
+                "series": [("d0", 3.20), ("d1", 3.18), ("d2", 3.16), ("d3", 3.14), ("d4", 3.12), ("d5", 3.10)],
+            },
+            "BAMLC0A0CM": {
+                "latest_val": 0.90,
+                "latest_date": today,
+                "series": [("d0", 0.95), ("d1", 0.94), ("d2", 0.93), ("d3", 0.92), ("d4", 0.91), ("d5", 0.90)],
+            },
+        },
+        "yahoo": {
+            "DX-Y.NYB": {"price": 103.0, "prev_close": 103.2, "last_date": today},
+            "^VIX": {"price": 16.0, "last_date": today},
+            "QQQM": {"price": 270.0, "last_date": today, "records": []},
+            "RSP": {"price": 210.0, "last_date": today, "records": []},
+        },
+        "treasury_auctions": {"rows": [], "status": "待核"},
+    }
+
+
+def test_p0_dynamic_copy_rrp_r7_btc_days_and_calendar():
+    from modules import compute_btc_3layer, compute_desk_data, compute_liquidity_v12
+
+    raw = _liq_raw_ok("2027-01-02")
+    liq = compute_liquidity_v12(raw, "2027-01-02")
+    assert liq["state"] == "GREEN"
+    assert "GSE窗" not in liq["label"]
+    r7 = next(r for r in liq["rules"] if r["id"] == "R7")
+    r6 = next(r for r in liq["rules"] if r["id"] == "R6")
+    assert "12/" not in r7["detail"]
+    assert r7["detail"].startswith("1/2 ")
+    assert "不在GSE" in r7["detail"]
+    assert r6["detail"].startswith("1/2 ")
+    assert "12/15-16" not in r6["detail"]
+    assert liq["on_rrp_bn"] >= 10
+    assert "< $10B" not in liq["on_rrp_footnote"]
+    assert "<$10B" not in liq["on_rrp_footnote"]
+    assert "≥ $10B" in liq["on_rrp_footnote"] or ">= $10B" in liq["on_rrp_footnote"]
+    assert "2026-12-24" not in (liq.get("calendar_blind_window") or {}).get("window_label", "")
+
+    raw_low = json.loads(json.dumps(raw))
+    raw_low["nyfed"]["on_rrp"]["accepted_bn"] = 4.2
+    liq_low = compute_liquidity_v12(raw_low, "2026-12-18")
+    assert "< $10B" in liq_low["on_rrp_footnote"]
+    r7_in = next(r for r in liq_low["rules"] if r["id"] == "R7")
+    assert r7_in["detail"].startswith("12/18 ")
+    assert "处于GSE" in r7_in["detail"]
+
+    desk = compute_desk_data(raw, liq, "2027-01-02")
+    joined = " ".join(desk["do_today"])
+    assert "12/17 ECB" not in joined
+    assert "跟踪 " in joined
+
+    btc = compute_btc_3layer({"farside_btc_flows": [], "fred": {}, "yahoo": {}}, "2027-01-02")
+    ev = btc["layer2_manual_events"]["active_events"][0]
+    assert ev["days_elapsed"] == 24
+    assert ev["days_elapsed"] != 7
+    print("T13_P0_DYNAMIC_COPY_RRP_R7_BTC_CALENDAR: PASS")
+
+
+def test_p0_leg4_nq_and_merrill_not_hardcoded():
+    from modules import compute_desk_data, compute_merrill_clock
+
+    with open(os.path.join(BASE_DIR, "modules.py"), "r", encoding="utf-8") as f:
+        src = f.read()
+    assert 'leg4_nq = "BEAR"' not in src
+    assert '"growth_score": 0.45' not in src
+    assert '"inflation_score": 0.65' not in src
+    assert '"growth_score": -0.25' not in src
+    assert '"inflation_score": -0.35' not in src
+
+    raw = _liq_raw_ok("2027-01-02")
+    # Rising QQQ history -> not hardcoded BEAR
+    closes = []
+    px = 100.0
+    records = []
+    for i in range(70):
+        px += 0.4
+        records.append({"date": "2027-01-02", "close": px, "adj_close": px, "high": px, "low": px})
+        closes.append(px)
+    raw["yahoo"]["QQQ"] = {"price": px, "last_date": "2027-01-02", "records": records, "prev_close": px - 0.4}
+    from modules import compute_liquidity_v12
+    liq = compute_liquidity_v12(raw, "2027-01-02")
+    desk = compute_desk_data(raw, liq, "2027-01-02", tv_boards={"boards": []})
+    nq = next(x for x in desk["four_leg_breakdown"] if "NQ" in x["leg"])
+    assert nq["state"] == "BULL", nq
+    assert nq["state"] != "BEAR"
+
+    missing = compute_desk_data({"yahoo": {}, "fred": {}}, liq, "2027-01-02", tv_boards={"boards": []})
+    nq_missing = next(x for x in missing["four_leg_breakdown"] if "NQ" in x["leg"])
+    assert nq_missing["state"] == "PENDING"
+    assert "待核" in nq_missing["metric"]
+
+    pending_clock = compute_merrill_clock(desk, {"fred": {}}, "2027-01-02")
+    assert pending_clock["us"]["growth_score"] is None
+    assert pending_clock["us"]["inflation_score"] is None
+    assert "PENDING" in pending_clock["us"]["quadrant"] or "待核" in pending_clock["us"]["quadrant"]
+    assert pending_clock["china"]["inflation_score"] is None
+
+    live_fred = {
+        "CPIAUCSL": {
+            "latest_date": "2026-11-01",
+            "latest_val": 337.2,
+            "series": [(f"2025-{m:02d}-01", 320.0 + m) for m in range(1, 13)] + [("2026-11-01", 337.2)],
+        },
+        "INDPRO": {
+            "latest_date": "2026-11-01",
+            "latest_val": 104.0,
+            "series": [(f"2025-{m:02d}-01", 100.0) for m in range(1, 13)] + [("2026-11-01", 104.0)],
+        },
+        "UNRATE": {"latest_date": "2026-11-01", "latest_val": 4.0, "series": [("2026-11-01", 4.0)]},
+        "CHNLOLITOAASTSAM": {"latest_date": "2026-11-01", "latest_val": 96.5, "series": [("2026-11-01", 96.5)]},
+    }
+    live_clock = compute_merrill_clock(desk, {"fred": live_fred}, "2027-01-02")
+    assert live_clock["us"]["growth_score"] is not None
+    assert live_clock["us"]["inflation_score"] is not None
+    assert live_clock["us"]["growth_score"] != 0.45
+    assert live_clock["china"]["growth_score"] is not None
+    assert live_clock["china"]["inflation_score"] is None
+    print("T14_P0_NQ_AND_MERRILL_DYNAMIC: PASS")
+
+
+def test_p0_liquidity_gray_fail_closed_and_credit_divergence():
+    from modules import compute_desk_data, compute_liquidity_v12, compute_plumbing_credit_divergence
+
+    raw = _liq_raw_ok("2027-01-02")
+    raw["nyfed"]["sofr"] = None
+    liq = compute_liquidity_v12(raw, "2027-01-02")
+    assert liq["state"] == "GRAY"
+    desk = compute_desk_data(raw, liq, "2027-01-02")
+    assert desk["hardVeto"] is True
+    assert desk["hardVeto_reason"] == "LIQUIDITY_GRAY_DATA_MISSING_FAIL_CLOSED"
+    assert desk["composite_cap"] == 0.20
+
+    red_raw = _liq_raw_ok("2027-01-02")
+    red_raw["nyfed"]["srf"]["accepted_usd"] = 20.5e9
+    red_liq = compute_liquidity_v12(red_raw, "2027-01-02")
+    assert red_liq["state"] == "RED"
+    div = compute_plumbing_credit_divergence(red_raw, red_liq, "2027-01-02")
+    assert div["override_hard_veto"] is False
+    assert div["badge"] == "水管红灯 · 信用未确认（HY 5日收窄）"
+    red_desk = compute_desk_data(red_raw, red_liq, "2027-01-02")
+    assert red_desk["hardVeto"] is True  # RED still vetoes; divergence does not override
+    assert red_desk["plumbing_credit_divergence"]["override_hard_veto"] is False
+
+    widen = json.loads(json.dumps(red_raw))
+    widen["fred"]["BAMLH0A0HYM2"]["series"] = [("d0", 3.00), ("d1", 3.02), ("d2", 3.04), ("d3", 3.06), ("d4", 3.08), ("d5", 3.20)]
+    widen["fred"]["BAMLC0A0CM"]["series"] = [("d0", 0.90), ("d1", 0.91), ("d2", 0.92), ("d3", 0.93), ("d4", 0.94), ("d5", 0.96)]
+    widen_liq = compute_liquidity_v12(widen, "2027-01-02")
+    confirmed = compute_plumbing_credit_divergence(widen, widen_liq, "2027-01-02")
+    assert confirmed["badge"] == "水管红灯 · 信用确认"
+    print("T15_P0_GRAY_FAIL_CLOSED_AND_CREDIT_DIVERGENCE: PASS")
+
+
+def test_p0_field_dates_ua_farside_fail_closed_and_stale_dividend():
+    from modules import compute_ashare_dividend_v22, compute_btc_3layer, compute_desk_data, compute_liquidity_v12
+
+    with open(os.path.join(BASE_DIR, "data_fetcher.py"), "r", encoding="utf-8") as f:
+        df_src = f.read()
+    with open(os.path.join(BASE_DIR, "exp040_four_lightweight_indicators.py"), "r", encoding="utf-8") as f:
+        exp_src = f.read()
+    assert "Google-Agent" not in df_src.split("def fetch_farside_btc_live", 1)[-1].split("def fetch_eastmoney", 1)[0]
+    assert "MuseDashboard/1.0" in exp_src
+    assert "Google-Agent" not in exp_src
+
+    raw = _liq_raw_ok("2027-01-02")
+    liq = compute_liquidity_v12(raw, "2027-01-02")
+    desk = compute_desk_data(raw, liq, "2027-01-02")
+    fields = (desk.get("field_dates") or {}).get("fields") or {}
+    for key in ("DFII10", "DGS10", "SOFR", "SRF", "TGA", "HY_OAS", "IG_OAS", "DXY", "VIX"):
+        assert key in fields, key
+        assert "source_date" in fields[key]
+        assert "lag_days" in fields[key]
+        assert "stale" in fields[key]
+
+    stale_raw = json.loads(json.dumps(raw))
+    stale_raw["fred"]["DFII10"]["latest_date"] = "2026-12-20"
+    stale_desk = compute_desk_data(stale_raw, liq, "2027-01-02")
+    assert stale_desk["field_dates"]["fields"]["DFII10"]["stale"] is True
+    assert stale_desk["stale_yellow_badge"] is True
+
+    with open(os.path.join(BASE_DIR, "external_feeds.json"), "r", encoding="utf-8") as f:
+        feeds = json.load(f)
+    rows = feeds["farside_btc_flows"]["rows"]
+    stale_btc = compute_btc_3layer({"farside_btc_flows": rows, "fred": {}, "yahoo": {}}, "2027-01-02")
+    layer = stale_btc["layer3_etf_flows"]
+    assert layer["lag_days"] > 2
+    assert layer["fail_closed"] is True
+    assert layer["live_flow_active"] is False
+    assert layer["sum_5d_m"] is None
+    assert "失败关闭" in layer["reconciliation_note"]
+
+    stale_div = compute_ashare_dividend_v22(
+        _rmb_raw(session="2027-01-02T10:00:00Z", iopv=None, semi_up=False, cyb_up=False, last_date="2026-12-31"),
+        as_of="2027-01-02",
+    )
+    assert stale_div["csi_div_yield_stale"] is True
+    assert stale_div["dividend_spread_copy"] == "待核（股息率已过期）"
+    print("T16_P0_FIELD_DATES_UA_FARSIDE_STALE_DIVIDEND: PASS")
 
 
 def test_exp035_cli_defaults_are_file_relative():
@@ -407,4 +632,8 @@ if __name__ == "__main__":
     test_dashboard_title_health_and_no_none_pct()
     test_treasury_auctions_not_hardcoded_in_modules()
     test_exp035_cli_defaults_are_file_relative()
-    print("ALL_CONTRACT_TESTS_PASSED (12/12)")
+    test_p0_dynamic_copy_rrp_r7_btc_days_and_calendar()
+    test_p0_leg4_nq_and_merrill_not_hardcoded()
+    test_p0_liquidity_gray_fail_closed_and_credit_divergence()
+    test_p0_field_dates_ua_farside_fail_closed_and_stale_dividend()
+    print("ALL_CONTRACT_TESTS_PASSED (16/16)")

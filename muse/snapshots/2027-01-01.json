@@ -2,11 +2,145 @@
   "meta": {
     "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
-    "fetched_at_utc": "2027-01-01T23:09:58Z",
+    "fetched_at_utc": "2027-01-01T23:27:48Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 9.53,
+    "elapsed_sec": 25.05,
     "mode": "READ_ONLY_OBSERVATION",
-    "observation_cards_attached_utc": "2027-01-01T23:09:59Z"
+    "field_dates": {
+      "fields": {
+        "DFII10": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "DGS10": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "SOFR": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "SRF": {
+          "source_date": "2026-12-31",
+          "lag_days": 1,
+          "stale": false,
+          "stale_after_biz_days": 1
+        },
+        "TGA": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "HY_OAS": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "IG_OAS": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "DXY": {
+          "source_date": "2026-12-31",
+          "lag_days": 1,
+          "stale": false,
+          "stale_after_biz_days": 1
+        },
+        "VIX": {
+          "source_date": "2026-12-31",
+          "lag_days": 1,
+          "stale": false,
+          "stale_after_biz_days": 1
+        }
+      },
+      "any_stale": true,
+      "stale_keys": [
+        "DFII10",
+        "DGS10",
+        "SOFR",
+        "TGA",
+        "HY_OAS",
+        "IG_OAS"
+      ]
+    },
+    "observation_cards_attached_utc": "2027-01-01T23:27:49Z"
+  },
+  "field_dates": {
+    "fields": {
+      "DFII10": {
+        "source_date": "2026-12-30",
+        "lag_days": 2,
+        "stale": true,
+        "stale_after_biz_days": 1
+      },
+      "DGS10": {
+        "source_date": "2026-12-30",
+        "lag_days": 2,
+        "stale": true,
+        "stale_after_biz_days": 1
+      },
+      "SOFR": {
+        "source_date": "2026-12-30",
+        "lag_days": 2,
+        "stale": true,
+        "stale_after_biz_days": 1
+      },
+      "SRF": {
+        "source_date": "2026-12-31",
+        "lag_days": 1,
+        "stale": false,
+        "stale_after_biz_days": 1
+      },
+      "TGA": {
+        "source_date": "2026-12-30",
+        "lag_days": 2,
+        "stale": true,
+        "stale_after_biz_days": 1
+      },
+      "HY_OAS": {
+        "source_date": "2026-12-30",
+        "lag_days": 2,
+        "stale": true,
+        "stale_after_biz_days": 1
+      },
+      "IG_OAS": {
+        "source_date": "2026-12-30",
+        "lag_days": 2,
+        "stale": true,
+        "stale_after_biz_days": 1
+      },
+      "DXY": {
+        "source_date": "2026-12-31",
+        "lag_days": 1,
+        "stale": false,
+        "stale_after_biz_days": 1
+      },
+      "VIX": {
+        "source_date": "2026-12-31",
+        "lag_days": 1,
+        "stale": false,
+        "stale_after_biz_days": 1
+      }
+    },
+    "any_stale": true,
+    "stale_keys": [
+      "DFII10",
+      "DGS10",
+      "SOFR",
+      "TGA",
+      "HY_OAS",
+      "IG_OAS"
+    ]
   },
   "module1_desk_data": {
     "version": "2027-01-01.v3",
@@ -15,6 +149,7 @@
     "mode": "defend",
     "composite_cap": 0.2,
     "hardVeto": true,
+    "hardVeto_reason": "LIQUIDITY_RED",
     "theme_tag": "美元利率死亡循环·融资压力红灯硬防守",
     "arbitration_rule": "NQ > 打法框架 > 叙事",
     "stale_yellow_badge": true,
@@ -22,8 +157,92 @@
       "DFII10 (2026-12-30, 2d stale)",
       "SOFR (2026-12-30, 2d stale)",
       "TGA (2026-12-30, 2d stale)",
-      "DTWEXBGS (2026-12-24, 6d stale >4d H.10阈值)"
+      "DTWEXBGS (2026-12-24, 6d stale >4d H.10阈值)",
+      "DGS10 (2026-12-30, 2d stale)",
+      "HY_OAS (2026-12-30, 2d stale)",
+      "IG_OAS (2026-12-30, 2d stale)"
     ],
+    "field_dates": {
+      "fields": {
+        "DFII10": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "DGS10": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "SOFR": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "SRF": {
+          "source_date": "2026-12-31",
+          "lag_days": 1,
+          "stale": false,
+          "stale_after_biz_days": 1
+        },
+        "TGA": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "HY_OAS": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "IG_OAS": {
+          "source_date": "2026-12-30",
+          "lag_days": 2,
+          "stale": true,
+          "stale_after_biz_days": 1
+        },
+        "DXY": {
+          "source_date": "2026-12-31",
+          "lag_days": 1,
+          "stale": false,
+          "stale_after_biz_days": 1
+        },
+        "VIX": {
+          "source_date": "2026-12-31",
+          "lag_days": 1,
+          "stale": false,
+          "stale_after_biz_days": 1
+        }
+      },
+      "any_stale": true,
+      "stale_keys": [
+        "DFII10",
+        "DGS10",
+        "SOFR",
+        "TGA",
+        "HY_OAS",
+        "IG_OAS"
+      ]
+    },
+    "plumbing_credit_divergence": {
+      "override_hard_veto": false,
+      "mode": "READ_ONLY_OBSERVATION",
+      "liq_state": "RED",
+      "hy_oas_pct": 3.56,
+      "ig_oas_pct": 0.96,
+      "hy_5d_bp": -2.0,
+      "ig_5d_bp": -1.0,
+      "hy_date": "2026-12-30",
+      "ig_date": "2026-12-30",
+      "status": "DIVERGENCE_UNCONFIRMED",
+      "badge": "水管红灯 · 信用未确认（HY 5日收窄）",
+      "note": "只读对照水管灯号与 HY/IG OAS 5日变动；不改 hardVeto，不改锁定组合权重。"
+    },
     "four_leg_breakdown": [
       {
         "leg": "① 分母 (Rates)",
@@ -33,7 +252,7 @@
       {
         "leg": "② 减震器 (Liquidity)",
         "state": "BEAR",
-        "metric": "RED · 7d ΔTGA +52.66B · GSE窗"
+        "metric": "RED · 7d ΔTGA +52.66B · 非GSE窗"
       },
       {
         "leg": "③ 主题 (Dollar/Vol)",
@@ -42,18 +261,32 @@
       },
       {
         "leg": "④ NQ (State Machine)",
-        "state": "BEAR",
-        "metric": "MIXED-WAIT · bearCount 3/3 · 低于EMA21/55"
+        "state": "NEUTRAL",
+        "metric": "NQ=F 27493.25 · EMA21 27458.588 · EMA55 27829.2717 · 站上EMA21/低于EMA55"
       }
     ],
+    "nq_leg": {
+      "state": "NEUTRAL",
+      "source": "yahoo:NQ=F",
+      "metric": "NQ=F 27493.25 · EMA21 27458.588 · EMA55 27829.2717 · 站上EMA21/低于EMA55",
+      "trend": {
+        "state": "NEUTRAL",
+        "price": 27493.25,
+        "ema21": 27458.588,
+        "ema55": 27829.2717,
+        "below_ema21": false,
+        "below_ema55": true,
+        "last_date": "2026-12-31"
+      }
+    },
     "do_today": [
       "保持 USD 账本防御姿态（cap=0.20，流动性 RED），跟踪 QQQM 下一未跨越回撤档与 NQ 状态机",
       "按独立 RMB v2.2 账本核对 70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 趋势卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，IOPV<2.5% 门控仅限 513310) + 5% 日利（严禁跨账本混仓）",
-      "跟踪 12/17 ECB 决议、DTS Table II 现金流拆解与 SOFR-IORB 利差演进"
+      "跟踪 2027/01/01–01/02 S. 6088 预计生效（待联邦公报确认）、2027/01/01 元旦：美股与美债双双休市；同步核对 DTS Table II 现金流拆解与 SOFR-IORB 利差演进"
     ],
     "dont_today": [
-      "不在 NQ bearCount 3/3 且 DFII10 2.9% 高位时追高美股科技或手动加杠杆",
-      "不把 ON RRP < $10B 当作每日红/橙灯恐慌信号；不把 TGA 净增直接等同于准备金同额下降",
+      "不在 NQ 状态 NEUTRAL 且 DFII10 2.9% 高位时追高美股科技或手动加杠杆",
+      "ON RRP $22.276B ≥ $10B，缓冲仍在，不参与每日松紧状态切换；不把 TGA 净增直接等同于准备金同额下降",
       "不在 TV 黄金板 Danger 待核且大框架偏空时逆势追多 XAUUSD（区分 GC1! 期货溢价）"
     ],
     "legs": {
@@ -79,10 +312,12 @@
         "label": "红灯·融资压力/准备金紧缩"
       },
       "vol_breadth": {
-        "state": "BEAR",
+        "state": "NEUTRAL",
         "vix": 17.69,
         "qqqm": 272.84,
-        "rsp": 213.32
+        "rsp": 213.32,
+        "nq_source": "yahoo:NQ=F",
+        "nq_metric": "NQ=F 27493.25 · EMA21 27458.588 · EMA55 27829.2717 · 站上EMA21/低于EMA55"
       }
     },
     "macro_framework": {
@@ -150,7 +385,7 @@
     "revision_log": [
       {
         "version": "2027-01-01.v3",
-        "ts": "2027-01-01T23:09:58Z",
+        "ts": "2027-01-01T23:27:48Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -359,7 +594,7 @@
     "funding_progression_summary": "12-24: +7/+15bp -> 12-28: +7/+15bp -> 12-29: +6/+15bp -> 12-30: +5/+14bp",
     "on_rrp_date": "2026-12-31",
     "on_rrp_bn": 22.276,
-    "on_rrp_footnote": "低于 100 亿美元为缓冲见底常态，不参与每日松紧状态切换",
+    "on_rrp_footnote": "ON RRP $22.276B ≥ $10B，缓冲仍在，不参与每日松紧状态切换",
     "tga_date": "2026-12-30",
     "tga_close_bn": 925.189,
     "tga_7d_delta_bn": 52.664,
@@ -424,9 +659,9 @@
       },
       {
         "id": "R4",
-        "name": "ON RRP Background Footnote (<$10B)",
+        "name": "ON RRP Background Footnote",
         "triggered": false,
-        "detail": "ON RRP=$22.276B (低于100亿美元为缓冲见底常态，不参与每日松紧状态切换)"
+        "detail": "ON RRP $22.276B ≥ $10B，缓冲仍在，不参与每日松紧状态切换"
       },
       {
         "id": "R5",
@@ -438,13 +673,13 @@
         "id": "R6",
         "name": "Tax / Auction Settlement Calendar",
         "triggered": false,
-        "detail": "12/15-16企业税+10Y/30Y美债交割窗 (日历观察)"
+        "detail": "1/1 不在每月15-16日企业税/交割观察窗"
       },
       {
         "id": "R7",
         "name": "GSE 15th-25th Buffer Window",
         "triggered": false,
-        "detail": "12/1 处于GSE 15-25日资金回流喘息窗"
+        "detail": "1/1 不在GSE 15-25日资金回流喘息窗"
       },
       {
         "id": "R8",
@@ -512,10 +747,27 @@
     },
     "calendar_blind_window": {
       "tag": "CALENDAR_BLIND_WINDOW",
-      "active": false,
-      "window_label": "2026-12-24 10:00 PST 提前收盘 → 2026-12-28 早 24日 SOFR 揭晓前",
+      "active": true,
+      "window_label": "12/31 正式年终收盘：US10Y 5.21% (+15bp)、SPX 7,265.61 (-0.90%)、布油 $90.33、铜 $6.0310 · 12/31 美债提前收盘 14:00 ET & 2Y/5Y/7Y 结算 · 2027/01/01 元旦：美股与美债双双休市",
       "override_hard_veto": false,
-      "note": "当前不在跨假提前收盘盲窗内"
+      "matched_events": [
+        {
+          "date": "2026-12-31",
+          "label": "12/31 正式年终收盘：US10Y 5.21% (+15bp)、SPX 7,265.61 (-0.90%)、布油 $90.33、铜 $6.0310",
+          "phase": "YEAR_END_OFFICIAL_CLOSE"
+        },
+        {
+          "date": "2026-12-31",
+          "label": "12/31 美债提前收盘 14:00 ET & 2Y/5Y/7Y 结算",
+          "phase": "YEAR_END_SETTLEMENT"
+        },
+        {
+          "date": "2027-01-01",
+          "label": "2027/01/01 元旦：美股与美债双双休市",
+          "phase": "MARKET_HOLIDAY"
+        }
+      ],
+      "note": "日历盲窗来自 watch_events 的休市/提前收盘条目；只读降权日历波动，不改硬风控"
     },
     "scoos_backdrop": {
       "status": "READ_ONLY_OK",
@@ -630,7 +882,7 @@
       "tails_known": false
     },
     "notes": [
-      "ON RRP ($22.276B) < $10B 为缓冲见底常态，已移作背景脚注",
+      "ON RRP $22.276B ≥ $10B，缓冲仍在，不参与每日松紧状态切换",
       "TGA 净增不等于银行准备金同额下降",
       "eSLR = structural buffer (非短期信号)",
       "GSIB / Basel III Endgame = 2028时间表"
@@ -769,6 +1021,20 @@
         "fx_forward_hedging": "灰灯 / 免费源不可直接观测（定性校验：债跌时需警惕机构平仓美元空头对冲盘引发的名义美元敞口错配）",
         "xccy_basis_3m": "灰灯 / 需付费终端（当前以 SOFR−IORB + G3 5D中位数汇率共振作为免费先行代理层）"
       }
+    },
+    "plumbing_credit_divergence": {
+      "override_hard_veto": false,
+      "mode": "READ_ONLY_OBSERVATION",
+      "liq_state": "RED",
+      "hy_oas_pct": 3.56,
+      "ig_oas_pct": 0.96,
+      "hy_5d_bp": -2.0,
+      "ig_5d_bp": -1.0,
+      "hy_date": "2026-12-30",
+      "ig_date": "2026-12-30",
+      "status": "DIVERGENCE_UNCONFIRMED",
+      "badge": "水管红灯 · 信用未确认（HY 5日收窄）",
+      "note": "只读对照水管灯号与 HY/IG OAS 5日变动；不改 hardVeto，不改锁定组合权重。"
     }
   },
   "module3_fed_treasury": {
@@ -921,30 +1187,32 @@
   },
   "module4_merrill_clock": {
     "us": {
-      "growth_score": 0.45,
-      "inflation_score": 0.65,
+      "growth_score": 0.37,
+      "inflation_score": 0.87,
       "quadrant": "Overheat (过热/晚周期紧缩)",
-      "basis_label": "已公布实际值(2026-11 CPI 3.7% / ISM 55.4) + 12/9 FOMC加息至4.25%"
+      "basis_label": "INDPRO同比 1.84% (2026-11-01) · CPI同比 3.73% (2026-11-01)",
+      "status": "OK"
     },
     "china": {
-      "growth_score": -0.25,
-      "inflation_score": -0.35,
-      "quadrant": "Recession / Weak Recovery (弱复苏偏通缩)",
-      "basis_label": "已公布实际值(2026-11 CPI 0.6% / 社零 0.5% / 固投 -8.9% / 综合PMI 50.0)"
+      "growth_score": -1.0,
+      "inflation_score": null,
+      "quadrant": "PENDING / 待核",
+      "basis_label": "OECD中国CLI 96.4911335474 (2026-11-01) · 中国CPI实时序列待核",
+      "status": "PENDING / 待核"
     },
     "gold_stance_note": "黄金姿态不独立发令，直接服从 desk_data: 中性偏空/等回抽 (受实际利率2.9%+强美元107.45压制，不追高)",
     "history_log": [
       {
-        "date": "2026-12-16",
-        "us": "Overheat",
-        "china": "Recession/Weak Recovery",
-        "note": "12/9 FOMC加息后美债实际利率维持2.78%高位；中国内需仍偏弱。"
+        "date": "2027-01-01",
+        "us": "OK",
+        "china": "PENDING / 待核",
+        "note": "增长/通胀分数由已抓取宏观序列计算；缺数时标记 PENDING / 待核，禁止回填固定常数。"
       }
     ]
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 47275.53,
+    "btc_price_usd": 47256.04,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -962,8 +1230,9 @@
           "weight": 0.8,
           "created": "2026-12-09",
           "ttl_days": 14,
-          "days_elapsed": 7,
-          "decayed_weight": 0.4
+          "days_elapsed": 23,
+          "decayed_weight": 0.0,
+          "expired": true
         }
       ]
     },
@@ -973,14 +1242,17 @@
       "lag_days": 3,
       "lag_alert": "DEGRADED",
       "status": "DEGRADED",
-      "latest_total_m": -12.7,
-      "latest_ibit_m": -14.1,
-      "sum_5d_m": 359.3,
+      "latest_total_m": null,
+      "latest_ibit_m": null,
+      "sum_5d_m": null,
+      "sum_5d_m_stale_audit": 359.3,
+      "live_flow_active": false,
+      "fail_closed": true,
       "sum_dec7_11_m": 571.3,
       "outflows_dec7_11": "2/5",
-      "reconciliation_note": "口径对账：12/7–12/11 已FINAL窗口为 +$571.3M (+5.71亿, 2/5日流出)；计入12/14(-289.0M)与12/15(-250.8M)后，12/9–12/15 五日转为 -$359.3M (4/5日流出，注12/14-15 ARKB仍为'-'待核)。",
+      "reconciliation_note": "Farside 滞后 3 个交易日（>2），Layer-3 失败关闭：不把过期五日合计当作实时流量。",
       "trigger_5d_lt_neg1b": false,
-      "outflow_streak_days": 1,
+      "outflow_streak_days": null,
       "trigger_streak_ge_4d": false,
       "z120": "待核 (样本<120个交易日)",
       "ibit_basis_unwind_warning": false,
@@ -1175,7 +1447,7 @@
         "name": "美股广度与板块轮动板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-01T23:09:58Z",
+        "timestamp_utc": "2027-01-01T23:27:48Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -1189,7 +1461,7 @@
         "name": "美债曲线与实际利率板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-01T23:09:58Z",
+        "timestamp_utc": "2027-01-01T23:27:48Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -1203,7 +1475,7 @@
         "name": "美元与外汇动量板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-01T23:09:58Z",
+        "timestamp_utc": "2027-01-01T23:27:48Z",
         "signal": "STRONG_USD_PRESSURE",
         "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.65。",
         "metrics": {
@@ -1217,13 +1489,13 @@
         "name": "BTC 链上与衍生品板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-01T23:09:58Z",
+        "timestamp_utc": "2027-01-01T23:27:48Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $47,276；OKX 永续资金费率 -0.0029%；Deribit OI $568.0M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
+        "headline": "BTC $47256.04 衍生品实盘合成",
         "metrics": {
-          "okx_funding_8h": "-0.0029%",
-          "deribit_oi": "$568.0M",
-          "etf_5d_flow": "$359.3M"
+          "okx_funding_8h": "-0.0034%",
+          "deribit_oi": "$567.7M",
+          "etf_5d_flow": "待核"
         }
       },
       {
@@ -1231,7 +1503,7 @@
         "name": "大宗商品与铜金比板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-01T23:09:58Z",
+        "timestamp_utc": "2027-01-01T23:27:48Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -2881,11 +3153,11 @@
     "version": "v2.2",
     "currency": "RMB",
     "isolated": true,
-    "ah_premium": null,
-    "ah_premium_display": "待核（沿用上期状态）",
-    "ah_premium_status": "待核（沿用上期状态）",
+    "ah_premium": 133.06,
+    "ah_premium_display": 133.06,
+    "ah_premium_status": "OK",
     "ah_state": "NEUTRAL",
-    "ah_state_inherited": true,
+    "ah_state_inherited": false,
     "base_split_pct": {
       "513630": 17.5,
       "513920": 17.5,
@@ -2951,11 +3223,11 @@
     "csi_div_yield_date": "2026-12-15",
     "csi_div_yield_stale": true,
     "csi_div_yield_source": "etf.run (CSI 000922) manual fallback",
-    "cn10y_pct": null,
+    "cn10y_pct": 1.56,
     "div_minus_cn10y_pct": null,
-    "dividend_spread_copy": "000922 股息率 4.17%（2026-12-15）· CN10Y 待核（利差待核） · 股息率 stale/待核",
+    "dividend_spread_copy": "待核（股息率已过期）",
     "borrow_pool_6pct_active": false,
-    "borrow_pool_note": "v2.2 进阶结构（JoinQuant v5 / EXP-034 历史回测基准，非本环境实盘执行）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；000922 股息率 4.17%（2026-12-15）· CN10Y 待核（利差待核） · 股息率 stale/待核。",
+    "borrow_pool_note": "v2.2 进阶结构（JoinQuant v5 / EXP-034 历史回测基准，非本环境实盘执行）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；待核（股息率已过期）。",
     "weights_4part": {
       "ah_dividend_base": 70.0,
       "gold_anchor_518880": 13.0,
@@ -4360,7 +4632,7 @@
       "low_lt20": "SPY -2.44%/-3.56% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-01T23:09:59Z"
+    "updated_at_utc": "2027-01-01T23:27:48Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -4593,6 +4865,6 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-01T23:09:59Z"
+    "updated_at_utc": "2027-01-01T23:27:49Z"
   }
 }

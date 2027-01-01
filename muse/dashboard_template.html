@@ -354,7 +354,11 @@
               <div class="text-[10px] mono text-[#38BDF8] tracking-wider">ENGINE / V1.2-CALIBRATED</div>
               <h3 class="text-sm font-bold text-white mt-0.5">R0–R8 流动性规则</h3>
             </div>
-            <span id="liq-badge" class="text-[11px] px-2 py-0.5 rounded font-semibold mono"></span>
+            <div class="flex flex-wrap items-center justify-end gap-1.5">
+              <span id="liq-badge" class="text-[11px] px-2 py-0.5 rounded font-semibold mono"></span>
+              <span id="liq-stale-badge" class="text-[10px] px-2 py-0.5 rounded badge-yellow mono hidden">STALE INPUT</span>
+              <span id="liq-credit-div-badge" class="text-[10px] px-2 py-0.5 rounded badge-gray mono">信用对照待核</span>
+            </div>
           </div>
           <div class="overflow-x-auto">
             <table class="w-full text-xs text-left">
@@ -1209,7 +1213,7 @@
       </div>
       <div class="term-sub p-2.5">
         <div class="text-[10px] mono text-[#7D8B99]">03 / 纳指仍偏空</div>
-        <div class="text-sm font-bold mono text-[#F87171] mt-1">NQ BEAR 3/3</div>
+        <div class="text-sm font-bold mono text-[#F87171] mt-1" id="nq-leg-card">NQ 待核</div>
       </div>
     `;
     const watchEvs = (m3 && Array.isArray(m3.upcoming_watch_events) && m3.upcoming_watch_events.length > 0) ? m3.upcoming_watch_events.slice(0, 2).map(e => e.label).join(' · ') : '待核（请更新日历）';
@@ -1309,24 +1313,25 @@
         <div class="flex flex-wrap gap-1.5 mono text-[10px]">
           <span class="px-1.5 py-0.5 rounded ${rad.active ? 'badge-yellow' : 'badge-gray'}">RISK_APPETITE_DIVERGENCE: ${rad.status || '待核'}</span>
           <span class="px-1.5 py-0.5 rounded ${gs.active ? 'badge-amber' : 'badge-gray'}">GROWTH_SCARE: ${gs.status || '待核'} (DESCRIPTIVE_ONLY)</span>
+          <span class="px-1.5 py-0.5 rounded badge-gray">${(m1.plumbing_credit_divergence || {}).badge || '水管/信用对照待核'} · override_hard_veto=false</span>
         </div>
       `;
     }
 
     document.getElementById('clock-cards').innerHTML = `
       <div class="term-sub p-3 space-y-2">
-        <div class="flex items-center justify-between"><span class="text-[11px] mono text-[#7D8B99]">US / 美国</span><span class="px-1.5 py-0.5 rounded badge-amber text-[10px] mono font-bold">OVERHEAT</span></div>
+        <div class="flex items-center justify-between"><span class="text-[11px] mono text-[#7D8B99]">US / 美国</span><span class="px-1.5 py-0.5 rounded badge-amber text-[10px] mono font-bold">${m4.us.quadrant || 'PENDING / 待核'}</span></div>
         <div class="grid grid-cols-2 gap-2 mono">
-          <div><div class="text-[10px] text-[#7D8B99]">GROWTH</div><div class="text-lg font-bold text-[#F59E0B]">+${m4.us.growth_score}</div></div>
-          <div><div class="text-[10px] text-[#7D8B99]">INFLATION</div><div class="text-lg font-bold text-[#F59E0B]">+${m4.us.inflation_score}</div></div>
+          <div><div class="text-[10px] text-[#7D8B99]">GROWTH</div><div class="text-lg font-bold text-[#F59E0B]">${m4.us.growth_score === null || m4.us.growth_score === undefined ? '待核' : m4.us.growth_score}</div></div>
+          <div><div class="text-[10px] text-[#7D8B99]">INFLATION</div><div class="text-lg font-bold text-[#F59E0B]">${m4.us.inflation_score === null || m4.us.inflation_score === undefined ? '待核' : m4.us.inflation_score}</div></div>
         </div>
         <div class="text-[11px] text-[#7D8B99]">${m4.us.basis_label}</div>
       </div>
       <div class="term-sub p-3 space-y-2">
-        <div class="flex items-center justify-between"><span class="text-[11px] mono text-[#7D8B99]">CN / 中国</span><span class="px-1.5 py-0.5 rounded badge-cyan text-[10px] mono font-bold">WEAK RECOVERY</span></div>
+        <div class="flex items-center justify-between"><span class="text-[11px] mono text-[#7D8B99]">CN / 中国</span><span class="px-1.5 py-0.5 rounded badge-cyan text-[10px] mono font-bold">${m4.china.quadrant || 'PENDING / 待核'}</span></div>
         <div class="grid grid-cols-2 gap-2 mono">
-          <div><div class="text-[10px] text-[#7D8B99]">GROWTH</div><div class="text-lg font-bold text-[#38BDF8]">${m4.china.growth_score}</div></div>
-          <div><div class="text-[10px] text-[#7D8B99]">INFLATION</div><div class="text-lg font-bold text-[#38BDF8]">${m4.china.inflation_score}</div></div>
+          <div><div class="text-[10px] text-[#7D8B99]">GROWTH</div><div class="text-lg font-bold text-[#38BDF8]">${m4.china.growth_score === null || m4.china.growth_score === undefined ? '待核' : m4.china.growth_score}</div></div>
+          <div><div class="text-[10px] text-[#7D8B99]">INFLATION</div><div class="text-lg font-bold text-[#38BDF8]">${m4.china.inflation_score === null || m4.china.inflation_score === undefined ? '待核' : m4.china.inflation_score}</div></div>
         </div>
         <div class="text-[11px] text-[#7D8B99]">${m4.china.basis_label}</div>
       </div>
@@ -1349,13 +1354,32 @@
 
     document.getElementById('liq-badge').className = `text-[11px] px-2 py-0.5 rounded font-semibold mono ${badgeColor}`;
     document.getElementById('liq-badge').textContent = `${m2.state} / ${m2.label}`;
+    const fieldDates = (m1.field_dates || DATA.field_dates || DATA.meta.field_dates || {});
+    const staleBadge = document.getElementById('liq-stale-badge');
+    if (staleBadge) {
+      const anyStale = !!(fieldDates.any_stale || m1.stale_yellow_badge);
+      staleBadge.classList.toggle('hidden', !anyStale);
+      staleBadge.textContent = anyStale ? `STALE · ${(fieldDates.stale_keys || m1.stale_sources || []).slice(0,3).join(' / ') || '输入滞后'}` : 'INPUTS FRESH';
+    }
+    const credDiv = m1.plumbing_credit_divergence || m2.plumbing_credit_divergence || {};
+    const credBadge = document.getElementById('liq-credit-div-badge');
+    if (credBadge) {
+      credBadge.textContent = credDiv.badge || '信用对照待核';
+      credBadge.className = `text-[10px] px-2 py-0.5 rounded mono ${credDiv.status === 'CONFIRMED' ? 'badge-red' : credDiv.status === 'DIVERGENCE_UNCONFIRMED' ? 'badge-yellow' : 'badge-gray'}`;
+    }
+    const nqCard = document.getElementById('nq-leg-card');
+    if (nqCard) {
+      const nqLeg = ((m1.four_leg_breakdown || []).find(x => String(x.leg || '').includes('NQ')) || {});
+      nqCard.textContent = `${nqLeg.state || 'PENDING'} · ${nqLeg.metric || '待核'}`;
+    }
     document.getElementById('liq-rules-body').innerHTML = m2.rules.map(r => {
       let stTag = r.triggered ? '观察' : 'PASS';
       let stCls = r.triggered ? 'badge-yellow' : 'badge-green';
       if (r.id === 'R4') { stTag = '背景'; stCls = 'badge-gray'; }
       else if (r.id === 'R8' && String(r.detail || '').includes('待核')) { stTag = '待核'; stCls = 'badge-yellow'; }
       else if ((r.id === 'R5' || r.id === 'R8') && !r.triggered) { stTag = '未触发'; stCls = 'badge-green'; }
-      else if (r.id === 'R7') { stTag = '窗口内'; stCls = 'badge-green'; }
+      else if (r.id === 'R7') { stTag = r.triggered ? '窗口内' : '窗外'; stCls = r.triggered ? 'badge-green' : 'badge-gray'; }
+      else if (r.id === 'R6') { stTag = r.triggered ? '观察窗' : '窗外'; stCls = r.triggered ? 'badge-yellow' : 'badge-gray'; }
       return `
         <tr>
           <td class="py-2 pr-2 mono font-semibold text-white">${r.id}</td>
@@ -1458,8 +1482,8 @@
         <div class="text-[11px] text-[#7D8B99] mono">${m5.layer2_manual_events.active_events[0].label} · TTL 14d · 衰减至 ${m5.layer2_manual_events.active_events[0].decayed_weight}</div>
       </div>
       <div class="term-sub p-2.5 space-y-1">
-        <div class="flex justify-between"><span class="text-[11px] mono text-white font-semibold">L3 / 现货 ETF 流量</span><span class="px-1.5 py-0.5 rounded badge-yellow text-[10px] mono">PRELIM</span></div>
-        <div class="text-[11px] text-[#7D8B99] mono">近5日 $${m5.layer3_etf_flows.sum_5d_m}M；连续流出 ${m5.layer3_etf_flows.outflow_streak_days} 日（不含更名迁移期 TBIT）</div>
+        <div class="flex justify-between"><span class="text-[11px] mono text-white font-semibold">L3 / 现货 ETF 流量</span><span class="px-1.5 py-0.5 rounded ${m5.layer3_etf_flows.fail_closed ? 'badge-yellow' : 'badge-green'} text-[10px] mono">${m5.layer3_etf_flows.status || '待核'}</span></div>
+        <div class="text-[11px] text-[#7D8B99] mono">${m5.layer3_etf_flows.fail_closed ? 'Farside 滞后超过2个交易日，Layer-3 失败关闭，五日合计不得视为实时流量' : `近5日 $${m5.layer3_etf_flows.sum_5d_m}M；连续流出 ${m5.layer3_etf_flows.outflow_streak_days} 日（不含更名迁移期 TBIT）`}</div>
       </div>
     `;
     document.getElementById('fed-releases').innerHTML = m3.releases.slice(0,3).map(r => `
@@ -2591,9 +2615,9 @@
             <div class="text-[10px] ${nl.delta_4w_b >= 0 ? 'text-emerald-400' : 'text-rose-400'} truncate">4w ${nlD4}</div>
           </div>
           <div class="term-sub p-2 space-y-0.5">
-            <div class="flex items-center justify-between gap-1"><span class="text-[10px] text-[#7D8B99] mono truncate">④ 趋势与广度</span><span class="ia-badge ia-badge-readonly text-[9px] px-1">BEAR</span></div>
-            <div class="text-xs sm:text-sm font-bold text-white mono">NQ 3/3 空</div>
-            <div class="text-[10px] text-[#94A3B8] truncate">VIX ${vixVal}</div>
+            <div class="flex items-center justify-between gap-1"><span class="text-[10px] text-[#7D8B99] mono truncate">④ 趋势与广度</span><span class="ia-badge ia-badge-readonly text-[9px] px-1">${(b3[3] && b3[3].state) || 'PENDING'}</span></div>
+            <div class="text-xs sm:text-sm font-bold text-white mono">NQ ${(b3[3] && b3[3].state) || '待核'}</div>
+            <div class="text-[10px] text-[#94A3B8] truncate">VIX ${vixVal} · ${(b3[3] && b3[3].metric) || '待核'}</div>
           </div>
         `;
       }

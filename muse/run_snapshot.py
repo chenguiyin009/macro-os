@@ -92,6 +92,10 @@ def run_tests(snapshot: dict, raw: dict) -> None:
     broken_raw["nyfed"]["sofr"] = None
     liq_broken = compute_liquidity_v12(broken_raw, snapshot["meta"]["as_of"])
     assert liq_broken["state"] == "GRAY" and liq_broken["r0_fail_closed"] is True
+    desk_broken = compute_desk_data(broken_raw, liq_broken, snapshot["meta"]["as_of"])
+    assert desk_broken["hardVeto"] is True
+    assert desk_broken.get("hardVeto_reason") == "LIQUIDITY_GRAY_DATA_MISSING_FAIL_CLOSED"
+    assert desk_broken["composite_cap"] == 0.20
 
     # AH Hysteresis test
     test_raw = json.loads(json.dumps(raw))
@@ -185,11 +189,13 @@ def main():
         tv_boards = json.load(f)
 
     liq = compute_liquidity_v12(raw, as_of)
-    desk = compute_desk_data(raw, liq, as_of)
+    watch_events_preview = load_watch_events(as_of, prev_snap)
+    desk = compute_desk_data(raw, liq, as_of, tv_boards=tv_boards, watch_events=watch_events_preview)
     fx_overlay = compute_fx_bank_desk_overlay(raw, desk, liq, as_of)
     liq["fx_bank_desk_overlay"] = fx_overlay
+    liq["plumbing_credit_divergence"] = desk.get("plumbing_credit_divergence")
     fed_brief = compute_fed_treasury_brief(raw, liq)
-    clock = compute_merrill_clock(desk)
+    clock = compute_merrill_clock(desk, raw, as_of)
     btc = compute_btc_3layer(raw, as_of)
     tv_boards = compute_tv_superboards(raw, tv_boards, desk, liq, btc)
     us_stocks = compute_us_stocks(raw)
@@ -214,7 +220,9 @@ def main():
             "external_feeds_updated_utc": raw.get("external_feeds_updated_utc"),
             "elapsed_sec": raw["elapsed_sec"],
             "mode": "READ_ONLY_OBSERVATION",
+            "field_dates": desk.get("field_dates"),
         },
+        "field_dates": desk.get("field_dates"),
         "module1_desk_data": desk,
         "module2_liquidity_v12": liq,
         "module3_fed_treasury": fed_brief,

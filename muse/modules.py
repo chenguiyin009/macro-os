@@ -77,6 +77,187 @@ def _calendar_age_days(as_of_str: Optional[str], data_date_str: Optional[str]) -
         return None
 
 
+def _load_json_file(name: str) -> Any:
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+    if not os.path.isfile(path):
+        return None
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def _md_label(today_str: str) -> str:
+    try:
+        dt = datetime.strptime(today_str[:10], "%Y-%m-%d")
+        return f"{dt.month}/{dt.day}"
+    except Exception:
+        return today_str
+
+
+def _on_rrp_footnote(rrp_bn: Optional[float]) -> str:
+    if rrp_bn is None:
+        return "ON RRP 待核，不参与每日松紧状态切换"
+    if rrp_bn < 10.0:
+        return f"ON RRP ${rrp_bn}B < $10B，缓冲见底常态，不参与每日松紧状态切换"
+    return f"ON RRP ${rrp_bn}B ≥ $10B，缓冲仍在，不参与每日松紧状态切换"
+
+
+def _field_audit_entry(as_of: str, source_date: Optional[str], stale_after: int) -> Dict[str, Any]:
+    lag = _biz_days_lag(as_of, source_date) if source_date else None
+    stale = True if lag is None else lag > stale_after
+    return {
+        "source_date": source_date,
+        "lag_days": lag,
+        "stale": stale,
+        "stale_after_biz_days": stale_after,
+    }
+
+
+def build_field_dates(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str) -> Dict[str, Any]:
+    fred = raw.get("fred") or {}
+    yahoo = raw.get("yahoo") or {}
+    dxy = yahoo.get("DX-Y.NYB") or {}
+    vix = yahoo.get("^VIX") or {}
+    nyfed = raw.get("nyfed") or {}
+    dts = raw.get("treasury_dts") or {}
+    fields = {
+        "DFII10": _field_audit_entry(today_str, (fred.get("DFII10") or {}).get("latest_date"), 1),
+        "DGS10": _field_audit_entry(today_str, (fred.get("DGS10") or {}).get("latest_date"), 1),
+        "SOFR": _field_audit_entry(today_str, liq.get("sofr_date") or ((nyfed.get("sofr") or {}).get("date")), 1),
+        "SRF": _field_audit_entry(today_str, liq.get("srf_date") or ((nyfed.get("srf") or {}).get("date")), 1),
+        "TGA": _field_audit_entry(today_str, liq.get("tga_date") or dts.get("date"), 1),
+        "HY_OAS": _field_audit_entry(today_str, (fred.get("BAMLH0A0HYM2") or {}).get("latest_date"), 1),
+        "IG_OAS": _field_audit_entry(today_str, (fred.get("BAMLC0A0CM") or {}).get("latest_date"), 1),
+        "DXY": _field_audit_entry(today_str, dxy.get("last_date") or (fred.get("DTWEXBGS") or {}).get("latest_date"), 1),
+        "VIX": _field_audit_entry(today_str, vix.get("last_date"), 1),
+    }
+    stale_keys = [k for k, v in fields.items() if v.get("stale")]
+    return {
+        "fields": fields,
+        "any_stale": bool(stale_keys),
+        "stale_keys": stale_keys,
+    }
+
+
+def _ema(vals: List[float], n: int) -> Optional[float]:
+    if len(vals) < n:
+        return None
+    k = 2.0 / (n + 1.0)
+    ema = sum(vals[:n]) / n
+    for v in vals[n:]:
+        ema = v * k + ema * (1.0 - k)
+    return ema
+
+
+def _trend_leg_from_yahoo(obj: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    if not isinstance(obj, dict):
+        return None
+    closes = [float(r["close"]) for r in (obj.get("records") or []) if isinstance(r, dict) and r.get("close") is not None]
+    if len(closes) < 55:
+        return None
+    ema21 = _ema(closes, 21)
+    ema55 = _ema(closes, 55)
+    px = closes[-1]
+    if ema21 is None or ema55 is None:
+        return None
+    below21 = px < ema21
+    below55 = px < ema55
+    if below21 and below55:
+        state = "BEAR"
+    elif (not below21) and (not below55):
+        state = "BULL"
+    else:
+        state = "NEUTRAL"
+    return {
+        "state": state,
+        "price": round(px, 4),
+        "ema21": round(ema21, 4),
+        "ema55": round(ema55, 4),
+        "below_ema21": below21,
+        "below_ema55": below55,
+        "last_date": obj.get("last_date"),
+    }
+
+
+def derive_nq_leg(raw: Dict[str, Any], tv_boards: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    yahoo = raw.get("yahoo") or {}
+    for sym in ("NQ=F", "QQQ", "QQQM"):
+        trend = _trend_leg_from_yahoo(yahoo.get(sym))
+        if trend:
+            return {
+                "state": trend["state"],
+                "source": f"yahoo:{sym}",
+                "metric": (
+                    f"{sym} {trend['price']} · EMA21 {trend['ema21']} · EMA55 {trend['ema55']}"
+                    f" · {'低于' if trend['below_ema21'] else '站上'}EMA21"
+                    f"/{'低于' if trend['below_ema55'] else '站上'}EMA55"
+                ),
+                "trend": trend,
+            }
+    boards = tv_boards if isinstance(tv_boards, dict) else _load_json_file("tv_superboards.json")
+    sb01 = None
+    if isinstance(boards, dict):
+        sb01 = next((b for b in (boards.get("boards") or []) if b.get("id") == "SB-01"), None)
+    if isinstance(sb01, dict) and not sb01.get("stale") and str(sb01.get("status") or "").upper() == "ACTIVE":
+        signal = str(sb01.get("signal") or sb01.get("headline") or "").upper()
+        if any(tok in signal for tok in ("SELL", "BEAR", "MIXED-WAIT", "RISK-OFF")):
+            state = "BEAR"
+        elif any(tok in signal for tok in ("BUY", "BULL", "LONG")):
+            state = "BULL"
+        else:
+            state = "NEUTRAL"
+        return {
+            "state": state,
+            "source": "tv:SB-01",
+            "metric": f"TV SB-01 {sb01.get('signal') or '待核'} · {sb01.get('headline') or ''}".strip(),
+            "trend": None,
+        }
+    return {
+        "state": "PENDING",
+        "source": None,
+        "metric": "PENDING / 待核",
+        "trend": None,
+    }
+
+
+def _fred_yoy_pct(series_obj: Optional[Dict[str, Any]], periods: int = 12) -> Optional[float]:
+    if not series_obj:
+        return None
+    pts = series_obj.get("series") or []
+    vals = []
+    for p in pts:
+        if isinstance(p, (list, tuple)) and len(p) >= 2 and p[1] is not None:
+            vals.append(float(p[1]))
+        elif isinstance(p, dict) and p.get("val") is not None:
+            vals.append(float(p["val"]))
+    if len(vals) <= periods or vals[-1 - periods] == 0:
+        return None
+    return (vals[-1] / vals[-1 - periods] - 1.0) * 100.0
+
+
+def _monthly_fresh(as_of: str, source_date: Optional[str], max_age_days: int = 75) -> bool:
+    age = _calendar_age_days(as_of, source_date)
+    return age is not None and 0 <= age <= max_age_days
+
+
+def _clip_score(value: float) -> float:
+    return round(max(-1.0, min(1.0, value)), 2)
+
+
+def _quadrant_from_scores(growth: Optional[float], inflation: Optional[float], pending_label: str) -> str:
+    if growth is None or inflation is None:
+        return pending_label
+    if growth >= 0 and inflation >= 0:
+        return "Overheat (过热/晚周期紧缩)"
+    if growth >= 0 and inflation < 0:
+        return "Recovery (复苏)"
+    if growth < 0 and inflation >= 0:
+        return "Stagflation (滞胀)"
+    return "Recession / Weak Recovery (弱复苏偏通缩)"
+
+
 def _parse_utc(ts: Optional[str]) -> Optional[datetime]:
     if not ts:
         return None
@@ -272,22 +453,50 @@ def _series_delta(series: Optional[Dict[str, Any]], lookback: int = 5) -> Option
     return round(vals[-1] - vals[-1 - lookback], 4)
 
 
-def _compute_calendar_blind_window(today_str: str) -> Dict[str, Any]:
-    # Year-end 2026 holiday early close (2026-12-24 10:00 PST) -> 2026-12-28 06:00 PST (Dec 24 SOFR release)
+def _compute_calendar_blind_window(today_str: str, watch_events: Optional[List[Dict[str, Any]]] = None) -> Dict[str, Any]:
+    events = watch_events if isinstance(watch_events, list) else (_load_json_file("watch_events.json") or [])
+    holiday_phases = {"MARKET_HOLIDAY", "YEAR_END_SETTLEMENT", "YEAR_END_OFFICIAL_CLOSE"}
+    matched = []
     try:
-        dt = datetime.strptime(today_str, "%Y-%m-%d").date()
-        active = (date(2026, 12, 24) <= dt <= date(2026, 12, 27))
+        today = datetime.strptime(today_str[:10], "%Y-%m-%d").date()
     except Exception:
-        active = False
+        today = None
+    if today is not None:
+        for ev in events:
+            if not isinstance(ev, dict):
+                continue
+            ev_date = str(ev.get("date") or "")[:10]
+            phase = str(ev.get("phase") or "")
+            title = str(ev.get("title") or ev.get("label") or "")
+            holidayish = phase in holiday_phases or ("休市" in title) or ("提前收盘" in title) or ("提前休市" in title)
+            if not holidayish or not ev_date:
+                continue
+            try:
+                d0 = datetime.strptime(ev_date, "%Y-%m-%d").date()
+            except Exception:
+                continue
+            # Blind window covers the holiday/early-close date and the next calendar day
+            # until the delayed SOFR/DTS print is typically available.
+            if d0 <= today <= (d0 + timedelta(days=1)):
+                matched.append(ev)
+    active = bool(matched)
+    if active:
+        labels = [str(e.get("label") or e.get("title") or e.get("date")) for e in matched]
+        window_label = " · ".join(labels)
+        note = "日历盲窗来自 watch_events 的休市/提前收盘条目；只读降权日历波动，不改硬风控"
+    else:
+        window_label = f"{today_str} 当前不在 watch_events 休市/提前收盘盲窗内"
+        note = "当前不在跨假提前收盘盲窗内"
     return {
         "tag": "CALENDAR_BLIND_WINDOW",
         "active": active,
-        "window_label": "2026-12-24 10:00 PST 提前收盘 → 2026-12-28 早 24日 SOFR 揭晓前",
+        "window_label": window_label,
         "override_hard_veto": False,
-        "note": (
-            "跨假期提前收盘及 SOFR 延迟揭晓盲窗，主动对两房提前备付等日历波动降权，不改硬风控"
-            if active else "当前不在跨假提前收盘盲窗内"
-        ),
+        "matched_events": [
+            {"date": e.get("date"), "label": e.get("label") or e.get("title"), "phase": e.get("phase")}
+            for e in matched
+        ],
+        "note": note,
     }
 
 
@@ -793,6 +1002,14 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
             "auctions": auctions,
             "auction_status": auction_state,
             "notes": ["eSLR = structural buffer", "GSIB / Basel III Endgame = 2028"],
+            "calendar_blind_window": _compute_calendar_blind_window(today_str),
+            "on_rrp_bn": (on_rrp or {}).get("accepted_bn") if on_rrp else None,
+            "on_rrp_date": (on_rrp or {}).get("date") if on_rrp else None,
+            "on_rrp_footnote": _on_rrp_footnote((on_rrp or {}).get("accepted_bn") if on_rrp else None),
+            "sofr_date": (sofr or {}).get("date") if sofr else None,
+            "srf_date": (srf or {}).get("date") if srf else None,
+            "tga_date": (dts or {}).get("date") if dts else None,
+            "tga_7d_delta_bn": (dts or {}).get("delta_7d_bn") if dts else None,
         }
 
     sofr_med = sofr["median"]
@@ -803,16 +1020,24 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
     tga_1d = dts["delta_1d_bn"]
     tga_close = dts["close_bn"]
 
+    md = _md_label(today_str)
+    rrp_footnote = _on_rrp_footnote(rrp_bn)
     # R1-R8 calibrated: R4 ON RRP moved to background footnote; R5 uses 7d ΔTGA > +$50B
     rules = [
         {"id": "R0", "name": "Fail-Closed Gate", "triggered": False, "detail": "SRF, SOFR, 7d ΔTGA 均已到位"},
         {"id": "R1", "name": "SRF Usage Spike (> $10B)", "triggered": srf_bn > 10.0, "detail": f"SRF=${srf_bn}B vs 上限{cap_rate}%"},
         {"id": "R2", "name": "SOFR Median >= SRF Cap", "triggered": sofr_med >= cap_rate, "detail": f"SOFR={sofr_med}% vs {cap_rate}%"},
         {"id": "R3", "name": "SOFR p99 Tail (> cap + 5bp)", "triggered": sofr_p99 > cap_rate + 0.05, "detail": f"p99={sofr_p99}% vs {cap_rate+0.05:.2f}%"},
-        {"id": "R4", "name": "ON RRP Background Footnote (<$10B)", "triggered": False, "detail": f"ON RRP=${rrp_bn}B (低于100亿美元为缓冲见底常态，不参与每日松紧状态切换)"},
+        {"id": "R4", "name": "ON RRP Background Footnote", "triggered": False, "detail": rrp_footnote},
         {"id": "R5", "name": "7d Weekly ΔTGA Drain (> +$50B)", "triggered": tga_7d > 50.0, "detail": f"7日净变化={tga_7d:+.2f}B ({dts['ref_7d_date']}→{dts['date']})；单日参考{tga_1d:+.2f}B"},
-        {"id": "R6", "name": "Tax / Auction Settlement Calendar", "triggered": is_corp_tax_window, "detail": "12/15-16企业税+10Y/30Y美债交割窗 (日历观察)"},
-        {"id": "R7", "name": "GSE 15th-25th Buffer Window", "triggered": in_gse_window, "detail": f"12/{day_of_month} 处于GSE 15-25日资金回流喘息窗"},
+        {"id": "R6", "name": "Tax / Auction Settlement Calendar", "triggered": is_corp_tax_window, "detail": (
+            f"{md} 处于每月15-16日企业税/交割观察窗 (日历观察)" if is_corp_tax_window
+            else f"{md} 不在每月15-16日企业税/交割观察窗"
+        )},
+        {"id": "R7", "name": "GSE 15th-25th Buffer Window", "triggered": in_gse_window, "detail": (
+            f"{md} 处于GSE 15-25日资金回流喘息窗" if in_gse_window
+            else f"{md} 不在GSE 15-25日资金回流喘息窗"
+        )},
         {"id": "R8", "name": "Auction Tail > 2bp", "triggered": auction_state["r8_triggered"], "detail": auction_state["r8_detail"]},
     ]
 
@@ -829,7 +1054,10 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
     elif rules[5]["triggered"]:
         state, label = "YELLOW", "黄灯·7d TGA净抽水偏紧"
     else:
-        state, label = "GREEN", "绿灯·喘息期 (R1-R3全绿 + 7d TGA净释放 + GSE窗)"
+        if in_gse_window:
+            state, label = "GREEN", "绿灯·喘息期 (R1-R3全绿 + 7d TGA净释放 + GSE窗)"
+        else:
+            state, label = "GREEN", "绿灯·喘息期 (R1-R3全绿 + 7d TGA净释放)"
 
     # Build multi-day SOFR / EFFR / IORB basis-point progression
     fred_iorb = raw.get("fred", {}).get("IORB") or {}
@@ -896,7 +1124,7 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
         "funding_progression_summary": progression_summary,
         "on_rrp_date": on_rrp["date"] if on_rrp else None,
         "on_rrp_bn": rrp_bn,
-        "on_rrp_footnote": "低于 100 亿美元为缓冲见底常态，不参与每日松紧状态切换",
+        "on_rrp_footnote": rrp_footnote,
         "tga_date": dts["date"],
         "tga_close_bn": tga_close,
         "tga_7d_delta_bn": tga_7d,
@@ -916,7 +1144,7 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
         "auctions": auctions,
         "auction_status": auction_state,
         "notes": [
-            f"ON RRP (${rrp_bn}B) < $10B 为缓冲见底常态，已移作背景脚注",
+            rrp_footnote,
             "TGA 净增不等于银行准备金同额下降",
             "eSLR = structural buffer (非短期信号)",
             "GSIB / Basel III Endgame = 2028时间表",
@@ -927,7 +1155,71 @@ def compute_liquidity_v12(raw: Dict[str, Any], today_str: str = "2026-12-16") ->
 # ---------------------------------------------------------------------------
 # MODULE 1: desk_data & decision_kernel
 # ---------------------------------------------------------------------------
-def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str = "2026-12-16") -> Dict[str, Any]:
+def _upcoming_watch_labels(today_str: str, watch_events: Optional[List[Dict[str, Any]]] = None, limit: int = 2) -> List[str]:
+    events = watch_events if isinstance(watch_events, list) else (_load_json_file("watch_events.json") or [])
+    labels = []
+    for ev in events:
+        if not isinstance(ev, dict):
+            continue
+        d = str(ev.get("date") or "")[:10]
+        if d and d >= today_str[:10]:
+            labels.append(str(ev.get("label") or ev.get("title") or d))
+        if len(labels) >= limit:
+            break
+    return labels
+
+
+def compute_plumbing_credit_divergence(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str) -> Dict[str, Any]:
+    credit = _compute_credit_growth_check(raw, today_str)
+    hy = credit.get("hy_oas") or {}
+    ig = credit.get("ig_oas") or {}
+    hy_d5 = hy.get("d5_bp")
+    ig_d5 = ig.get("d5_bp")
+    liq_state = liq.get("state")
+    badge = "信用确认待核"
+    status = "PENDING"
+    if liq_state == "RED":
+        if hy_d5 is None:
+            badge = "水管红灯 · 信用待核"
+            status = "PENDING"
+        elif hy_d5 <= 0:
+            badge = "水管红灯 · 信用未确认（HY 5日收窄）"
+            status = "DIVERGENCE_UNCONFIRMED"
+        elif hy_d5 > 0 and (ig_d5 is None or ig_d5 > 0):
+            badge = "水管红灯 · 信用确认"
+            status = "CONFIRMED"
+        else:
+            badge = "水管红灯 · 信用部分确认"
+            status = "PARTIAL"
+    elif liq_state == "GRAY":
+        badge = "水管灰灯 · 信用对照待核"
+        status = "LIQUIDITY_GRAY"
+    else:
+        badge = f"水管{liq_state or '待核'} · 信用对照只读"
+        status = "READ_ONLY"
+    return {
+        "override_hard_veto": False,
+        "mode": "READ_ONLY_OBSERVATION",
+        "liq_state": liq_state,
+        "hy_oas_pct": hy.get("val_pct"),
+        "ig_oas_pct": ig.get("val_pct"),
+        "hy_5d_bp": hy_d5,
+        "ig_5d_bp": ig_d5,
+        "hy_date": hy.get("date"),
+        "ig_date": ig.get("date"),
+        "status": status,
+        "badge": badge,
+        "note": "只读对照水管灯号与 HY/IG OAS 5日变动；不改 hardVeto，不改锁定组合权重。",
+    }
+
+
+def compute_desk_data(
+    raw: Dict[str, Any],
+    liq: Dict[str, Any],
+    today_str: str = "2026-12-16",
+    tv_boards: Optional[Dict[str, Any]] = None,
+    watch_events: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     fred = raw.get("fred", {})
     yahoo = raw.get("yahoo", {})
 
@@ -951,8 +1243,11 @@ def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str =
     # 4-leg resonance: ①分母 ②减震器(流动性) ③主题(美元/波动) ④NQ
     leg1_denom = "BEAR" if (real_rate is not None and real_rate >= 2.25) else "NEUTRAL"
     leg2_shock = "BULL" if liq["state"] == "GREEN" else ("WARN" if liq["state"] in ("YELLOW", "GRAY") else "BEAR")
+    if liq["state"] == "GRAY":
+        leg2_shock = "BEAR"
     leg3_theme = "BEAR" if (dxy_price is not None and dxy_price >= 104.0) or (vix_price is not None and vix_price >= 22.0) else "NEUTRAL"
-    leg4_nq = "BEAR"  # TV NQ MIXED-WAIT, bearCount 3/3, below EMA21/55
+    nq_leg = derive_nq_leg(raw, tv_boards)
+    leg4_nq = nq_leg["state"]
 
     bear_legs = sum(1 for x in (leg1_denom, leg2_shock, leg3_theme, leg4_nq) if x == "BEAR")
     soft_landing_ok = (
@@ -960,7 +1255,15 @@ def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str =
         and dxy_price is not None and dxy_prev is not None and dxy_price < dxy_prev
     )
 
-    hard_veto = liq["state"] == "RED" or (vix_price is not None and vix_price >= 35.0)
+    gray_fail_closed = liq["state"] == "GRAY"
+    hard_veto = liq["state"] == "RED" or gray_fail_closed or (vix_price is not None and vix_price >= 35.0)
+    hard_veto_reason = None
+    if gray_fail_closed:
+        hard_veto_reason = "LIQUIDITY_GRAY_DATA_MISSING_FAIL_CLOSED"
+    elif liq["state"] == "RED":
+        hard_veto_reason = "LIQUIDITY_RED"
+    elif vix_price is not None and vix_price >= 35.0:
+        hard_veto_reason = "VIX_STRESS"
     if hard_veto:
         stance, mode, composite_cap = "risk_off", "defend", 0.20
     elif bear_legs >= 3 and liq["state"] == "GREEN":
@@ -999,12 +1302,27 @@ def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str =
     if dtwex_lag is not None and dtwex_lag > 4:
         stale_sources.append(f"DTWEXBGS ({dtwex_date}, {dtwex_lag}d stale >4d H.10阈值)")
 
+    field_dates = build_field_dates(raw, liq, today_str)
+    for key in field_dates.get("stale_keys") or []:
+        entry = (field_dates.get("fields") or {}).get(key) or {}
+        tag = f"{key} ({entry.get('source_date')}, {entry.get('lag_days')}d stale)"
+        if tag not in stale_sources and not any(str(s).startswith(f"{key} ") for s in stale_sources):
+            stale_sources.append(tag)
+
+    tga_delta = liq.get("tga_7d_delta_bn")
+    tga_txt = f"{tga_delta:+.2f}B" if isinstance(tga_delta, (int, float)) else "待核"
+    gse_txt = "GSE窗" if liq.get("in_gse_window") else "非GSE窗"
     four_leg_breakdown = [
         {"leg": "① 分母 (Rates)", "state": leg1_denom, "metric": f"DFII10 {real_rate}% · 政策利率 4.25%"},
-        {"leg": "② 减震器 (Liquidity)", "state": leg2_shock, "metric": f"{liq['state']} · 7d ΔTGA {liq.get('tga_7d_delta_bn'):+.2f}B · GSE窗"},
+        {"leg": "② 减震器 (Liquidity)", "state": leg2_shock, "metric": f"{liq['state']} · 7d ΔTGA {tga_txt} · {gse_txt}"},
         {"leg": "③ 主题 (Dollar/Vol)", "state": leg3_theme, "metric": f"DXY {round(dxy_price,2) if dxy_price else '待核'} · VIX {round(vix_price,2) if vix_price else '待核'}"},
-        {"leg": "④ NQ (State Machine)", "state": leg4_nq, "metric": "MIXED-WAIT · bearCount 3/3 · 低于EMA21/55"},
+        {"leg": "④ NQ (State Machine)", "state": leg4_nq, "metric": nq_leg.get("metric") or "PENDING / 待核"},
     ]
+    upcoming = _upcoming_watch_labels(today_str, watch_events, 2)
+    watch_txt = "、".join(upcoming) if upcoming else "日历待核（请更新 watch_events）"
+    plumbing_credit = compute_plumbing_credit_divergence(raw, liq, today_str)
+    rrp_bn = liq.get("on_rrp_bn")
+    rrp_dont = _on_rrp_footnote(rrp_bn if isinstance(rrp_bn, (int, float)) else None)
 
     return {
         "version": f"{today_str}.v3",
@@ -1013,19 +1331,23 @@ def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str =
         "mode": mode,
         "composite_cap": composite_cap,
         "hardVeto": hard_veto,
+        "hardVeto_reason": hard_veto_reason,
         "theme_tag": theme_tag,
         "arbitration_rule": "NQ > 打法框架 > 叙事",
-        "stale_yellow_badge": len(stale_sources) > 0,
+        "stale_yellow_badge": len(stale_sources) > 0 or bool(field_dates.get("any_stale")),
         "stale_sources": stale_sources,
+        "field_dates": field_dates,
+        "plumbing_credit_divergence": plumbing_credit,
         "four_leg_breakdown": four_leg_breakdown,
+        "nq_leg": nq_leg,
         "do_today": [
             f"保持 USD 账本防御姿态（cap={composite_cap:.2f}，流动性 {liq['state']}），跟踪 QQQM 下一未跨越回撤档与 NQ 状态机",
             "按独立 RMB v2.2 账本核对 70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 趋势卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，IOPV<2.5% 门控仅限 513310) + 5% 日利（严禁跨账本混仓）",
-            "跟踪 12/17 ECB 决议、DTS Table II 现金流拆解与 SOFR-IORB 利差演进",
+            f"跟踪 {watch_txt}；同步核对 DTS Table II 现金流拆解与 SOFR-IORB 利差演进",
         ],
         "dont_today": [
-            f"不在 NQ bearCount 3/3 且 DFII10 {real_rate}% 高位时追高美股科技或手动加杠杆",
-            "不把 ON RRP < $10B 当作每日红/橙灯恐慌信号；不把 TGA 净增直接等同于准备金同额下降",
+            f"不在 NQ 状态 {leg4_nq} 且 DFII10 {real_rate}% 高位时追高美股科技或手动加杠杆",
+            f"{rrp_dont}；不把 TGA 净增直接等同于准备金同额下降",
             "不在 TV 黄金板 Danger 待核且大框架偏空时逆势追多 XAUUSD（区分 GC1! 期货溢价）",
         ],
         "legs": {
@@ -1044,7 +1366,7 @@ def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str =
                 ),
             },
             "liquidity_v12": {"state": leg2_shock, "liq_state": liq["state"], "label": liq["label"]},
-            "vol_breadth": {"state": leg4_nq, "vix": round(vix_price, 2) if vix_price else None, "qqqm": qqqm_price, "rsp": rsp_price},
+            "vol_breadth": {"state": leg4_nq, "vix": round(vix_price, 2) if vix_price else None, "qqqm": qqqm_price, "rsp": rsp_price, "nq_source": nq_leg.get("source"), "nq_metric": nq_leg.get("metric")},
         },
         "macro_framework": {
             "name": "美元利率死亡循环",
@@ -1060,7 +1382,7 @@ def compute_desk_data(raw: Dict[str, Any], liq: Dict[str, Any], today_str: str =
         "credit_growth_check": _compute_credit_growth_check(raw, today_str),
         "gold_stance": f"中性偏空/等回抽 (受实际利率{real_rate}%+强美元{round(dxy_price,2) if dxy_price else '待核'}压制，不追高)",
         "revision_log": [
-            {"version": f"{today_str}.v3", "ts": raw.get("fetched_at_utc"), "note": f"实时状态：{stance}/{mode} cap={composite_cap:.2f}；流动性v1.2={liq['state']} (7d ΔTGA {liq.get('tga_7d_delta_bn'):+.2f}B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"}
+            {"version": f"{today_str}.v3", "ts": raw.get("fetched_at_utc"), "note": f"实时状态：{stance}/{mode} cap={composite_cap:.2f}；流动性v1.2={liq['state']} (7d ΔTGA {tga_txt})，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"}
         ],
     }
 
@@ -1139,23 +1461,72 @@ def compute_fed_treasury_brief(raw: Dict[str, Any], liq: Dict[str, Any]) -> Dict
 # ---------------------------------------------------------------------------
 # MODULE 4: Merrill Lynch Clock
 # ---------------------------------------------------------------------------
-def compute_merrill_clock(desk: Dict[str, Any]) -> Dict[str, Any]:
+def compute_merrill_clock(desk: Dict[str, Any], raw: Optional[Dict[str, Any]] = None, today_str: Optional[str] = None) -> Dict[str, Any]:
+    raw = raw or {}
+    as_of = today_str or desk.get("as_of") or (raw.get("fetched_at_utc") or "")[:10]
+    fred = raw.get("fred") or {}
+    pending = "PENDING / 待核"
+
+    cpi = fred.get("CPIAUCSL") or {}
+    unrate = fred.get("UNRATE") or {}
+    indpro = fred.get("INDPRO") or {}
+    cli = fred.get("CHNLOLITOAASTSAM") or {}
+
+    us_cpi_yoy = _fred_yoy_pct(cpi, 12) if _monthly_fresh(as_of, cpi.get("latest_date")) else None
+    us_unrate = unrate.get("latest_val") if _monthly_fresh(as_of, unrate.get("latest_date")) else None
+    us_indpro_yoy = _fred_yoy_pct(indpro, 12) if _monthly_fresh(as_of, indpro.get("latest_date")) else None
+    china_cli = cli.get("latest_val") if _monthly_fresh(as_of, cli.get("latest_date")) else None
+
+    us_growth = None
+    us_growth_basis = []
+    if us_indpro_yoy is not None:
+        us_growth = _clip_score(us_indpro_yoy / 5.0)
+        us_growth_basis.append(f"INDPRO同比 {us_indpro_yoy:.2f}% ({indpro.get('latest_date')})")
+    elif us_unrate is not None:
+        us_growth = _clip_score((4.5 - float(us_unrate)) / 2.0)
+        us_growth_basis.append(f"UNRATE {us_unrate}% ({unrate.get('latest_date')})")
+
+    us_infl = None
+    us_infl_basis = []
+    if us_cpi_yoy is not None:
+        us_infl = _clip_score((us_cpi_yoy - 2.0) / 2.0)
+        us_infl_basis.append(f"CPI同比 {us_cpi_yoy:.2f}% ({cpi.get('latest_date')})")
+
+    china_growth = None
+    china_growth_basis = []
+    if china_cli is not None:
+        china_growth = _clip_score((float(china_cli) - 100.0) / 2.0)
+        china_growth_basis.append(f"OECD中国CLI {china_cli} ({cli.get('latest_date')})")
+
+    # China CPI on FRED is structurally stale in this environment; fail-closed instead of inventing a print.
+    china_infl = None
+    china_infl_basis = ["中国CPI实时序列待核"]
+
+    us_ok = us_growth is not None and us_infl is not None
+    china_ok = china_growth is not None and china_infl is not None
     return {
         "us": {
-            "growth_score": 0.45,
-            "inflation_score": 0.65,
-            "quadrant": "Overheat (过热/晚周期紧缩)",
-            "basis_label": "已公布实际值(2026-11 CPI 3.7% / ISM 55.4) + 12/9 FOMC加息至4.25%",
+            "growth_score": us_growth,
+            "inflation_score": us_infl,
+            "quadrant": _quadrant_from_scores(us_growth, us_infl, pending) if us_ok else pending,
+            "basis_label": " · ".join(us_growth_basis + us_infl_basis) if us_ok else pending,
+            "status": "OK" if us_ok else pending,
         },
         "china": {
-            "growth_score": -0.25,
-            "inflation_score": -0.35,
-            "quadrant": "Recession / Weak Recovery (弱复苏偏通缩)",
-            "basis_label": "已公布实际值(2026-11 CPI 0.6% / 社零 0.5% / 固投 -8.9% / 综合PMI 50.0)",
+            "growth_score": china_growth,
+            "inflation_score": china_infl,
+            "quadrant": _quadrant_from_scores(china_growth, china_infl, pending) if china_ok else pending,
+            "basis_label": " · ".join(china_growth_basis + china_infl_basis) if china_growth is not None else pending,
+            "status": "OK" if china_ok else pending,
         },
         "gold_stance_note": f"黄金姿态不独立发令，直接服从 desk_data: {desk['gold_stance']}",
         "history_log": [
-            {"date": "2026-12-16", "us": "Overheat", "china": "Recession/Weak Recovery", "note": "12/9 FOMC加息后美债实际利率维持2.78%高位；中国内需仍偏弱。"}
+            {
+                "date": as_of,
+                "us": "OK" if us_ok else pending,
+                "china": "OK" if china_ok else pending,
+                "note": "增长/通胀分数由已抓取宏观序列计算；缺数时标记 PENDING / 待核，禁止回填固定常数。",
+            }
         ],
     }
 
@@ -1185,8 +1556,31 @@ def compute_btc_3layer(raw: Dict[str, Any], today_str: str = "2026-12-16") -> Di
             cond2 = y1_20d_chg_bp > 15.0
             l1_state = "STRESS" if (cond1 or cond2) else ("WATCH (<50bp)" if spread_bp < 50.0 else "NORMAL")
 
+    event_created = "2026-12-09"
+    ttl_days = 14
+    weight = 0.8
+    try:
+        days_elapsed = max(0, (datetime.strptime(today_str[:10], "%Y-%m-%d").date() - datetime.strptime(event_created, "%Y-%m-%d").date()).days)
+    except Exception:
+        days_elapsed = None
+    if days_elapsed is None:
+        decayed_weight = None
+        expired = True
+    else:
+        expired = days_elapsed > ttl_days
+        decayed_weight = 0.0 if expired else round(weight * max(0.0, 1.0 - (days_elapsed / float(ttl_days))), 2)
     l2_events = [
-        {"event_id": "EVT-FOMC-1209", "label": "FOMC 12/9 加息25bp至4.25%", "polarity": "BEARISH_LIQ", "weight": 0.8, "created": "2026-12-09", "ttl_days": 14, "days_elapsed": 7, "decayed_weight": 0.40},
+        {
+            "event_id": "EVT-FOMC-1209",
+            "label": "FOMC 12/9 加息25bp至4.25%",
+            "polarity": "BEARISH_LIQ",
+            "weight": weight,
+            "created": event_created,
+            "ttl_days": ttl_days,
+            "days_elapsed": days_elapsed,
+            "decayed_weight": decayed_weight,
+            "expired": expired,
+        },
     ]
 
     raw_flows = raw.get("farside_btc_flows", [])
@@ -1259,15 +1653,22 @@ def compute_btc_3layer(raw: Dict[str, Any], today_str: str = "2026-12-16") -> Di
                     )
                 )
             ),
-            "latest_total_m": latest_tot,
-            "latest_ibit_m": latest_ibit,
-            "sum_5d_m": sum_5d,
+            "latest_total_m": None if degraded else latest_tot,
+            "latest_ibit_m": None if degraded else latest_ibit,
+            "sum_5d_m": None if degraded else sum_5d,
+            "sum_5d_m_stale_audit": sum_5d if degraded else None,
+            "live_flow_active": (not degraded) and bool(flows),
+            "fail_closed": degraded or not flows,
             "sum_dec7_11_m": sum_dec7_11,
             "outflows_dec7_11": f"{outflows_dec7_11}/5",
-            "reconciliation_note": f"口径对账：12/7–12/11 已FINAL窗口为 +${sum_dec7_11}M (+5.71亿, 2/5日流出)；计入12/14(-289.0M)与12/15(-250.8M)后，12/9–12/15 五日转为 -${abs(sum_5d)}M (4/5日流出，注12/14-15 ARKB仍为'-'待核)。",
-            "trigger_5d_lt_neg1b": sum_5d < -1000.0,
-            "outflow_streak_days": outflow_streak,
-            "trigger_streak_ge_4d": outflow_streak >= 4,
+            "reconciliation_note": (
+                f"Farside 滞后 {lag_days} 个交易日（>2），Layer-3 失败关闭：不把过期五日合计当作实时流量。"
+                if degraded
+                else f"口径对账：近5个已完成交易日合计 ${sum_5d}M；连续流出 {outflow_streak} 日。"
+            ),
+            "trigger_5d_lt_neg1b": False if degraded else (sum_5d < -1000.0),
+            "outflow_streak_days": None if degraded else outflow_streak,
+            "trigger_streak_ge_4d": False if degraded else (outflow_streak >= 4),
             "z120": "待核 (样本<120个交易日)",
             "ibit_basis_unwind_warning": bool(ibit_div),
             "recent_flows": flows[-7:],
@@ -1800,22 +2201,25 @@ def compute_ashare_dividend_v22(
         else:
             base_ma200[code] = {"price_qfq": em.get(code, {}).get("price"), "ma200_qfq": None, "above_ma200": None}
 
-    spread_div_cn10 = round(div_yield - cn10y, 2) if (div_yield is not None and cn10y is not None) else None
     div_age = _calendar_age_days(snapshot_as_of, div_yield_date)
-    div_stale = bool(ci.get("csi_div_yield_stale")) or (div_age is not None and div_age > 7) or div_yield is None
-    yield_txt = _fmt_pct_or_pending(div_yield)
-    date_txt = div_yield_date or "待核"
-    if cn10y is None:
-        spread_copy = f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y 待核（利差待核）"
-    elif spread_div_cn10 is None:
-        spread_copy = f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y {_fmt_pct_or_pending(cn10y, 4)} · 利差待核"
+    stale_after = 7
+    div_stale = bool(ci.get("csi_div_yield_stale")) or (div_age is not None and div_age > stale_after) or div_yield is None
+    if div_stale:
+        spread_div_cn10 = None
+        spread_copy = "待核（股息率已过期）"
     else:
-        spread_copy = (
-            f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y {_fmt_pct_or_pending(cn10y, 4)}"
-            f" · 利差 {spread_div_cn10}%"
-        )
-    if div_stale and div_yield is not None:
-        spread_copy += " · 股息率 stale/待核"
+        spread_div_cn10 = round(div_yield - cn10y, 2) if (div_yield is not None and cn10y is not None) else None
+        yield_txt = _fmt_pct_or_pending(div_yield)
+        date_txt = div_yield_date or "待核"
+        if cn10y is None:
+            spread_copy = f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y 待核（利差待核）"
+        elif spread_div_cn10 is None:
+            spread_copy = f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y {_fmt_pct_or_pending(cn10y, 4)} · 利差待核"
+        else:
+            spread_copy = (
+                f"000922 股息率 {yield_txt}（{date_txt}）· CN10Y {_fmt_pct_or_pending(cn10y, 4)}"
+                f" · 利差 {spread_div_cn10}%"
+            )
     weights_4part = {
         "ah_dividend_base": 70.0,
         "gold_anchor_518880": 13.0,

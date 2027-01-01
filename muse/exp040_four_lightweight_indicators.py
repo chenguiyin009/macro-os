@@ -22,7 +22,8 @@ import requests
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_JSON = os.path.join(BASE_DIR, "exp040_results.json")
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
+    "User-Agent": "MuseDashboard/1.0 (read-only observation; contact=local)",
+    "Accept": "text/csv,application/json,*/*",
     "Accept-Encoding": "identity",
 }
 
