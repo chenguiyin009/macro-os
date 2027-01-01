@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -21,9 +22,12 @@ STEPS = [
 
 
 def main() -> int:
+    env = os.environ.copy()
+    env.setdefault("PYTHONUTF8", "1")
+    env.setdefault("PYTHONIOENCODING", "utf-8")
     for cmd in STEPS:
         print("+", " ".join(cmd), flush=True)
-        completed = subprocess.run(cmd, cwd=ROOT)
+        completed = subprocess.run(cmd, cwd=ROOT, env=env)
         if completed.returncode != 0:
             print(f"FACTORY GATE FAILED: {' '.join(cmd)}", file=sys.stderr)
             return completed.returncode

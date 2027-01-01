@@ -16,6 +16,7 @@ and this project adheres to semantic versioning for the runtime contract.
 ### Fixed
 
 - FRED fetch accepts both `OpenerDirector.open` and callable test openers, restoring the unit gate
+- Windows ledger tests read and write UTF-8 instead of the process default code page
 
 ## [5.0.0] - 2026-07-09
 
