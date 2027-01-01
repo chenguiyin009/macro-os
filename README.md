@@ -122,7 +122,7 @@ python -m pytest tests/test_trinity_runtime_main.py tests/test_trinity_replay.py
 
 ## Muse dashboard
 
-The published Muse page is the static folder `muse-dashboard/`. Rebuild it from the existing snapshot with `python3 muse/build_dashboard.py`. See [muse/README.md](muse/README.md). Do not run a fresh Muse snapshot to publish; the current snapshot still carries `gold_oil_ratio_card` and `fed_net_liquidity_card`.
+The published Muse page is the static folder `muse-dashboard/`. Rebuild it with `python3 muse/build_dashboard.py`, or run one daily update with `python3 muse/daily_update.py`. See [muse/README.md](muse/README.md). The daily snapshot writes `gold_oil_ratio_card` and `fed_net_liquidity_card` back into `muse/snapshot_latest.json`.
 
 ## Deployment
 

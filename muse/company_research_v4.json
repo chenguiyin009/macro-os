@@ -1,0 +1,384 @@
+{
+  "id": "EXP-026",
+  "version": "v4",
+  "name": "Company Research Framework v4 (公司研究 v4)",
+  "as_of": "2026-12-25",
+  "status": "ACTIVE_OBSERVATION / READ_ONLY_RESEARCH_LEDGER",
+  "override_hard_veto": false,
+  "isolated_from_trading_weights": true,
+  "isolated_from": [
+    "desk_data",
+    "USD_PORTFOLIO_V2_0",
+    "RMB_ASHARE_DIVIDEND_V2_2 (EXP-024)",
+    "GLOBAL_ROTATION_V2_1 (EXP-025)"
+  ],
+  "execution_model": {
+    "dual_track": "Gate 0（30 分钟 5 项快筛）+ 深研 9 步（不在日常看板展开长文）",
+    "gate0_checklist": [
+      "核心逻辑收入占比核验",
+      "周期溢价（已确认超额利润，下限 0）与净现金错开防双重计算",
+      "区间 PE 锚（15x/20x/25x）与动态警戒线距离",
+      "前瞻稀释（ATM / 配售 / CB）扫描",
+      "外部事件（制裁 / 1260H / 出口管制 / 调查诉讼）扫描"
+    ]
+  },
+  "valuation_anchors": {
+    "layer1_pe_band": "15x / 20x / 25x",
+    "layer2_cyclical_premium": "统一采用已确认超额利润口径（下限 0）；净现金时点与超额利润窗口严格错开，防双重计算",
+    "warning_threshold_default_pct": 30,
+    "warning_threshold_active_pct": 30,
+    "us10y_linkage_note": "已取消 US10Y ≥ 4.5% → 25% 动态收紧；恢复单票第三层固定 30% 警戒线（分母端利率风险由 desk_data 闸门与流动性框架托管，避免三重计险）",
+    "nvda_flip_points": {
+      "conservative_pe": "22.6x（约 23x）",
+      "aligned_pe": "19.9x",
+      "note": "强制展示警戒线翻转点：NVDA 保守版 22.6x（约 23x），对齐版 19.9x"
+    },
+    "scenario_model": "保留现行五情景（锁死标签与权重对应，禁止无标签倒推，保持与 12 只票现有简报可比）",
+    "portfolio_defense_tags": "仅保留共同因子暴露标签（如北美云 Capex、中国政策/消费等）；移除 15% 单票上限 / 30%–35% 簇上限等仓位数字（仓位统一由 USD v2.0 管理）",
+    "evidence_mapping_s1_s7": {
+      "rule": "严格对齐 v3 §7.1（一级 = 最强证据）",
+      "s4_s5_s6": "一级",
+      "s2_s3": "最高三级",
+      "s7": "单独锁定 0% 不予计价",
+      "discount_factors_removed": "已移除无依据的 0.65/0.75/0.85/0.95 年限折现系数"
+    },
+    "bear_discounts": {
+      "demand_weakening_pct": "10%–25%",
+      "geo_investigation_litigation_pct": "20%–40%"
+    }
+  },
+  "stocks": [
+    {
+      "ticker": "0981.HK",
+      "name": "中芯国际 (SMIC)",
+      "market": "HK",
+      "currency": "HKD",
+      "signal_date": "2026-04-02",
+      "signal_price": "HK$51.00",
+      "node_2026_11_25": "待核",
+      "latest_price": "HK$44.06",
+      "latest_as_of": "2026-12-24/25",
+      "chg_vs_signal_pct": -13.61,
+      "narrative_stage": "地缘/供给约束博弈",
+      "weakening_type": "地缘/估值待核",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "特朗普拟签署全面出口管制措施（2026-12-24 表态）",
+      "bear_anchor_breached_v3": true,
+      "gate0_status": "WATCH / 熊市锚击穿(v3)",
+      "common_factor_tag": "中国半导体国产替代 / 出口管制"
+    },
+    {
+      "ticker": "BABA / 9988.HK",
+      "name": "阿里巴巴",
+      "market": "US/HK",
+      "currency": "USD",
+      "signal_date": "2026-06-08",
+      "signal_price": "口径不一：$120.07 vs $119.70（待核）",
+      "node_2026_11_25": "待核",
+      "latest_price": "$85.31",
+      "latest_as_of": "2026-12-24/25",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "折价/外部风险重估",
+      "weakening_type": "外部事件压制",
+      "core_rev_share": "待核",
+      "forward_dilution": "约 3.7% 配售（前瞻稀释标签）",
+      "external_events": "1260H 名单事件扫描；地缘折价档 20%–40%",
+      "bear_anchor_breached_v3": true,
+      "gate0_status": "ALERT / 熊市锚击穿(v3)",
+      "common_factor_tag": "中国政策 / 消费"
+    },
+    {
+      "ticker": "AAPL",
+      "name": "Apple",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$345.67",
+      "latest_as_of": "2026-12-25快照",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "稳态现金流观察",
+      "weakening_type": "未分类走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "待核",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "PASS / 锚价待补",
+      "common_factor_tag": "全球消费电子 / 生态回购"
+    },
+    {
+      "ticker": "AMZN",
+      "name": "Amazon",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$274.21",
+      "latest_as_of": "2026-12-25快照",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "云与零售资本开支观察",
+      "weakening_type": "未分类走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "待核",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "PASS / 锚价待补",
+      "common_factor_tag": "北美云 Capex / 电商消费"
+    },
+    {
+      "ticker": "MSFT",
+      "name": "Microsoft",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$466.63",
+      "latest_as_of": "2026-12-25快照",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "AI 变现与 CapEx 兑现",
+      "weakening_type": "未分类走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "待核",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "PASS / 锚价待补",
+      "common_factor_tag": "北美云 Capex / 企业软件"
+    },
+    {
+      "ticker": "META",
+      "name": "Meta Platforms",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$736.89",
+      "latest_as_of": "2026-12-25快照",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "资本开支与估值补偿重定价",
+      "weakening_type": "风险补偿走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "官方424B5已核实基础盘约$374–375亿：Class A远期销售4,000万股@$625.00（总$250亿/净$249.17亿，超额配售净约$287亿，2027-11-19前交割）+ 6.50% Series A强制可转优先股2.5亿份存托股/1,250万股（净约$125亿，超额配售约$143亿，2029-08-15转1.3620–1.6000股）；Class C ATM暂缓启动（2026-11-23 8-K诉讼期间不发射），但『最高$600亿ATM上限』未见于两份424B5正文，保留口径不一/待核",
+      "external_events": "10/28两份424B5（Reg. 333-299631）已核实；11/23 8-K确认Class C重组诉讼期间暂停启动ATM（C.A. No. 2026-1413-KSJM）",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "WATCH / 基础盘已核·$600亿ATM待核",
+      "common_factor_tag": "北美云 Capex / 数字广告",
+      "sec_424b5_verified": {
+        "forward_sale_url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526436410/d94886d424b5.htm",
+        "convert_pref_url": "https://www.sec.gov/Archives/edgar/data/1326801/000119312526436405/d133631d424b5.htm",
+        "eight_k_url": "https://www.sec.gov/Archives/edgar/data/1326801/000162828026075541/meta-20261118.htm",
+        "forward_shares_class_a": 40000000,
+        "forward_price_usd": 625.0,
+        "forward_gross_b": 25.0,
+        "forward_net_b": 24.91675,
+        "forward_net_greenshoe_b": 28.7,
+        "forward_settlement_deadline": "2027-11-19",
+        "pref_depositary_shares": 250000000,
+        "pref_coupon_pct": 6.5,
+        "pref_net_b": 12.5,
+        "pref_net_greenshoe_b": 14.3,
+        "pref_conversion_ratio_range": "1.3620–1.6000",
+        "pref_mandatory_conversion_date": "2029-08-15",
+        "atm_60b_cap_status": "口径不一 / 待核（两份424B5未载明$60B金额，仅含ATM锁定期例外条款）"
+      }
+    },
+    {
+      "ticker": "TSLA",
+      "name": "Tesla",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$393.52",
+      "latest_as_of": "2026-12-25快照",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "需求弹性承压",
+      "weakening_type": "需求走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "需求衰退熊市折扣上调档 10%–25%",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "WATCH / 需求走弱",
+      "common_factor_tag": "全球耐用品需求 / 自动驾驶"
+    },
+    {
+      "ticker": "GOOGL",
+      "name": "Alphabet",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$292.91",
+      "latest_as_of": "2026-12-25快照",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "风险补偿走弱观察",
+      "weakening_type": "风险补偿走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "待核",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "WATCH / 锚价待补",
+      "common_factor_tag": "北美云 Capex / 数字广告与搜索"
+    },
+    {
+      "ticker": "NVDA",
+      "name": "NVIDIA",
+      "market": "US",
+      "currency": "USD",
+      "signal_date": "2026-01-02",
+      "signal_price": "待核",
+      "node_2026_11_25": "待核",
+      "latest_price": "$141.83",
+      "latest_as_of": "2026-12-24/25",
+      "chg_vs_signal_pct": null,
+      "narrative_stage": "周期溢价与出口管制双约束",
+      "weakening_type": "风险补偿走弱",
+      "core_rev_share": "待核",
+      "forward_dilution": "待核",
+      "external_events": "特朗普拟签署 AI 芯片出口管制法案；翻转点 保守22.6x（约 23x）/ 对齐19.9x",
+      "bear_anchor_breached_v3": false,
+      "gate0_status": "WATCH / 翻转点跟踪",
+      "common_factor_tag": "北美云 Capex / AI 算力周期"
+    }
+  ],
+  "external_dilution_scan": [
+    {
+      "tag": "稀释",
+      "ticker": "META",
+      "detail": "基础盘$374–375亿已核（$250亿Class A远期@$625.00+$125亿强制可转优先股6.50%）；11/23 8-K确认Class C诉讼暂缓ATM；『最高$600亿ATM上限』未见于两份424B5正文，标口径不一/待核",
+      "date": "2026-12-27"
+    },
+    {
+      "tag": "稀释",
+      "ticker": "BABA",
+      "detail": "约 3.7% 配售标签，需与回购净抵消口径核对"
+    },
+    {
+      "tag": "外部",
+      "ticker": "BABA",
+      "detail": "1260H 名单事件，归入地缘/调查/诉讼 20%–40% 熊市折扣档"
+    },
+    {
+      "tag": "外部",
+      "ticker": "NVDA / SMIC",
+      "detail": "众院 331-0 通过（12/21 送达白宫），特朗普 12/27 表态不签署但允许其推进。按不含周日 10 日计日，第 10 日为 2027-01-01（周五）；但参照联邦公报 2026 年 7 月两部未签生效法案（P.L. 119-101/119-102）惯例（落于第 10 日次日），若不签不否决可能落至 2027-01-02（周六），暂标「2027-01-01 至 2027-01-02（待联邦公报确认）」。关联节点：2027-01-19（BIS 11/19 远程访问规则意见截止）；生效后 60 天（约 2027-03-02 至 03-03，BIS §1758A(f)(1) 远程访问许可最终规则）；另含 210 天芯片安全报告（约 2027-07-31）、270 天拟议规则（约 2027-09-29）与 1 年临时最终规则（约 2028-01-02）。",
+      "date": "2027-01-01 / 2027-01-02 (待联邦公报确认)",
+      "title": "AI 芯片出口管制法案（S. 6088）生效日口径校核：2027-01-01 至 2027-01-02（待联邦公报确认）",
+      "deadline_date": "2027-01-01",
+      "prior_deadline_corrected_from": "2027-01-03",
+      "references": [
+        "https://www.supercomputing.news/ai/export-controls-modernization-act-ai-chip-access-rules"
+      ]
+    },
+    {
+      "tag": "外部",
+      "date": "2026-12-26",
+      "ticker": "半导体 / 硬科技供应链",
+      "title": "工信部稀土全链条量化处罚标准落地 & 7 类稀土出口许可证续期风险",
+      "level": "二级外部政策/供应链扫描信号",
+      "detail": "超年度配额 30% 以上罚没违法所得 8–10 倍并停产；溯源系统虚报超 10% 最高罚 20 万元（拒不整改可罚百万及个人 5 万元），2 年内违规可累计合并；未新增出口禁令但封堵非官方渠道供应，即便贸易休战延至 2027-07-10，7 类稀土仍受出口许可约束且部分通用许可已于 11 月到期。",
+      "references": [
+        "https://www.tomshardware.com/tech-industry/semiconductors/china-threatens-shutdowns-and-10x-fines-for-rare-earth-quota-violators-as-it-girds-for-retaliation-against-us-chip-curbs-miit-standardizes-penalties-nationwide-to-curb-off-channel-supply",
+        "https://www.cruxinvestor.com/posts/us-china-truce-extension-leaves-rare-earth-supply-tied-to-chinese-licenses"
+      ]
+    },
+    {
+      "tag": "外部",
+      "date": "2026-12-27",
+      "ticker": "半导体 / AI 芯片 / 跨境贸易",
+      "title": "商务部完成两项针对美方的贸易壁垒调查（暂不公布结论）",
+      "level": "二级外部政策/反制储备信号",
+      "detail": "3 月 27 日为反制美方产能过剩与强迫劳动两项 301 调查启动、9 月底延期 3 个月至今日届满，现宣布已完成调查但称将“适时公布”结论。卡在 2027-01-01 AI 芯片法案（S. 6088）签署截止日前「结案不发」，在中美休战延至 2027-07-10 背景下保留随时可用的反制牌。",
+      "references": [
+        "https://www.straitstimes.com/world/united-states/china-completes-us-trade-barrier-probes-holds-back-findings?ref=latest"
+      ]
+    }
+  ],
+  "dual_ledger_backtest": {
+    "card_title": "价格路径审计（v3 熊市锚击穿 2 起），v4 新锚价重算与提前拦截率待补",
+    "ledger_a_fundamental_hit_rate": {
+      "label": "账本 A：基本面验证命中率",
+      "v3": "待核（需补齐 9 票统一财报期口径）",
+      "v4": "待核（修订后定版，v4 锚价重算与样本外命中率待补）"
+    },
+    "ledger_b_price_and_bear_breach": {
+      "label": "账本 B：价格路径审计 / 熊市锚击穿",
+      "v3": "v3 熊市锚击穿 2 起（BABA：信号价口径不一 $120.07 vs $119.70 → $85.31；SMIC：HK$51.00 → HK$44.06 [-13.61%]）",
+      "v4": "v4 新锚价重算与提前拦截率待补（保留五情景与固定 30% 警戒线）"
+    },
+    "pending_items": [
+      "BABA 原始信号价口径核实：$120.07 vs $119.70（待核）",
+      "META 975 亿美元融资（$375 亿股权 + $600 亿 ATM）细节待核",
+      "美股 7 票 2026-01-02 原始信号日收盘及 9 票 2026-11-25 节点价待补核",
+      "v4 新锚价重算与提前拦截率待补"
+    ]
+  },
+  "revision": "v4-audited-final",
+  "macro_rebalancing_footnotes": {
+    "source_title": "重新审阅大再平衡（本杰明乌萨奇 Substack）",
+    "source_date": "2026-12-28",
+    "status": "READ_ONLY_FOOTNOTE",
+    "verification_status": "待核 / 二手引用（微观发债/贷款条款与模型分解待核原始文件）",
+    "override_hard_veto": false,
+    "isolated_from_trading_weights": true,
+    "dimensions": [
+      {
+        "id": "AI_CAPEX_INFLECTION",
+        "title": "AI Capex 增速拐点",
+        "mechanism": "建设期争夺电力/铜/芯片与资金推高实际利率与供给型通胀；一旦增速持续低于市场预期，高实际利率支撑可能逆转，从「状态 1：财政与 AI 扩张、通胀顽固」切向「状态 3：AI 减速 → 3–5Y 美债、现金」。",
+        "watch_proxy": "四大云厂季度 Capex 指引、非汽车资本品进口增量、AI 供应链银行授信增长与利差"
+      },
+      {
+        "id": "BIGTECH_FCF_AND_DILUTION",
+        "title": "大厂 FCF 与外部稀释（发债/增发）",
+        "mechanism": "高资金价格与巨额 Capex 先侵蚀自由现金流，迫使部分科技企业从「净回购」转向「发债 + 增发」，区分卖铲人营收增长与老股东每股收益稀释。",
+        "watch_proxy": "AMZN/ORCL 等季度 FCF、发债发行利差变化、净回购转增发信号、设备贷款超额现金流优先偿债条款（引用待核：AMZN FCF +$14.8B→-$42.4B、ORCL 5Y 利差 +160bp / 单季 FCF -$24.4B / 增发约 $10B）"
+      },
+      {
+        "id": "TREASURY_CURVE_STEEPENING",
+        "title": "美债曲线陡峭化（2s10s）与期限溢价",
+        "mechanism": "无论 AI 退潮还是过度成功导致劳动收入占比下降，只要政府长期举债填补需求缺口，中短端下行与长端承压并存，曲线陡峭化逻辑强于全曲线单边上行。",
+        "watch_proxy": "2s10s 利差、10Y 实际利率 DFII10、债务/GDP 预期与 10Y 期限溢价（文中引 Fed 研究：债务/GDP 每升 1pct，10Y 期限溢价约 +2–3bp，待核）"
+      }
+    ],
+    "updated_at_utc": "2026-12-29T02:59:08Z"
+  },
+  "aurelion_2027_priced_in_footnote": {
+    "id": "AURELION_2027_PRICED_IN_FOOTNOTE",
+    "source_title": "Aurelion Research《What's Priced In for 2027?》",
+    "source_url": "https://read.aurelionresearch.com/p/whats-priced-in-for-2027",
+    "source_date": "2026-12-29",
+    "attribution": "2026-12-29 Aurelion Research 汇总 17 家卖方及评论区二手引用",
+    "status": "READ_ONLY_FOOTNOTE",
+    "verification_status": "待核 / 二手引用（卖方汇总与预测市场定价，非本系统一手测算）",
+    "override_hard_veto": false,
+    "isolated_from_trading_weights": true,
+    "anchors": [
+      {
+        "id": "BIGTECH_CAPEX_GUIDANCE_Q1_2027",
+        "title": "1–2 月大厂 Capex 指引（盈利集中度与支出悬崖）",
+        "summary": "卖方平均目标隐含标普 2027 +11%（EPS +16%、估值压缩 -5%，当前 P/E 约 17.6x）；单靠 NVDA 与 MU 两家贡献了预期盈利增量的 48%（剔除后其余 498 家为 9.5%）。共识预期 2027 AI 支出 $1.4T（+42%），2028 骤降至 +8%；芯片股 P/E 约为标普的 2/3（30 年相对低位）。",
+        "stress_ref": "美林估算：若 AI 支出降 20%，芯片盈利跌 35%、标普跌 7%"
+      },
+      {
+        "id": "CORE_INFLATION_AND_10Y_5PCT_ODDS",
+        "title": "核心通胀与年底 10Y 5% 概率",
+        "summary": "市场定价 2027 再加息约 2 次；高盛看年底 10Y 回落至 4.60%，Kalshi 预测市场给年底 10Y >= 5.0% 的概率为 54%。",
+        "note": "对比本系统 2026-12-31 正式年终收盘 US10Y 5.21%"
+      },
+      {
+        "id": "HORMUZ_REOPENING_PROGRESS",
+        "title": "霍尔木兹海峡真实通航进展",
+        "summary": "部分油价看空至 $78 的预测假设 4 月重开，而 Kalshi 定价年底前恢复正常的概率仅 29%。",
+        "note": "Kalshi 读数标明为预测市场定价 / 非机构共识"
+      }
+    ],
+    "updated_at_utc": "2027-01-01T02:56:41Z"
+  }
+}
