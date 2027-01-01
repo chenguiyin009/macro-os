@@ -30,9 +30,9 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory muse-dashboard
 
 ## 发布清单
 
-1. 确认 `muse/snapshot_latest.json` 仍包含 `gold_oil_ratio_card`（`ratio` 为 `44.06`）和 `fed_net_liquidity_card`（`net_liq_t` 为 `5.851`）。
+1. 确认 `muse/snapshot_latest.json` 含 `gold_oil_ratio_card.ratio` 和 `fed_net_liquidity_card.net_liq_t`，且这两个关键字段有值。构建脚本只检查卡片和字段是否存在，不锁定具体数字。
 2. 运行 `python3 muse/build_dashboard.py`。
-3. 确认 `muse-dashboard/index.html` 含 `MUSE // TERMINAL`、上述两张卡片和对应数值。
+3. 确认 `muse-dashboard/index.html` 含 `MUSE // TERMINAL` 和上述两张卡。本次快照的核对值是金油比 `44.06`、净流动性 `5.851`。
 4. 如需更新线上应用，只发布 `muse-dashboard` 目录，slug 保持 `muse-terminal`。
 
 ## 不要做的事
@@ -43,4 +43,4 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory muse-dashboard
 
 ## 以后更新快照
 
-把新的、且仍带这两张卡的 `snapshot_latest.json` 放到 `muse/`，再跑同一条构建命令。模板有改动时，同步更新 `muse/dashboard_template.html`。
+把新的、且仍带这两张卡及关键字段的 `snapshot_latest.json` 放到 `muse/`，再跑同一条构建命令。金油比和净流动性的具体数值可以随新快照变化。模板有改动时，同步更新 `muse/dashboard_template.html`。
