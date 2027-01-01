@@ -84,6 +84,8 @@ macro-os/
 ├── docker-compose.yml
 ├── Dockerfile
 ├── requirements.txt
+├── muse/              # Isolated Muse snapshot, template, and dashboard builder
+├── muse-dashboard/    # Static Muse app; the host serves index.html
 └── README.md
 ```
 
@@ -117,6 +119,10 @@ python -m pytest tests/test_trinity_runtime_main.py tests/test_trinity_replay.py
 > Note: Trinity's runtime entry was moved from the top-level `runtime/` into
 > `trinity/main.py` so it would not collide with Macro OS's `runtime/main.py`.
 > Macro OS keeps `python -m runtime.main`; Trinity uses `python -m trinity`.
+
+## Muse dashboard
+
+The published Muse page is the static folder `muse-dashboard/`. Rebuild it from the existing snapshot with `python3 muse/build_dashboard.py`. See [muse/README.md](muse/README.md). Do not run a fresh Muse snapshot to publish; the current snapshot still carries `gold_oil_ratio_card` and `fed_net_liquidity_card`.
 
 ## Deployment
 
