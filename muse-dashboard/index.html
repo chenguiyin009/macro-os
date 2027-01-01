@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宏观舵 — 投资与交易监测系统 (2026-12-16)</title>
+  <title>宏观舵 — 投资与交易监测系统 (2027-01-01)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
@@ -76,6 +76,7 @@
     .dot-green { width: 6px; height: 6px; border-radius: 9999px; background: #4ADE80; display: inline-block; }
     .dot-yellow { width: 6px; height: 6px; border-radius: 9999px; background: #FACC15; display: inline-block; }
     .dot-gray { width: 6px; height: 6px; border-radius: 9999px; background: #7D8B99; display: inline-block; }
+    .dot-red { width: 6px; height: 6px; border-radius: 9999px; background: #F87171; display: inline-block; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #070B10; }
     ::-webkit-scrollbar-thumb { background: #1A2432; border-radius: 3px; }
@@ -801,8 +802,8 @@
         <div class="term-panel p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <div class="text-[10px] mono text-[#F59E0B]">SATELLITE / GOLD & 513310 IOPV GATE</div>
-              <h3 class="text-sm font-bold text-white mt-0.5">黄金锚与中韩半导体（MA55 + 溢价门控）</h3>
+              <div class="text-[10px] mono text-[#F59E0B]">SATELLITE / GOLD & DUAL-LEG 513310+159915</div>
+              <h3 class="text-sm font-bold text-white mt-0.5">黄金锚与双腿卫星（513310 盘中 IOPV + 159915 MA55）</h3>
             </div>
             <span id="cn10y-status-badge" class="text-[10px] px-2 py-0.5 rounded badge-green mono">CN10Y</span>
           </div>
@@ -1074,11 +1075,11 @@
   "meta": {
     "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
-    "fetched_at_utc": "2027-01-01T15:06:00Z",
+    "fetched_at_utc": "2027-01-01T23:09:58Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 14.38,
+    "elapsed_sec": 9.53,
     "mode": "READ_ONLY_OBSERVATION",
-    "observation_cards_attached_utc": "2027-01-01T15:06:00Z"
+    "observation_cards_attached_utc": "2027-01-01T23:09:59Z"
   },
   "module1_desk_data": {
     "version": "2027-01-01.v3",
@@ -1222,7 +1223,7 @@
     "revision_log": [
       {
         "version": "2027-01-01.v3",
-        "ts": "2027-01-01T15:06:00Z",
+        "ts": "2027-01-01T23:09:58Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -1522,7 +1523,7 @@
         "id": "R8",
         "name": "Auction Tail > 2bp",
         "triggered": false,
-        "detail": "12/8 10Y stop-through -0.5bp (无>2bp尾部)"
+        "detail": "12/08 10Y Reopening ($39B) 中标 4.977%（尾部待核） · 12/10 30Y Reopening ($22B) 中标 5.300%（尾部待核）；WI 缺失，尾部待核"
       }
     ],
     "r1_r2_r3_verdict": [
@@ -1652,10 +1653,11 @@
         "date": "2026-12-08",
         "security": "10Y Reopening ($39B)",
         "high_yield": 4.977,
-        "wi_yield": 4.982,
-        "tail_bp": -0.5,
+        "wi_yield": null,
+        "tail_bp": null,
         "tail_gt_2bp": false,
-        "settle_date": "2026-12-15"
+        "settle_date": "2026-12-15",
+        "source": "US TreasuryDirect TA_WS"
       },
       {
         "date": "2026-12-10",
@@ -1664,9 +1666,42 @@
         "wi_yield": null,
         "tail_bp": null,
         "tail_gt_2bp": false,
-        "settle_date": "2026-12-15"
+        "settle_date": "2026-12-15",
+        "source": "US TreasuryDirect TA_WS"
       }
     ],
+    "auction_status": {
+      "rows": [
+        {
+          "date": "2026-12-08",
+          "security": "10Y Reopening ($39B)",
+          "high_yield": 4.977,
+          "wi_yield": null,
+          "tail_bp": null,
+          "tail_gt_2bp": false,
+          "settle_date": "2026-12-15",
+          "source": "US TreasuryDirect TA_WS"
+        },
+        {
+          "date": "2026-12-10",
+          "security": "30Y Reopening ($22B)",
+          "high_yield": 5.3,
+          "wi_yield": null,
+          "tail_bp": null,
+          "tail_gt_2bp": false,
+          "settle_date": "2026-12-15",
+          "source": "US TreasuryDirect TA_WS"
+        }
+      ],
+      "latest_date": "2026-12-10",
+      "age_days": 22,
+      "stale": false,
+      "status": "OK",
+      "source": "US TreasuryDirect TA_WS",
+      "r8_triggered": false,
+      "r8_detail": "12/08 10Y Reopening ($39B) 中标 4.977%（尾部待核） · 12/10 30Y Reopening ($22B) 中标 5.300%（尾部待核）；WI 缺失，尾部待核",
+      "tails_known": false
+    },
     "notes": [
       "ON RRP ($22.276B) < $10B 为缓冲见底常态，已移作背景脚注",
       "TGA 净增不等于银行准备金同额下降",
@@ -1699,14 +1734,14 @@
           "spike_filtered": false
         },
         "eurusd": {
-          "last": 1.0552,
-          "ret_5d_pct": -1.15,
+          "last": 1.0544,
+          "ret_5d_pct": -1.22,
           "med5_now": 1.0629,
           "med5_prev": 1.0703,
           "med5_ret_pct": -0.69,
-          "ma20": 1.0732,
-          "vs_ma20_pct": -0.96,
-          "spike_filtered": false
+          "ma20": 1.0731,
+          "vs_ma20_pct": -0.95,
+          "spike_filtered": true
         },
         "usdjpy": {
           "last": 162.55,
@@ -1982,7 +2017,7 @@
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 48966.45,
+    "btc_price_usd": 47275.53,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -2213,7 +2248,7 @@
         "name": "美股广度与板块轮动板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -2227,7 +2262,7 @@
         "name": "美债曲线与实际利率板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -2241,13 +2276,13 @@
         "name": "美元与外汇动量板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "STRONG_USD_PRESSURE",
-        "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.67。",
+        "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.65。",
         "metrics": {
           "dxy_spot": 107.447,
           "usd_jpy": 162.55,
-          "usd_cny": 6.67
+          "usd_cny": 6.65
         }
       },
       {
@@ -2255,12 +2290,12 @@
         "name": "BTC 链上与衍生品板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $48,966；OKX 永续资金费率 +0.0020%；Deribit OI $567.0M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
+        "headline": "BTC $47,276；OKX 永续资金费率 -0.0029%；Deribit OI $568.0M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
         "metrics": {
-          "okx_funding_8h": "+0.0020%",
-          "deribit_oi": "$567.0M",
+          "okx_funding_8h": "-0.0029%",
+          "deribit_oi": "$568.0M",
           "etf_5d_flow": "$359.3M"
         }
       },
@@ -2269,7 +2304,7 @@
         "name": "大宗商品与铜金比板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -2284,6 +2319,8 @@
   },
   "module7_us_stocks": {
     "momentum_pool_count": 12,
+    "price_as_of": "2026-12-31",
+    "price_coverage_ok": true,
     "bands_36": [
       {
         "symbol": "NVDA",
@@ -3918,7 +3955,10 @@
     "currency": "RMB",
     "isolated": true,
     "ah_premium": null,
+    "ah_premium_display": "待核（沿用上期状态）",
+    "ah_premium_status": "待核（沿用上期状态）",
     "ah_state": "NEUTRAL",
+    "ah_state_inherited": true,
     "base_split_pct": {
       "513630": 17.5,
       "513920": 17.5,
@@ -3958,23 +3998,42 @@
         "target_pct": 13.0
       },
       "513310": {
-        "name": "中韩半导体ETF (趋势卫星+溢价门控)",
+        "name": "中韩半导体ETF (6% 卫星 · MA55 + 盘中 IOPV<2.5%)",
         "price": 3.399,
         "ma55": 3.6436,
         "below_ma55_3d": true,
         "iopv_premium_pct": null,
-        "gate_note": "IOPV待核（盘中核验：溢价<2.5%放行，>5%暂停）",
-        "target_pct": 0.0
+        "gate_note": "IOPV待核（盘中核验）",
+        "target_pct": 0.0,
+        "leg": "A",
+        "sleeve_pct": 6.0
+      },
+      "159915": {
+        "name": "创业板ETF易方达 (6% 卫星 · 独立 MA55)",
+        "price": 2.243,
+        "ma55": 2.4239,
+        "below_ma55_3d": true,
+        "iopv_premium_pct": null,
+        "gate_note": "连续三日<MA55 复位至 511880",
+        "target_pct": 0.0,
+        "leg": "B",
+        "sleeve_pct": 6.0
       }
     },
     "csi_div_yield_pct": 4.17,
+    "csi_div_yield_date": "2026-12-15",
+    "csi_div_yield_stale": true,
+    "csi_div_yield_source": "etf.run (CSI 000922) manual fallback",
     "cn10y_pct": null,
     "div_minus_cn10y_pct": null,
+    "dividend_spread_copy": "000922 股息率 4.17%（2026-12-15）· CN10Y 待核（利差待核） · 股息率 stale/待核",
     "borrow_pool_6pct_active": false,
-    "borrow_pool_note": "v2.2 进阶结构（已升级 JoinQuant v5 / EXP-034）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；执行 14:48卖→14:50买→14:55扫现金；000922股息率(4.17%)-CN10Y(None%)=None%。",
+    "borrow_pool_note": "v2.2 进阶结构（JoinQuant v5 / EXP-034 历史回测基准，非本环境实盘执行）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；000922 股息率 4.17%（2026-12-15）· CN10Y 待核（利差待核） · 股息率 stale/待核。",
     "weights_4part": {
       "ah_dividend_base": 70.0,
       "gold_anchor_518880": 13.0,
+      "satellite_513310": 0.0,
+      "satellite_159915": 0.0,
       "tech_switch_active": 0.0,
       "cash_and_511880_reset": 17.0,
       "swing_parked_511880": 13.0
@@ -5092,14 +5151,14 @@
         "spike_filtered": false
       },
       "eurusd": {
-        "last": 1.0552,
-        "ret_5d_pct": -1.15,
+        "last": 1.0544,
+        "ret_5d_pct": -1.22,
         "med5_now": 1.0629,
         "med5_prev": 1.0703,
         "med5_ret_pct": -0.69,
-        "ma20": 1.0732,
-        "vs_ma20_pct": -0.96,
-        "spike_filtered": false
+        "ma20": 1.0731,
+        "vs_ma20_pct": -0.95,
+        "spike_filtered": true
       },
       "usdjpy": {
         "last": 162.55,
@@ -5374,7 +5433,7 @@
       "low_lt20": "SPY -2.44%/-3.56% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-01T15:06:00Z"
+    "updated_at_utc": "2027-01-01T23:09:59Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -5607,10 +5666,9 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-01T15:06:00Z"
+    "updated_at_utc": "2027-01-01T23:09:59Z"
   }
-}
-;
+};
 
     function escHtml(s) {
       if (s === null || s === undefined) return '';
@@ -5685,27 +5743,52 @@
 
     // Module Health Strip
     const etfPending = m9.etfs.every(e => String(e.net_inflow_rmb || '').startsWith('待核'));
+    const asOfDay = DATA.meta.as_of;
+    const dayLag = (dt) => {
+      if (!dt || !asOfDay) return null;
+      const a = Date.parse(String(asOfDay).slice(0,10) + 'T00:00:00Z');
+      const b = Date.parse(String(dt).slice(0,10) + 'T00:00:00Z');
+      if (Number.isNaN(a) || Number.isNaN(b)) return null;
+      return Math.round((a - b) / 86400000);
+    };
+    const statusFromDate = (dt, missing, yellowAfter=2, redAfter=6) => {
+      if (missing || !dt) return 'red';
+      const lag = dayLag(dt);
+      if (lag === null) return 'red';
+      if (lag > redAfter) return 'red';
+      if (lag > yellowAfter) return 'yellow';
+      return 'green';
+    };
+    const bandDate = m7.price_as_of || ((m7.bands_36 || []).find(r => r.last_date) || {}).last_date || null;
+    const bandMissing = !bandDate || m7.price_coverage_ok === false;
+    const divDate = m10.csi_div_yield_date || null;
+    const divMissing = m10.csi_div_yield_pct === null || m10.csi_div_yield_pct === undefined;
+    let divStatus = statusFromDate(divDate, divMissing, 7, 21);
+    if (m10.cn10y_pct === null || m10.cn10y_pct === undefined) divStatus = divStatus === 'red' ? 'red' : 'yellow';
+    if (m10.csi_div_yield_stale) divStatus = divStatus === 'red' ? 'red' : 'yellow';
     const healthModules = [
-      { name: '宏观快照', dt: m1.as_of.slice(5), status: m1.stale_yellow_badge ? 'yellow' : 'green' },
-      { name: '行情/回撤带', dt: '12-15', status: 'green' },
-      { name: '机动仓', dt: DATA.meta.as_of.slice(5), status: 'green' },
-      { name: '美联储简报', dt: m2.sofr_date.slice(5), status: 'green' },
-      { name: '美林时钟', dt: DATA.meta.as_of.slice(5), status: 'green' },
-      { name: 'A股红利', dt: m10.cn10y_pct === null ? 'CN10Y待核' : '12-15', status: m10.cn10y_pct === null ? 'yellow' : 'green' },
-      { name: 'TV NVDA', dt: m6.as_of_utc.slice(5,10), status: 'green' },
-      { name: 'ETF资金', dt: etfPending ? '待核' : DATA.meta.as_of.slice(5), status: etfPending ? 'yellow' : 'green' }
+      { name: '宏观快照', dt: m1.as_of ? m1.as_of.slice(5) : '待核', status: !m1.as_of ? 'red' : (m1.stale_yellow_badge ? 'yellow' : 'green') },
+      { name: '行情/回撤带', dt: bandDate ? String(bandDate).slice(5) : '待核', status: statusFromDate(bandDate, bandMissing, 2, 6) },
+      { name: '机动仓', dt: DATA.meta.as_of ? DATA.meta.as_of.slice(5) : '待核', status: DATA.meta.as_of ? 'green' : 'red' },
+      { name: '美联储简报', dt: m2.sofr_date ? m2.sofr_date.slice(5) : '待核', status: statusFromDate(m2.sofr_date, !m2.sofr_date, 2, 6) },
+      { name: '美林时钟', dt: DATA.meta.as_of ? DATA.meta.as_of.slice(5) : '待核', status: DATA.meta.as_of ? 'green' : 'red' },
+      { name: 'A股红利', dt: (m10.cn10y_pct === null || m10.cn10y_pct === undefined) ? ((divDate ? String(divDate).slice(5) : '日期待核') + ' · CN10Y待核') : (divDate ? String(divDate).slice(5) : '待核'), status: divStatus },
+      { name: 'TV NVDA', dt: m6.as_of_utc ? m6.as_of_utc.slice(5,10) : '待核', status: statusFromDate(m6.as_of_utc, !m6.as_of_utc, 2, 6) },
+      { name: 'ETF资金', dt: etfPending ? '待核' : (DATA.meta.as_of ? DATA.meta.as_of.slice(5) : '待核'), status: etfPending ? 'yellow' : (DATA.meta.as_of ? 'green' : 'red') }
     ];
     const mhOk = healthModules.filter(x => x.status === 'green').length;
-    const mhWarn = healthModules.length - mhOk;
+    const mhWarn = healthModules.filter(x => x.status === 'yellow').length;
+    const mhBad = healthModules.filter(x => x.status === 'red').length;
     const mhSum = document.getElementById('mh-summary');
     if (mhSum) {
-      mhSum.innerHTML = `<span class="flex items-center gap-1.5"><span class="${mhWarn > 0 ? 'dot-yellow' : 'dot-green'}"></span><span class="text-[#CBD5E1] font-medium">数据健康</span><span class="text-[#4ADE80]">${mhOk} 正常</span><span class="text-[#475569]">/</span><span class="${mhWarn > 0 ? 'text-[#FACC15]' : 'text-[#94A3B8]'}">${mhWarn} 黄标待核</span></span><span class="text-[10px] text-[#64748B] group-open:rotate-180 transition-transform">▾</span>`;
+      const sumDot = mhBad > 0 ? 'dot-red' : (mhWarn > 0 ? 'dot-yellow' : 'dot-green');
+      mhSum.innerHTML = `<span class="flex items-center gap-1.5"><span class="${sumDot}"></span><span class="text-[#CBD5E1] font-medium">数据健康</span><span class="text-[#4ADE80]">${mhOk} 正常</span><span class="text-[#475569]">/</span><span class="${mhWarn > 0 ? 'text-[#FACC15]' : 'text-[#94A3B8]'}">${mhWarn} 黄标待核</span><span class="text-[#475569]">/</span><span class="${mhBad > 0 ? 'text-[#F87171]' : 'text-[#94A3B8]'}">${mhBad} 缺失</span></span><span class="text-[10px] text-[#64748B] group-open:rotate-180 transition-transform">▾</span>`;
     }
     document.getElementById('module-health-strip').innerHTML = healthModules.map(h => `
       <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#0C1219] border border-[#1A2432] text-[#C9D1D9]">
-        <span class="${h.status==='green'?'dot-green':h.status==='yellow'?'dot-yellow':'dot-gray'}"></span>
+        <span class="${h.status==='green'?'dot-green':h.status==='yellow'?'dot-yellow':h.status==='red'?'dot-red':'dot-gray'}"></span>
         <span>${h.name}</span>
-        <span class="${h.status==='yellow'?'text-[#FACC15]':'text-[#4ADE80]'}">${h.dt}</span>
+        <span class="${h.status==='yellow'?'text-[#FACC15]':h.status==='red'?'text-[#F87171]':'text-[#4ADE80]'}">${h.dt}</span>
       </span>
     `).join('');
 
@@ -5867,6 +5950,7 @@
       let stTag = r.triggered ? '观察' : 'PASS';
       let stCls = r.triggered ? 'badge-yellow' : 'badge-green';
       if (r.id === 'R4') { stTag = '背景'; stCls = 'badge-gray'; }
+      else if (r.id === 'R8' && String(r.detail || '').includes('待核')) { stTag = '待核'; stCls = 'badge-yellow'; }
       else if ((r.id === 'R5' || r.id === 'R8') && !r.triggered) { stTag = '未触发'; stCls = 'badge-green'; }
       else if (r.id === 'R7') { stTag = '窗口内'; stCls = 'badge-green'; }
       return `
@@ -6351,7 +6435,8 @@
     document.getElementById('rmb-weight-table').innerHTML = [
       { k: 'A/H 红利底仓 (4标的)', c: '#F59E0B', v: m10.weights_4part.ah_dividend_base },
       { k: '黄金避险锚 · 518880', c: '#FACC15', v: goldW },
-      { k: '中韩半导体 · 513310', c: '#38BDF8', v: m10.weights_4part.tech_switch_active },
+      { k: '中韩半导体 · 513310', c: '#38BDF8', v: (m10.weights_4part.satellite_513310 ?? ((m10.tech_switch['513310'] || {}).target_pct) ?? 0) },
+      { k: '创业板 · 159915', c: '#A78BFA', v: (m10.weights_4part.satellite_159915 ?? ((m10.tech_switch['159915'] || {}).target_pct) ?? 0) },
       { k: '现金底线+复位 · 511880', c: '#64748B', v: m10.weights_4part.cash_and_511880_reset },
     ].map(x => `
       <div class="flex items-center justify-between text-[11px]">
@@ -6363,8 +6448,8 @@
     new Chart(document.getElementById('rmbWeightChart'), {
       type: 'doughnut',
       data: {
-        labels: ['A/H红利底仓', '黄金518880', '中韩半导体513310', '日利511880'],
-        datasets: [{ data: [m10.weights_4part.ah_dividend_base, goldW, m10.weights_4part.tech_switch_active, m10.weights_4part.cash_and_511880_reset], backgroundColor: ['#F59E0B', '#FACC15', '#38BDF8', '#475569'], borderWidth: 0 }]
+        labels: ['A/H红利底仓', '黄金518880', '中韩半导体513310', '创业板159915', '日利511880'],
+        datasets: [{ data: [m10.weights_4part.ah_dividend_base, goldW, (m10.weights_4part.satellite_513310 ?? 0), (m10.weights_4part.satellite_159915 ?? 0), m10.weights_4part.cash_and_511880_reset], backgroundColor: ['#F59E0B', '#FACC15', '#38BDF8', '#A78BFA', '#475569'], borderWidth: 0 }]
       },
       options: { cutout: '72%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
     });
@@ -6375,7 +6460,8 @@
       const rows = [
         { k: 'A/H 红利底仓 (70%)', c: '#F59E0B', p: m10.weights_4part.ah_dividend_base },
         { k: '黄金避险锚 · 518880', c: '#FACC15', p: goldW },
-        { k: '中韩半导体 · 513310', c: '#38BDF8', p: m10.weights_4part.tech_switch_active },
+        { k: '中韩半导体 · 513310', c: '#38BDF8', p: (m10.weights_4part.satellite_513310 ?? ((m10.tech_switch['513310'] || {}).target_pct) ?? 0) },
+        { k: '创业板 · 159915', c: '#A78BFA', p: (m10.weights_4part.satellite_159915 ?? ((m10.tech_switch['159915'] || {}).target_pct) ?? 0) },
         { k: '现金底线+复位 · 511880', c: '#64748B', p: m10.weights_4part.cash_and_511880_reset },
       ];
       document.getElementById('rmb-sim-output').innerHTML = rows.map(x => `
@@ -6390,7 +6476,7 @@
     calcRmbSim();
 
     document.getElementById('rmb-ah-badge').textContent = m10.ah_state;
-    document.getElementById('ah-current-val').textContent = m10.ah_premium || '待核';
+    document.getElementById('ah-current-val').textContent = (m10.ah_premium === null || m10.ah_premium === undefined) ? (m10.ah_premium_display || '待核（沿用上期状态）') : m10.ah_premium;
     document.getElementById('ah-sim-input').value = m10.ah_premium || 136.26;
     document.getElementById('ah-state-select').value = m10.ah_state;
     document.getElementById('ah-test-btn').addEventListener('click', () => {
@@ -6422,7 +6508,7 @@
         <td class="py-1.5 text-right mono text-white">${v.target_pct.toFixed(2)}%</td>
       </tr>
     `).join('');
-    document.getElementById('rmb-borrow-note').textContent = m10.borrow_pool_note;
+    document.getElementById('rmb-borrow-note').textContent = m10.dividend_spread_copy ? `${m10.borrow_pool_note}` : m10.borrow_pool_note;
 
     document.getElementById('etf20-body').innerHTML = m9.etfs.map(e => `
       <tr>

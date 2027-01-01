@@ -10,6 +10,7 @@ numpy>=1.0,<2.0
 # --- runtime / allocation engine (runtime/macro_core.py top-level imports) ---
 aiosqlite>=0.19,<1.0
 httpx>=0.27,<1.0
+requests>=2.31,<3.0  # Muse data_fetcher / observation_cards / exp035 runtime
 fastapi>=0.110,<1.0
 
 # --- soft / optional runtime deps (not imported at module load; degrade gracefully) ---

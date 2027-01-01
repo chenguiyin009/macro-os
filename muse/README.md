@@ -55,15 +55,15 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory muse-dashboard
 ## 这个环境里跑不了的部分
 
 - `jq_global_rotation_iopv_v2.py` 依赖 JoinQuant 的 `jqdata`，本环境没有该运行时。
-- `exp035_rate_peak_pivot.py` 需要 pandas；每日快照读取已保存的 `exp035_results.json`，不在这里重跑该研究脚本。
-- `exp039_overfitting_audit.py` 和 `exp040_four_lightweight_indicators.py` 是研究脚本，不是每日发布步骤。
-- 本环境不能挂真正的每日定时，也不能在无人确认时自动重新发布 private 应用 `muse-terminal`。每日更新要人工执行上面的命令，再单独发布 `muse-dashboard/`。
+- `exp035_rate_peak_pivot.py` 需要 pandas；默认把结果写到脚本目录下的 `exp035_results.json`，可用 `--output` 与 `--as-of YYYY-MM-DD`。每日快照默认读取已保存文件。`python3 muse/daily_update.py --refresh-exp035` 可尝试刷新；失败时保留上一份有效结果并打警告，不改交易权重或 hardVeto。
+- `exp039_overfitting_audit.py` 和 `exp040_four_lightweight_indicators.py` 是研究脚本，不是每日发布步骤。JoinQuant 数字只作为历史回测对照，本环境不能执行 JoinQuant。
+- 本环境不能挂真正的每日定时，也不能在无人确认时自动重新发布 private 应用 `macro-helm`（`https://macro-helm.apps.grok.bot`）。每日更新要人工执行上面的命令，再单独发布 `muse-dashboard/`。
 
 ## 发布清单
 
 1. 运行 `python3 muse/daily_update.py`，或在不抓取时只运行 `python3 muse/build_dashboard.py`。
 2. 确认 `muse-dashboard/index.html` 含 `宏观舵`、`gold_oil_ratio_card` 和 `fed_net_liquidity_card`。
-3. 如需更新线上应用，只发布 `muse-dashboard` 目录，slug 保持 `muse-terminal`。
+3. 如需更新线上应用，只发布 `muse-dashboard/` 目录，slug 保持 `macro-helm`（private，`https://macro-helm.apps.grok.bot`）。
 
 ## 不要做的事
 

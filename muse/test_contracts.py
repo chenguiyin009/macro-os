@@ -65,8 +65,12 @@ def test_ssot_research_ledger_sync():
     with open(os.path.join(BASE_DIR, "research_ledger.json"), "r", encoding="utf-8") as f:
         ld = json.load(f)
     exp_ids = [e.get("id") for e in ld.get("experiments", [])]
-    for req in ("EXP-023", "EXP-024", "EXP-025", "EXP-026", "EXP-034", "EXP-035"):
+    for req in ("EXP-023", "EXP-024", "EXP-025", "EXP-026", "EXP-034", "EXP-035", "EXP-040"):
         assert req in exp_ids, f"Missing {req} in research_ledger.json"
+    exp40 = next(e for e in ld.get("experiments", []) if e.get("id") == "EXP-040")
+    assert exp40.get("results_file") == "exp040_results.json"
+    assert exp40.get("override_hard_veto") is False
+    assert os.path.isfile(os.path.join(BASE_DIR, "exp040_results.json"))
 
     bt = compute_backtest_verification({})
     assert bt["global_rotation_v21_monitor"]["id"] == "EXP-025"
@@ -216,6 +220,180 @@ def test_snapshot_gold_and_farside_consistency():
     print("T7_SNAPSHOT_GOLD_AND_FARSIDE_CONSISTENCY: PASS")
 
 
+def _yahoo_trend(up: bool, last_date: str, n: int = 70, start: float = 1.0) -> dict:
+    records = []
+    px = start
+    for i in range(n):
+        px = px + 0.01 if up else max(0.2, px - 0.01)
+        records.append({"date": last_date, "close": round(px, 4), "adj_close": round(px, 4), "high": px, "low": px})
+    return {"price": records[-1]["close"], "last_date": last_date, "records": records, "prev_close": records[-2]["close"], "w52_high": records[-1]["close"]}
+
+
+def _rmb_raw(*, session: str, iopv: float | None, semi_up: bool, cyb_up: bool, last_date: str, ah=None) -> dict:
+    return {
+        "fetched_at_utc": session,
+        "yahoo": {
+            "518880.SS": _yahoo_trend(True, last_date, start=7.0),
+            "513310.SS": _yahoo_trend(semi_up, last_date, start=3.0),
+            "159915.SZ": _yahoo_trend(cyb_up, last_date, start=2.0),
+            "513630.SS": _yahoo_trend(True, last_date, n=220, start=1.5),
+            "513920.SS": _yahoo_trend(True, last_date, n=220, start=1.5),
+            "512890.SS": _yahoo_trend(True, last_date, n=220, start=1.2),
+            "515080.SS": _yahoo_trend(True, last_date, n=220, start=1.4),
+        },
+        "eastmoney_etfs": {
+            "513310": {"price": 3.70 if semi_up else 2.40, "iopv": iopv},
+            "159915": {"price": 2.70 if cyb_up else 1.40},
+            "518880": {"price": 7.70},
+        },
+        "china_indicators": {
+            "ah_premium": ah,
+            "cn10y_pct": None,
+            "csi_div_yield_pct": 4.17,
+            "csi_div_yield_date": "2026-12-15",
+            "csi_div_yield_stale": True,
+        },
+    }
+
+
+def test_rmb_v22_dual_satellite_legs_and_iopv_fail_closed():
+    from modules import compute_ashare_dividend_v22
+
+    live_session = "2026-12-31T02:00:00Z"  # 10:00 Asia/Shanghai
+    after_hours = "2026-12-31T10:00:00Z"  # 18:00 Asia/Shanghai
+    last_date = "2026-12-31"
+
+    both_off = compute_ashare_dividend_v22(
+        _rmb_raw(session=live_session, iopv=3.70, semi_up=False, cyb_up=False, last_date=last_date),
+        as_of=last_date,
+    )
+    assert both_off["tech_switch"]["513310"]["target_pct"] == 0.0
+    assert both_off["tech_switch"]["159915"]["target_pct"] == 0.0
+    assert both_off["weights_4part"]["tech_switch_active"] == 0.0
+    assert both_off["weights_4part"]["cash_and_511880_reset"] == 17.0
+    assert both_off["weight_sum_pct"] == 100.0
+    assert both_off["isolated"] is True
+
+    only_a = compute_ashare_dividend_v22(
+        _rmb_raw(session=live_session, iopv=3.70, semi_up=True, cyb_up=False, last_date=last_date),
+        as_of=last_date,
+    )
+    # live premium ~0% and MA55 on -> 6%; 159915 off -> cash 11%
+    assert only_a["tech_switch"]["513310"]["target_pct"] == 6.0, only_a["tech_switch"]["513310"]
+    assert only_a["tech_switch"]["159915"]["target_pct"] == 0.0
+    assert only_a["weights_4part"]["tech_switch_active"] == 6.0
+    assert only_a["weights_4part"]["cash_and_511880_reset"] == 11.0
+
+    only_b = compute_ashare_dividend_v22(
+        _rmb_raw(session=live_session, iopv=3.70, semi_up=False, cyb_up=True, last_date=last_date),
+        as_of=last_date,
+    )
+    assert only_b["tech_switch"]["513310"]["target_pct"] == 0.0
+    assert only_b["tech_switch"]["159915"]["target_pct"] == 6.0
+    assert only_b["weights_4part"]["tech_switch_active"] == 6.0
+    assert only_b["weights_4part"]["cash_and_511880_reset"] == 11.0
+
+    both_on = compute_ashare_dividend_v22(
+        _rmb_raw(session=live_session, iopv=3.70, semi_up=True, cyb_up=True, last_date=last_date),
+        as_of=last_date,
+    )
+    assert both_on["tech_switch"]["513310"]["target_pct"] == 6.0
+    assert both_on["tech_switch"]["159915"]["target_pct"] == 6.0
+    assert both_on["weights_4part"]["tech_switch_active"] == 12.0
+    assert both_on["weights_4part"]["cash_and_511880_reset"] == 5.0
+    assert both_on["weight_sum_pct"] == 100.0
+
+    after = compute_ashare_dividend_v22(
+        _rmb_raw(session=after_hours, iopv=3.70, semi_up=True, cyb_up=True, last_date=last_date),
+        as_of=last_date,
+    )
+    assert after["tech_switch"]["513310"]["target_pct"] == 0.0
+    assert "IOPV待核（盘中核验）" in after["tech_switch"]["513310"]["gate_note"]
+    assert after["tech_switch"]["159915"]["target_pct"] == 6.0
+    assert after["weights_4part"]["cash_and_511880_reset"] == 11.0
+
+    missing_iopv = compute_ashare_dividend_v22(
+        _rmb_raw(session=live_session, iopv=None, semi_up=True, cyb_up=True, last_date=last_date),
+        as_of=last_date,
+    )
+    assert missing_iopv["tech_switch"]["513310"]["target_pct"] == 0.0
+    assert "IOPV待核（盘中核验）" in missing_iopv["tech_switch"]["513310"]["gate_note"]
+
+    missing_cyb = _rmb_raw(session=live_session, iopv=3.70, semi_up=True, cyb_up=True, last_date=last_date)
+    missing_cyb["yahoo"].pop("159915.SZ")
+    missing_cyb["eastmoney_etfs"].pop("159915")
+    closed_b = compute_ashare_dividend_v22(missing_cyb, as_of=last_date)
+    assert closed_b["tech_switch"]["159915"]["target_pct"] == 0.0
+
+    note = both_off["borrow_pool_note"]
+    assert "None%" not in note
+    assert "CN10Y 待核（利差待核）" in note
+    assert "000922 股息率 4.17%（2026-12-15）" in note
+    print("T8_RMB_V22_DUAL_SATELLITE_AND_IOPV_FAIL_CLOSED: PASS")
+
+
+def test_ah_state_inherited_when_premium_missing():
+    from modules import compute_ashare_dividend_v22
+
+    raw = _rmb_raw(
+        session="2026-12-31T10:00:00Z",
+        iopv=None,
+        semi_up=False,
+        cyb_up=False,
+        last_date="2026-12-31",
+        ah=None,
+    )
+    inherited = compute_ashare_dividend_v22(raw, prev_ah_state="HK-tilt", as_of="2026-12-31")
+    assert inherited["ah_premium"] is None
+    assert inherited["ah_state"] == "HK-tilt"
+    assert inherited["ah_premium_display"] == "待核（沿用上期状态）"
+    assert inherited["ah_state_inherited"] is True
+    fresh = compute_ashare_dividend_v22(raw, prev_ah_state="NEUTRAL", as_of="2026-12-31")
+    assert fresh["ah_state"] == "NEUTRAL"
+    print("T9_AH_STATE_INHERITED_WHEN_PREMIUM_MISSING: PASS")
+
+
+def test_dashboard_title_health_and_no_none_pct():
+    with open(os.path.join(BASE_DIR, "dashboard_template.html"), "r", encoding="utf-8") as f:
+        template = f.read()
+    with open(os.path.join(BASE_DIR, "snapshot_latest.json"), "r", encoding="utf-8") as f:
+        snap = json.load(f)
+    with open(os.path.join(os.path.dirname(BASE_DIR), "muse-dashboard", "index.html"), "r", encoding="utf-8") as f:
+        published = f.read()
+    as_of = snap["meta"]["as_of"]
+    assert "__AS_OF__" in template
+    assert "2026-12-16" not in template.split("<title>", 1)[-1].split("</title>", 1)[0]
+    assert f"宏观舵 — 投资与交易监测系统 ({as_of})" in published
+    assert "{ name: '行情/回撤带', dt: '12-15', status: 'green' }" not in template
+    assert "m10.cn10y_pct === null ? 'CN10Y待核' : '12-15'" not in template
+    note = (snap.get("module10_ashare_dividend_v22") or {}).get("borrow_pool_note") or ""
+    assert "None%" not in note
+    assert "None%" not in published
+    print("T10_DASHBOARD_TITLE_HEALTH_AND_NO_NONE_PCT: PASS")
+
+
+def test_treasury_auctions_not_hardcoded_in_modules():
+    with open(os.path.join(BASE_DIR, "modules.py"), "r", encoding="utf-8") as f:
+        src = f.read()
+    assert "12/8 10Y stop-through -0.5bp" not in src
+    assert '"date": "2026-12-08", "security": "10Y Reopening ($39B)"' not in src
+    with open(os.path.join(BASE_DIR, "external_feeds.json"), "r", encoding="utf-8") as f:
+        feeds = json.load(f)
+    assert "csi_000922_dividend_yield" in feeds
+    assert feeds["csi_000922_dividend_yield"]["as_of"]
+    assert "treasury_auctions" in feeds
+    print("T11_TREASURY_AUCTIONS_AND_DIV_YIELD_FEEDS: PASS")
+
+
+def test_exp035_cli_defaults_are_file_relative():
+    with open(os.path.join(BASE_DIR, "exp035_rate_peak_pivot.py"), "r", encoding="utf-8") as f:
+        src = f.read()
+    assert 'Path(__file__).resolve().parent / "exp035_results.json"' in src
+    assert "--as-of" in src and "--output" in src
+    assert 'with open("exp035_results.json"' not in src
+    print("T12_EXP035_OUTPUT_PATH_AND_CLI: PASS")
+
+
 if __name__ == "__main__":
     test_raw_key_contract()
     test_snapshot_isolation_and_weights()
@@ -224,4 +402,9 @@ if __name__ == "__main__":
     test_sb03_dynamic_futures_spot_spread()
     test_farside_status_preserved_and_stale_degraded()
     test_snapshot_gold_and_farside_consistency()
-    print("ALL_CONTRACT_TESTS_PASSED (7/7)")
+    test_rmb_v22_dual_satellite_legs_and_iopv_fail_closed()
+    test_ah_state_inherited_when_premium_missing()
+    test_dashboard_title_health_and_no_none_pct()
+    test_treasury_auctions_not_hardcoded_in_modules()
+    test_exp035_cli_defaults_are_file_relative()
+    print("ALL_CONTRACT_TESTS_PASSED (12/12)")

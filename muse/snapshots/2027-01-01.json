@@ -2,11 +2,11 @@
   "meta": {
     "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
-    "fetched_at_utc": "2027-01-01T15:06:00Z",
+    "fetched_at_utc": "2027-01-01T23:09:58Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 14.38,
+    "elapsed_sec": 9.53,
     "mode": "READ_ONLY_OBSERVATION",
-    "observation_cards_attached_utc": "2027-01-01T15:06:00Z"
+    "observation_cards_attached_utc": "2027-01-01T23:09:59Z"
   },
   "module1_desk_data": {
     "version": "2027-01-01.v3",
@@ -150,7 +150,7 @@
     "revision_log": [
       {
         "version": "2027-01-01.v3",
-        "ts": "2027-01-01T15:06:00Z",
+        "ts": "2027-01-01T23:09:58Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -450,7 +450,7 @@
         "id": "R8",
         "name": "Auction Tail > 2bp",
         "triggered": false,
-        "detail": "12/8 10Y stop-through -0.5bp (无>2bp尾部)"
+        "detail": "12/08 10Y Reopening ($39B) 中标 4.977%（尾部待核） · 12/10 30Y Reopening ($22B) 中标 5.300%（尾部待核）；WI 缺失，尾部待核"
       }
     ],
     "r1_r2_r3_verdict": [
@@ -580,10 +580,11 @@
         "date": "2026-12-08",
         "security": "10Y Reopening ($39B)",
         "high_yield": 4.977,
-        "wi_yield": 4.982,
-        "tail_bp": -0.5,
+        "wi_yield": null,
+        "tail_bp": null,
         "tail_gt_2bp": false,
-        "settle_date": "2026-12-15"
+        "settle_date": "2026-12-15",
+        "source": "US TreasuryDirect TA_WS"
       },
       {
         "date": "2026-12-10",
@@ -592,9 +593,42 @@
         "wi_yield": null,
         "tail_bp": null,
         "tail_gt_2bp": false,
-        "settle_date": "2026-12-15"
+        "settle_date": "2026-12-15",
+        "source": "US TreasuryDirect TA_WS"
       }
     ],
+    "auction_status": {
+      "rows": [
+        {
+          "date": "2026-12-08",
+          "security": "10Y Reopening ($39B)",
+          "high_yield": 4.977,
+          "wi_yield": null,
+          "tail_bp": null,
+          "tail_gt_2bp": false,
+          "settle_date": "2026-12-15",
+          "source": "US TreasuryDirect TA_WS"
+        },
+        {
+          "date": "2026-12-10",
+          "security": "30Y Reopening ($22B)",
+          "high_yield": 5.3,
+          "wi_yield": null,
+          "tail_bp": null,
+          "tail_gt_2bp": false,
+          "settle_date": "2026-12-15",
+          "source": "US TreasuryDirect TA_WS"
+        }
+      ],
+      "latest_date": "2026-12-10",
+      "age_days": 22,
+      "stale": false,
+      "status": "OK",
+      "source": "US TreasuryDirect TA_WS",
+      "r8_triggered": false,
+      "r8_detail": "12/08 10Y Reopening ($39B) 中标 4.977%（尾部待核） · 12/10 30Y Reopening ($22B) 中标 5.300%（尾部待核）；WI 缺失，尾部待核",
+      "tails_known": false
+    },
     "notes": [
       "ON RRP ($22.276B) < $10B 为缓冲见底常态，已移作背景脚注",
       "TGA 净增不等于银行准备金同额下降",
@@ -627,14 +661,14 @@
           "spike_filtered": false
         },
         "eurusd": {
-          "last": 1.0552,
-          "ret_5d_pct": -1.15,
+          "last": 1.0544,
+          "ret_5d_pct": -1.22,
           "med5_now": 1.0629,
           "med5_prev": 1.0703,
           "med5_ret_pct": -0.69,
-          "ma20": 1.0732,
-          "vs_ma20_pct": -0.96,
-          "spike_filtered": false
+          "ma20": 1.0731,
+          "vs_ma20_pct": -0.95,
+          "spike_filtered": true
         },
         "usdjpy": {
           "last": 162.55,
@@ -910,7 +944,7 @@
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 48966.45,
+    "btc_price_usd": 47275.53,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -1141,7 +1175,7 @@
         "name": "美股广度与板块轮动板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -1155,7 +1189,7 @@
         "name": "美债曲线与实际利率板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -1169,13 +1203,13 @@
         "name": "美元与外汇动量板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "STRONG_USD_PRESSURE",
-        "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.67。",
+        "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.65。",
         "metrics": {
           "dxy_spot": 107.447,
           "usd_jpy": 162.55,
-          "usd_cny": 6.67
+          "usd_cny": 6.65
         }
       },
       {
@@ -1183,12 +1217,12 @@
         "name": "BTC 链上与衍生品板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $48,966；OKX 永续资金费率 +0.0020%；Deribit OI $567.0M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
+        "headline": "BTC $47,276；OKX 永续资金费率 -0.0029%；Deribit OI $568.0M；近5日现货 ETF 净流 $359.3M（不含迁移期 TBIT）。",
         "metrics": {
-          "okx_funding_8h": "+0.0020%",
-          "deribit_oi": "$567.0M",
+          "okx_funding_8h": "-0.0029%",
+          "deribit_oi": "$568.0M",
           "etf_5d_flow": "$359.3M"
         }
       },
@@ -1197,7 +1231,7 @@
         "name": "大宗商品与铜金比板",
         "status": "ACTIVE",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-01T15:06:00Z",
+        "timestamp_utc": "2027-01-01T23:09:58Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -1212,6 +1246,8 @@
   },
   "module7_us_stocks": {
     "momentum_pool_count": 12,
+    "price_as_of": "2026-12-31",
+    "price_coverage_ok": true,
     "bands_36": [
       {
         "symbol": "NVDA",
@@ -2846,7 +2882,10 @@
     "currency": "RMB",
     "isolated": true,
     "ah_premium": null,
+    "ah_premium_display": "待核（沿用上期状态）",
+    "ah_premium_status": "待核（沿用上期状态）",
     "ah_state": "NEUTRAL",
+    "ah_state_inherited": true,
     "base_split_pct": {
       "513630": 17.5,
       "513920": 17.5,
@@ -2886,23 +2925,42 @@
         "target_pct": 13.0
       },
       "513310": {
-        "name": "中韩半导体ETF (趋势卫星+溢价门控)",
+        "name": "中韩半导体ETF (6% 卫星 · MA55 + 盘中 IOPV<2.5%)",
         "price": 3.399,
         "ma55": 3.6436,
         "below_ma55_3d": true,
         "iopv_premium_pct": null,
-        "gate_note": "IOPV待核（盘中核验：溢价<2.5%放行，>5%暂停）",
-        "target_pct": 0.0
+        "gate_note": "IOPV待核（盘中核验）",
+        "target_pct": 0.0,
+        "leg": "A",
+        "sleeve_pct": 6.0
+      },
+      "159915": {
+        "name": "创业板ETF易方达 (6% 卫星 · 独立 MA55)",
+        "price": 2.243,
+        "ma55": 2.4239,
+        "below_ma55_3d": true,
+        "iopv_premium_pct": null,
+        "gate_note": "连续三日<MA55 复位至 511880",
+        "target_pct": 0.0,
+        "leg": "B",
+        "sleeve_pct": 6.0
       }
     },
     "csi_div_yield_pct": 4.17,
+    "csi_div_yield_date": "2026-12-15",
+    "csi_div_yield_stale": true,
+    "csi_div_yield_source": "etf.run (CSI 000922) manual fallback",
     "cn10y_pct": null,
     "div_minus_cn10y_pct": null,
+    "dividend_spread_copy": "000922 股息率 4.17%（2026-12-15）· CN10Y 待核（利差待核） · 股息率 stale/待核",
     "borrow_pool_6pct_active": false,
-    "borrow_pool_note": "v2.2 进阶结构（已升级 JoinQuant v5 / EXP-034）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；执行 14:48卖→14:50买→14:55扫现金；000922股息率(4.17%)-CN10Y(None%)=None%。",
+    "borrow_pool_note": "v2.2 进阶结构（JoinQuant v5 / EXP-034 历史回测基准，非本环境实盘执行）：70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，3日<MA55各自复位，IOPV<2.5%门控仅限 513310) + 5% 日利(511880)；000922 股息率 4.17%（2026-12-15）· CN10Y 待核（利差待核） · 股息率 stale/待核。",
     "weights_4part": {
       "ah_dividend_base": 70.0,
       "gold_anchor_518880": 13.0,
+      "satellite_513310": 0.0,
+      "satellite_159915": 0.0,
       "tech_switch_active": 0.0,
       "cash_and_511880_reset": 17.0,
       "swing_parked_511880": 13.0
@@ -4020,14 +4078,14 @@
         "spike_filtered": false
       },
       "eurusd": {
-        "last": 1.0552,
-        "ret_5d_pct": -1.15,
+        "last": 1.0544,
+        "ret_5d_pct": -1.22,
         "med5_now": 1.0629,
         "med5_prev": 1.0703,
         "med5_ret_pct": -0.69,
-        "ma20": 1.0732,
-        "vs_ma20_pct": -0.96,
-        "spike_filtered": false
+        "ma20": 1.0731,
+        "vs_ma20_pct": -0.95,
+        "spike_filtered": true
       },
       "usdjpy": {
         "last": 162.55,
@@ -4302,7 +4360,7 @@
       "low_lt20": "SPY -2.44%/-3.56% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-01T15:06:00Z"
+    "updated_at_utc": "2027-01-01T23:09:59Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -4535,6 +4593,6 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-01T15:06:00Z"
+    "updated_at_utc": "2027-01-01T23:09:59Z"
   }
 }

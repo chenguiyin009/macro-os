@@ -169,6 +169,7 @@ def main():
     as_of = args.as_of
 
     raw = fetch_all()
+    prev_snap = load_previous_snapshot(as_of)
     fred = raw.get("fred") or {}
     missing_fred = [
         sid
@@ -194,7 +195,13 @@ def main():
     us_stocks = compute_us_stocks(raw)
     usd_port = compute_usd_portfolio_v2(raw, desk)
     etf_dash = compute_ashare_etf_dashboard(raw)
-    rmb_div = compute_ashare_dividend_v22(raw, prev_ah_state="NEUTRAL")
+    prev_ah_state = "NEUTRAL"
+    if prev_snap:
+        prev_rmb = prev_snap.get("module10_ashare_dividend_v22") or prev_snap.get("module10_ashare_dividend_v21") or {}
+        inherited = prev_rmb.get("ah_state")
+        if inherited in ("NEUTRAL", "HK-tilt", "A-tilt"):
+            prev_ah_state = inherited
+    rmb_div = compute_ashare_dividend_v22(raw, prev_ah_state=prev_ah_state, as_of=as_of)
     backtest = compute_backtest_verification(raw)
     company_v4 = compute_company_research_v4()
     rate_peak_2027 = compute_rate_peak_pivot_2027()
@@ -224,7 +231,6 @@ def main():
         "fx_bank_desk_overlay": fx_overlay,
     }
 
-    prev_snap = load_previous_snapshot(as_of)
     watch_events = load_watch_events(as_of, prev_snap)
     snapshot["upcoming_watch_events"] = watch_events
     if watch_events:

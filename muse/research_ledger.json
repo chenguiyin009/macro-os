@@ -1,6 +1,6 @@
 {
   "policy": "APPEND_ONLY_TRUE_BACKTESTING (Rob Carver / Vertox Quant discipline: never delete tested variants)",
-  "updated_at": "2026-12-26",
+  "updated_at": "2027-01-01",
   "entries_sha256_16": "1a58603c1bea7ed3",
   "entries": [
     {
@@ -748,6 +748,27 @@
         "Bailey, Borwein, López de Prado & Zhu (2017): PBO / CSCV"
       ],
       "summary": "Read-only overfitting audit (Lo 2002 q=10, DSR N_local/N_global=100, CSCV PBO S=10). Self-tests PASS. EXP-038 SPY+GLD 2017-2026 RP_1x: Lo 1.079->1.157 (-6.7%), PBO 61.9% (2004-2026: 43.7%). EXP-037 QQQ ST(10,3): PBO 71.0%; BTC Lo 1.057->0.907 (+16.6% inflation). EXP-036 GLD: PBO 63.5%; BTC Lo 1.092->0.998 (+9.4%). EXP-034 (JoinQuant summary-only): Lo/PBO 待核; 2024-2026 approx DSR(loc=4)=0.7754, DSR(glb=100)=0.2358."
+    },
+    {
+      "id": "EXP-040",
+      "date": "2027-01-01",
+      "ledger": "LIGHTWEIGHT_MACRO_INDICATORS",
+      "variant": "Four lightweight read-only indicators: rates×HY 2x2, sector breadth, breakout extension, gold/oil ratio percentiles",
+      "script": "exp040_four_lightweight_indicators.py",
+      "results_file": "exp040_results.json",
+      "window": "study1 2024-01-31~2026-12-30; study2 2018-07-25~2026-12-31; study4 2000-08-30~2026-12-29",
+      "status": "DESCRIPTIVE_ONLY / GOLD_OIL_EFFECTIVE",
+      "mode": "READ_ONLY_OBSERVATION",
+      "isolated": true,
+      "isolated_from_trading_weights": true,
+      "override_hard_veto": false,
+      "isolated_from": [
+        "USD_PORTFOLIO_V2_0",
+        "RMB_ASHARE_DIVIDEND_V2_2",
+        "desk_data",
+        "hardVeto"
+      ],
+      "summary": "Read-only EXP-040. Gold/oil ratio (GC=F / DCOILWTICO) is the only sleeve marked EFFECTIVE as a medium/long-horizon macro state filter; dashboard card cites 1260d HIGH>80% and LOW<20% forward SPY/GLD/XLE stats. >1.0 ATR breakout is REJECTED as equity timing (SPY BREAKOUT_LONG CAGR -1.09% vs B&H 10.65%) and kept only as a do-not-chase observation. Does not change USD v2.0 or RMB v2.2 weights and does not override hardVeto."
     }
   ]
 }

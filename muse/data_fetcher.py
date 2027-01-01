@@ -620,6 +620,102 @@ def fetch_eastmoney_quote(secid: str) -> Optional[Dict[str, Any]]:
 
 
 
+def _iso_date(value: Any) -> Optional[str]:
+    if not value:
+        return None
+    text = str(value)
+    return text[:10] if len(text) >= 10 else None
+
+
+def _td_float(value: Any) -> Optional[float]:
+    if value is None or value == "":
+        return None
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _is_10y_auction(row: Dict[str, Any]) -> bool:
+    orig = str(row.get("originalSecurityTerm") or "")
+    term = str(row.get("securityTerm") or "")
+    return orig == "10-Year" or term == "10-Year" or term.startswith("9-Year")
+
+
+def _is_30y_auction(row: Dict[str, Any]) -> bool:
+    orig = str(row.get("originalSecurityTerm") or "")
+    term = str(row.get("securityTerm") or "")
+    return orig == "30-Year" or term == "30-Year" or term.startswith("29-Year")
+
+
+def _normalize_td_auction(row: Dict[str, Any], label: str) -> Optional[Dict[str, Any]]:
+    auction_date = _iso_date(row.get("auctionDate") or row.get("competitiveAuctionCloseDate"))
+    if not auction_date:
+        return None
+    offering = _td_float(row.get("offeringAmount"))
+    offering_bn = round(offering / 1e9, 1) if offering is not None else None
+    reopen = str(row.get("reopening") or "").lower() in ("yes", "true", "1")
+    security = f"{label} {'Reopening' if reopen else 'Auction'}"
+    if offering_bn is not None:
+        security = f"{security} (${offering_bn:.0f}B)"
+    high_yield = _td_float(row.get("highYield"))
+    wi_yield = _td_float(row.get("wiYield") or row.get("whenIssuedYield"))
+    tail_bp = round((high_yield - wi_yield) * 100.0, 2) if (high_yield is not None and wi_yield is not None) else None
+    return {
+        "date": auction_date,
+        "security": security,
+        "high_yield": high_yield,
+        "wi_yield": wi_yield,
+        "tail_bp": tail_bp,
+        "tail_gt_2bp": bool(tail_bp is not None and tail_bp > 2.0),
+        "settle_date": _iso_date(row.get("issueDate")),
+        "source": "US TreasuryDirect TA_WS",
+        "security_term": row.get("securityTerm"),
+        "original_security_term": row.get("originalSecurityTerm"),
+    }
+
+
+def fetch_treasury_auctions() -> Optional[Dict[str, Any]]:
+    """Fetch latest 10Y/30Y coupon auction results from TreasuryDirect.
+
+    Fiscal Data auctions_query currently lags; TreasuryDirect is the live official
+    source. Returns None on any failure so callers can fall back to external_feeds.
+    """
+    headers = dict(PUBLIC_JSON_HEADERS)
+    rows: List[Dict[str, Any]] = []
+    try:
+        for typ, pred, label in (
+            ("Note", _is_10y_auction, "10Y"),
+            ("Bond", _is_30y_auction, "30Y"),
+        ):
+            url = f"https://www.treasurydirect.gov/TA_WS/securities/auctioned?format=json&type={typ}&days=120"
+            r = requests.get(url, headers=headers, timeout=20.0)
+            if r.status_code != 200:
+                return None
+            payload = r.json()
+            if not isinstance(payload, list):
+                return None
+            matched = [item for item in payload if isinstance(item, dict) and pred(item)]
+            matched.sort(key=lambda x: _iso_date(x.get("auctionDate") or x.get("competitiveAuctionCloseDate")) or "")
+            if not matched:
+                return None
+            norm = _normalize_td_auction(matched[-1], label)
+            if not norm:
+                return None
+            rows.append(norm)
+    except Exception:
+        return None
+    if len(rows) < 2:
+        return None
+    latest = max(r["date"] for r in rows)
+    return {
+        "source": "US TreasuryDirect TA_WS",
+        "as_of": latest,
+        "rows": rows,
+        "status": "LIVE",
+    }
+
+
 def fetch_cnn_fear_greed() -> Optional[Dict[str, Any]]:
     try:
         r = requests.get(
@@ -669,6 +765,7 @@ def fetch_all() -> Dict[str, Any]:
         f_em_batch = pool.submit(fetch_eastmoney_batch, all_em_secids)
         f_farside = pool.submit(fetch_farside_btc_live, 10)
         f_btc_deriv = pool.submit(fetch_btc_derivatives)
+        f_auctions = pool.submit(fetch_treasury_auctions)
 
         nyfed = f_nyfed.result()
         dts = f_dts.result()
@@ -704,9 +801,10 @@ def fetch_all() -> Dict[str, Any]:
         "ah_prev": round(_flt(hsahp_raw.get("f18")), 2) if _flt(hsahp_raw.get("f18")) is not None else None,
         "cn10y_pct": round(_flt(cn10y_raw.get("f2")), 4) if _flt(cn10y_raw.get("f2")) is not None else None,
         "csi_div_index": round(_flt(csi_div_raw.get("f2")), 2) if _flt(csi_div_raw.get("f2")) is not None else None,
-        "csi_div_yield_pct": 4.17,
-        "csi_div_yield_date": "2026-12-15",
-        "csi_div_yield_source": "etf.run (CSI 000922)",
+        "csi_div_yield_pct": None,
+        "csi_div_yield_date": None,
+        "csi_div_yield_source": None,
+        "csi_div_yield_stale": True,
     }
 
     # Load dynamic upstream external feeds (Farside BTC ETF & Driven Fed Hawk-Dove)
@@ -751,6 +849,41 @@ def fetch_all() -> Dict[str, Any]:
     fed_hawk_dove = external_feeds.get("fed_hawk_dove")
     zq_sr1_basis_bp = external_feeds.get("zq_sr1_basis_bp")
 
+    csi_feed = external_feeds.get("csi_000922_dividend_yield") or {}
+    fallback_yield = csi_feed.get("yield_pct")
+    fallback_date = csi_feed.get("as_of") or csi_feed.get("as_of_date")
+    if fallback_yield is None:
+        fallback_yield = 4.17
+        fallback_date = fallback_date or "2026-12-15"
+    china_indicators["csi_div_yield_pct"] = float(fallback_yield) if fallback_yield is not None else None
+    china_indicators["csi_div_yield_date"] = fallback_date
+    china_indicators["csi_div_yield_source"] = csi_feed.get("source") or "external_feeds.json fallback (CSI 000922)"
+    stale_flag = bool(csi_feed.get("stale")) if "stale" in csi_feed else False
+    try:
+        if fallback_date:
+            age_days = (datetime.now(timezone.utc).date() - datetime.strptime(str(fallback_date)[:10], "%Y-%m-%d").date()).days
+            if age_days > int(csi_feed.get("stale_after_days") or 7):
+                stale_flag = True
+        else:
+            stale_flag = True
+    except Exception:
+        stale_flag = True
+    china_indicators["csi_div_yield_stale"] = stale_flag
+
+    live_auctions = None
+    try:
+        live_auctions = f_auctions.result()
+    except Exception:
+        live_auctions = None
+    feed_auctions = external_feeds.get("treasury_auctions") if isinstance(external_feeds.get("treasury_auctions"), dict) else None
+    if live_auctions and live_auctions.get("rows"):
+        treasury_auctions = live_auctions
+    elif feed_auctions and feed_auctions.get("rows"):
+        treasury_auctions = dict(feed_auctions)
+        treasury_auctions["status"] = treasury_auctions.get("status") or "FALLBACK_EXTERNAL_FEEDS"
+    else:
+        treasury_auctions = {"source": "待核", "as_of": None, "rows": [], "status": "待核"}
+
     return {
         "fetched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "elapsed_sec": round(time.time() - t0, 2),
@@ -767,5 +900,6 @@ def fetch_all() -> Dict[str, Any]:
         "cnn_fear_greed": fetch_cnn_fear_greed(),
         "valuation_pe_anchors": external_feeds.get("valuation_pe_anchors"),
         "btc_derivatives": f_btc_deriv.result(),
+        "treasury_auctions": treasury_auctions,
         "external_feeds_updated_utc": external_feeds.get("updated_at_utc"),
     }

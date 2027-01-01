@@ -35,11 +35,40 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="rebuild the dashboard from the current snapshot without fetching",
     )
+    parser.add_argument(
+        "--refresh-exp035",
+        action="store_true",
+        help="optionally refresh muse/exp035_results.json; fail-closed keeps the previous file",
+    )
     args = parser.parse_args(argv)
 
     if args.skip_fetch:
         subprocess.run([sys.executable, str(MUSE_DIR / "build_dashboard.py")], check=True)
         return 0
+
+    if args.refresh_exp035:
+        exp035_path = MUSE_DIR / "exp035_results.json"
+        exp035_backup = None
+        if exp035_path.is_file():
+            exp035_backup = exp035_path.read_bytes()
+        try:
+            subprocess.run(
+                [
+                    sys.executable,
+                    str(MUSE_DIR / "exp035_rate_peak_pivot.py"),
+                    "--as-of",
+                    args.as_of,
+                    "--output",
+                    str(exp035_path),
+                ],
+                check=True,
+                cwd=str(MUSE_DIR),
+            )
+        except Exception as exc:  # noqa: BLE001 - keep last valid research file
+            if exp035_backup is not None:
+                exp035_path.write_bytes(exp035_backup)
+            print(f"EXP035_REFRESH_FAILED: {exc}", file=sys.stderr)
+            print("Kept the previous muse/exp035_results.json.", file=sys.stderr)
 
     backup_dir = MUSE_DIR / ".daily_update_backup"
     backup_dir.mkdir(exist_ok=True)
