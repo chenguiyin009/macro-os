@@ -1,6 +1,6 @@
 {
   "meta": {
-    "system": "Muse Investment & Trading Monitoring System (2027-01-01 Calibrated)",
+    "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
     "fetched_at_utc": "2027-01-01T12:57:48Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
@@ -841,7 +841,7 @@
         "cut_25bp_pct": 0.4,
         "weighted_exp_bp": 20
       },
-      "driven_effr_note": "Driven 显示 EFFR 3.88% 为 11 月均值（不含 12/9 加息），Muse 主口径仍以 NY Fed 实时 4.14% (12/15) 为准",
+      "driven_effr_note": "Driven 显示 EFFR 3.88% 为 11 月均值（不含 12/9 加息），宏观舵主口径仍以 NY Fed 实时 4.14% (12/15) 为准",
       "methodology": {
         "scale": "-10 (鸽) 至 +10 (鹰)",
         "method": "AI 辅助逐句分析官员演讲、采访、证词及新闻发布会，按投票权与职位加权；dispersion 为读数标准差（非点阵图分歧）",

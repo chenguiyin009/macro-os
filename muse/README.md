@@ -62,7 +62,7 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory muse-dashboard
 ## 发布清单
 
 1. 运行 `python3 muse/daily_update.py`，或在不抓取时只运行 `python3 muse/build_dashboard.py`。
-2. 确认 `muse-dashboard/index.html` 含 `MUSE // TERMINAL`、`gold_oil_ratio_card` 和 `fed_net_liquidity_card`。
+2. 确认 `muse-dashboard/index.html` 含 `宏观舵`、`gold_oil_ratio_card` 和 `fed_net_liquidity_card`。
 3. 如需更新线上应用，只发布 `muse-dashboard` 目录，slug 保持 `muse-terminal`。
 
 ## 不要做的事
