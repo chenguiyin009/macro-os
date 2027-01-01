@@ -1,4 +1,4 @@
-.PHONY: lint test run-runtime run-loop dry-run dry-run-trinity validate validate-config validate-ledger validate-trinity clean
+.PHONY: lint test factory plant-bugs run-runtime run-loop dry-run dry-run-trinity validate validate-config validate-ledger validate-trinity clean
 
 # ── Lint ──────────────────────────────────────────────────────────────────────
 lint:
@@ -11,6 +11,13 @@ lint:
 test:
 	@echo "Running tests..."
 	@python -m pytest tests/ -v --tb=short
+
+# ── Factory gate ──────────────────────────────────────────────────────────────
+factory:
+	@python scripts/factory/check.py
+
+plant-bugs:
+	@python scripts/factory/plant_bugs.py
 
 # ── Run (macro-os) ─────────────────────────────────────────────────────────────
 run-runtime:

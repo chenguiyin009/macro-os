@@ -5,6 +5,18 @@ All notable changes to Macro OS are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to semantic versioning for the runtime contract.
 
+## [Unreleased]
+
+### Added
+
+- Software factory boot files (`AGENTS.md`, decision skills, verification map)
+- Constitutional invariant checker and freeze tests
+- Cross-OS CI matrix for the existing unit gate
+
+### Fixed
+
+- FRED fetch accepts both `OpenerDirector.open` and callable test openers, restoring the unit gate
+
 ## [5.0.0] - 2026-07-09
 
 The "bulletproof runtime" milestone. Five atomic commits close the gap between

@@ -9,7 +9,11 @@ on:
 
 jobs:
   verify:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -36,26 +40,30 @@ jobs:
         continue-on-error: true
         run: python -m pytest tests/ -q --tb=short -m "live"
 
-      # --- 3/8 macro-os config validation ---
+      # --- 3/8 factory constitution invariants ---
+      - name: Factory invariants
+        run: python scripts/factory/invariants.py
+
+      # --- 4/8 macro-os config validation ---
       - name: Validate macro config
         run: python scripts/validate_macro_config.py
 
-      # --- 4/8 macro-os event ledger validation ---
+      # --- 5/8 macro-os event ledger validation ---
       - name: Validate macro ledger
         run: python scripts/validate_ledger.py
 
-      # --- 5/8 trinity event-sourcing ledger validation ---
+      # --- 6/8 trinity event-sourcing ledger validation ---
       - name: Validate trinity ledger
         run: python scripts/validate_trinity_ledger.py
 
-      # --- 6/8 macro-os runtime dry-run (main path) ---
+      # --- 7/8 macro-os runtime dry-run (main path) ---
       - name: Dry-run macro runtime
         run: python -m runtime.main --dry-run
 
-      # --- 7/8 trinity dry-run (bottom-up main path) ---
+      # --- 8/8 trinity dry-run (bottom-up main path) ---
       - name: Dry-run trinity
         run: python -m trinity --dry-run
 
-      # --- 8/8 dependency smoke test (guards the pandas gap fixed in this branch) ---
+      # --- dependency smoke test (guards the pandas gap fixed in this branch) ---
       - name: Smoke test critical imports
         run: python -c "import pandas, pydantic, yaml, polars, numpy, httpx, pytest"

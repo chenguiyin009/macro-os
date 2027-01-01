@@ -35,7 +35,12 @@ make test
 
 # Validate event ledger
 make validate
+
+# Factory gate (invariants + unit tests + validators + dry-runs)
+make factory
 ```
+
+Agent boot files live in `AGENTS.md` and `.cursor/skills/`. See `factory/README.md`.
 
 For a step-by-step operator guide covering both `runtime.main` and the `Global Sentinel` Pine webhook path, see [docs/USAGE.md](docs/USAGE.md).
 

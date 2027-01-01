@@ -90,8 +90,15 @@ def fetch_fred_series(
         },
     )
     if opener is not None:
-        # OpenerDirector is opened via .open(), NOT called directly.
-        with opener.open(req, timeout=timeout_seconds) as resp:
+        # Accept OpenerDirector (.open) and callable test doubles.
+        open_fn = getattr(opener, "open", None)
+        if callable(open_fn):
+            resp_cm = open_fn(req, timeout=timeout_seconds)
+        elif callable(opener):
+            resp_cm = opener(req, timeout=timeout_seconds)
+        else:
+            raise TypeError("opener must be an OpenerDirector or a callable")
+        with resp_cm as resp:
             text = resp.read().decode("utf-8", errors="replace")
     else:
         with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
