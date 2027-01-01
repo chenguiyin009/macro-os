@@ -70,6 +70,25 @@ def _parse_fred_csv(text: str) -> List[SeriesPoint]:
     return rows
 
 
+def _open_fred_request(req: urllib.request.Request, *, timeout_seconds: float, opener: Any):
+    """Open a FRED request with either a urllib OpenerDirector or a urlopen-style callable.
+
+    Production callers pass ``urllib.request.build_opener(...)``, which is opened via
+    ``.open()``. Offline tests pass a plain callable matching ``urlopen(req, timeout=...)``.
+    """
+    if opener is None:
+        return urllib.request.urlopen(req, timeout=timeout_seconds)
+    open_method = getattr(opener, "open", None)
+    if callable(open_method):
+        return open_method(req, timeout=timeout_seconds)
+    if callable(opener):
+        return opener(req, timeout=timeout_seconds)
+    raise TypeError(
+        "opener must be a urllib OpenerDirector with .open() or a callable "
+        "opener(request, timeout=...)"
+    )
+
+
 def fetch_fred_series(
     series_id: str,
     *,
@@ -89,13 +108,8 @@ def fetch_fred_series(
             "Accept": "text/csv,text/plain,*/*",
         },
     )
-    if opener is not None:
-        # OpenerDirector is opened via .open(), NOT called directly.
-        with opener.open(req, timeout=timeout_seconds) as resp:
-            text = resp.read().decode("utf-8", errors="replace")
-    else:
-        with urllib.request.urlopen(req, timeout=timeout_seconds) as resp:
-            text = resp.read().decode("utf-8", errors="replace")
+    with _open_fred_request(req, timeout_seconds=timeout_seconds, opener=opener) as resp:
+        text = resp.read().decode("utf-8", errors="replace")
     points = _parse_fred_csv(text)
     points.sort(key=lambda p: p.date)
     return points
