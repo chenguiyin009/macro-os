@@ -22,6 +22,10 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
     "Accept-Encoding": "identity",
 }
+FRED_HEADERS = {
+    "User-Agent": "MuseDashboard/1.0 (read-only observation; contact=local)",
+    "Accept": "text/csv,*/*",
+}
 
 GOLD_BENCHMARK = {
     "high_gt80": "SPY +5.28%/+10.33% · GLD +3.38%/+6.43% · XLE +5.48%/+9.96% (63d/126d)",
@@ -74,20 +78,34 @@ def _age_days(as_of: str, point_date: str | None) -> int | None:
 
 def _fetch_fred_map(series_id: str) -> dict[str, float]:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    r = requests.get(url, headers=HEADERS, timeout=25)
-    r.raise_for_status()
-    out: dict[str, float] = {}
-    for line in r.text.splitlines()[1:]:
-        parts = line.strip().split(",")
-        if len(parts) < 2 or not parts[1] or parts[1] == ".":
-            continue
+    last_error = "no attempt"
+    for attempt in range(3):
         try:
-            value = float(parts[1])
-        except ValueError:
-            continue
-        if math.isfinite(value):
-            out[parts[0]] = value
-    return out
+            r = requests.get(url, headers=FRED_HEADERS, timeout=30)
+            if r.status_code != 200:
+                last_error = f"status {r.status_code}"
+                continue
+            lines = r.text.splitlines()
+            if not lines or not lines[0].startswith("observation_date"):
+                last_error = "response was not a FRED CSV"
+                continue
+            out: dict[str, float] = {}
+            for line in lines[1:]:
+                parts = line.strip().split(",")
+                if len(parts) < 2 or not parts[1] or parts[1] == ".":
+                    continue
+                try:
+                    value = float(parts[1])
+                except ValueError:
+                    continue
+                if math.isfinite(value):
+                    out[parts[0]] = value
+            if out:
+                return out
+            last_error = "CSV contained no numeric observations"
+        except Exception as exc:  # noqa: BLE001 - retry then fail closed
+            last_error = str(exc)
+    raise RuntimeError(f"FRED {series_id} unavailable: {last_error}")
 
 
 def _fetch_yahoo_closes(symbol: str) -> dict[str, float]:
@@ -323,8 +341,9 @@ def mark_manual_feeds_stale(snapshot: dict[str, Any], as_of: str) -> None:
 
     liquidity = snapshot.get("module2_liquidity_v12")
     if isinstance(liquidity, dict):
-        zq = liquidity.get("cond_b_zq_sr1_widening")
-        if isinstance(zq, dict) and zq.get("status", "").startswith("待核"):
+        gate = liquidity.get("persistence_gate") if isinstance(liquidity.get("persistence_gate"), dict) else {}
+        zq = gate.get("cond_b_zq_sr1_widening") or liquidity.get("cond_b_zq_sr1_widening")
+        if isinstance(zq, dict) and str(zq.get("status", "")).startswith("待核"):
             zq["stale_flag"] = True
             zq["stale_note"] = "ZQ−SR1 无新的实时来源，保留基准值并标明待核"
         scoos = liquidity.get("scoos_backdrop")

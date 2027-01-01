@@ -16,6 +16,17 @@ import requests
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 }
+# FRED currently returns 403 for the Google-Agent UA and times out for a bare browser UA.
+# This UA received real CSV responses from fredgraph.csv.
+FRED_HEADERS = {
+    "User-Agent": "MuseDashboard/1.0 (read-only observation; contact=local)",
+    "Accept": "text/csv,*/*",
+}
+# NY Fed and Treasury Fiscal Data currently return 403 for the Google-Agent UA.
+PUBLIC_JSON_HEADERS = {
+    "User-Agent": "MuseDashboard/1.0 (read-only observation; contact=local)",
+    "Accept": "application/json,*/*",
+}
 
 MOMENTUM_POOL = [
     "NVDA", "MSFT", "GOOGL", "TSM", "AAPL", "SPCX",
@@ -55,15 +66,16 @@ DIV_EXTRA_ETFS = [
 
 
 def _get_json(url: str, timeout: float = 8.0) -> Optional[Dict[str, Any]]:
+    timeout = max(timeout, 20.0)
     for attempt in range(3):
         try:
-            r = requests.get(url, headers=HEADERS, timeout=timeout)
+            r = requests.get(url, headers=PUBLIC_JSON_HEADERS, timeout=timeout)
             if r.status_code == 200:
                 return r.json()
         except Exception:
             pass
         if attempt < 2:
-            time.sleep(0.25 * (attempt + 1))
+            time.sleep(1.0 * (attempt + 1))
     return None
 
 
@@ -407,30 +419,43 @@ def fetch_treasury_dts() -> Optional[Dict[str, Any]]:
 
 def fetch_fred_series(series_id: str, tail_n: int = 40) -> Optional[Dict[str, Any]]:
     url = f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={series_id}"
-    try:
-        r = requests.get(url, headers=HEADERS, timeout=10.0)
-        if r.status_code != 200:
-            return None
-        pts = []
-        for line in r.text.strip().splitlines()[1:]:
-            parts = line.split(",")
-            if len(parts) == 2 and parts[1] not in ("", "."):
-                try:
-                    pts.append((parts[0], float(parts[1])))
-                except ValueError:
-                    pass
-        if not pts:
-            return None
-        tail = pts[-tail_n:]
-        return {
-            "id": series_id,
-            "latest_date": tail[-1][0],
-            "latest_val": tail[-1][1],
-            "prev_val": tail[-2][1] if len(tail) >= 2 else None,
-            "series": tail,
-        }
-    except Exception:
-        return None
+    last_error = None
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers=FRED_HEADERS, timeout=30.0)
+            if r.status_code != 200:
+                last_error = f"status {r.status_code}"
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            lines = r.text.strip().splitlines()
+            if not lines or not lines[0].startswith("observation_date"):
+                last_error = "response was not a FRED CSV"
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            pts = []
+            for line in lines[1:]:
+                parts = line.split(",")
+                if len(parts) == 2 and parts[1] not in ("", "."):
+                    try:
+                        pts.append((parts[0], float(parts[1])))
+                    except ValueError:
+                        pass
+            if not pts:
+                last_error = "CSV contained no numeric observations"
+                time.sleep(1.0 * (attempt + 1))
+                continue
+            tail = pts[-tail_n:]
+            return {
+                "id": series_id,
+                "latest_date": tail[-1][0],
+                "latest_val": tail[-1][1],
+                "prev_val": tail[-2][1] if len(tail) >= 2 else None,
+                "series": tail,
+            }
+        except Exception as exc:
+            last_error = str(exc)
+            time.sleep(1.0 * (attempt + 1))
+    return None
 
 
 def fetch_yahoo_chart(symbol: str, range_str: str = "1y") -> Optional[Dict[str, Any]]:

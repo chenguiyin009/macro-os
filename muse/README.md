@@ -41,6 +41,8 @@ python3 -m http.server 8766 --bind 127.0.0.1 --directory muse-dashboard
 - 实时重算失败时，沿用 `gold_oil_ratio_latest.json` / `fed_net_liquidity_latest.json`，并标明过期。
 - 两张卡都没有可用关键字段时，拒绝覆盖现有快照和看板。
 - `DFII10`、`DGS10`、`WALCL`、`WTREGEN`、`RRPONTSYD` 任一缺失时，也拒绝覆盖现有快照，避免用残缺抓取结果改掉看板数字。
+- FRED 抓取使用 `https://fred.stlouisfed.org/graph/fredgraph.csv?id=...`，请求头为 `MuseDashboard/1.0`，超时 30 秒并重试。只有拿到真实 CSV 才写入快照。
+- 纽约联储和美国财政部 Fiscal Data 对原来的 Google-Agent 请求头返回 403。JSON 抓取改用同一 `MuseDashboard/1.0` 请求头，并在拿到真实响应后才使用。
 
 本次入库快照的核对值是金油比 `44.06`、净流动性 `5.851`。以后的新快照可以有新数值。
 
