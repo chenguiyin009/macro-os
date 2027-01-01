@@ -66,6 +66,9 @@ node_modules/
 # --- WorkBuddy local config (memory / personal settings, not in VCS) ---
 .workbuddy/
 
+# --- Factory local reports ---
+factory/last_plant_report.json
+
 # --- Local backups (never commit) ---
 *.bak_*
 

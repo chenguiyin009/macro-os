@@ -9,6 +9,7 @@ tags: [macro-os, index]
 
 ## Boot Sequence (read in order)
 
+0. `AGENTS.md` and `.cursor/skills/design-principles` — agent factory boot
 1. [[ARCHITECTURE]] - System evolution & design philosophy
 2. [[USAGE]] - How to run the runtime pipeline and CDP pull scripts
 3. [[PIPELINE]] - Complete data flow from MCP to execution

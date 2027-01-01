@@ -77,7 +77,7 @@ class TestOrchestrator:
         try:
             orch.save_ledger(filepath)
             assert os.path.exists(filepath)
-            with open(filepath, "r") as f:
+            with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
             assert data["version"] == "2.1.0"
             assert len(data["events"]) >= 1
@@ -145,7 +145,7 @@ class TestDryRunReturnValue:
         try:
             run(symbol="TEST", bars=80, dry_run=True, seed=42, save_ledger=filepath)
             assert os.path.exists(filepath)
-            with open(filepath, "r") as f:
+            with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)
             assert len(data["events"]) >= 1
         finally:

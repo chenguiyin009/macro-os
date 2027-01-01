@@ -99,7 +99,7 @@ class TestGenerateReport:
     def test_empty_ledger(self):
         """空 Ledger 不崩溃"""
         filepath = tempfile.mktemp(suffix=".json")
-        with open(filepath, "w") as f:
+        with open(filepath, "w", encoding="utf-8") as f:
             json.dump({"version": "2.1.0", "events": []}, f)
         try:
             report = generate_report(filepath)
@@ -162,7 +162,7 @@ class TestAttributionLoop:
                 },
                 "decision": {"spacetime_overall": 0.85, "action": "STRONG_ADD"},
             }],
-        }, ensure_ascii=False))
+        }, ensure_ascii=False), encoding="utf-8")
         report = generate_report(
             str(filepath), bars=200, seed=42, fixed_horizon=10,
         )
@@ -200,7 +200,7 @@ class TestAttributionLoop:
                 },
             })
         filepath.write_text(json.dumps(
-            {"version": "2.1.0", "events": events}, ensure_ascii=False))
+            {"version": "2.1.0", "events": events}, ensure_ascii=False), encoding="utf-8")
         report = generate_report(str(filepath), bars=200, seed=42, fixed_horizon=10)
         assert report.sample_size == 5
         # 必须返回样本不足警示
