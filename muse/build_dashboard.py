@@ -24,7 +24,7 @@ REQUIRED_CARDS = (
     ("fed_net_liquidity_card", "net_liq_t"),
 )
 REQUIRED_HTML_MARKERS = (
-    "MUSE // TERMINAL",
+    "宏观舵",
     "gold_oil_ratio_card",
     "fed_net_liquidity_card",
 )

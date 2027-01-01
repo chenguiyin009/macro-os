@@ -201,7 +201,7 @@ def main():
 
     snapshot = {
         "meta": {
-            "system": f"Muse Investment & Trading Monitoring System ({as_of} Calibrated)",
+            "system": f"宏观舵 ({as_of} Calibrated)",
             "as_of": as_of,
             "fetched_at_utc": raw["fetched_at_utc"],
             "external_feeds_updated_utc": raw.get("external_feeds_updated_utc"),

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MUSE // TERMINAL — 投资与交易监测系统 (2026-12-16)</title>
+  <title>宏观舵 — 投资与交易监测系统 (2026-12-16)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
@@ -88,7 +88,7 @@
       <div class="flex items-center gap-2.5">
         <div class="w-7 h-7 rounded bg-[#101720] border border-[#38BDF8]/50 flex items-center justify-center font-bold text-[#38BDF8] mono text-xs">&gt;_</div>
         <div class="flex flex-wrap items-center gap-2">
-          <span class="font-bold text-white tracking-wider mono text-sm">MUSE // TERMINAL</span>
+          <span class="font-bold text-white tracking-wider mono text-sm">宏观舵</span>
           <span class="px-1.5 py-0.5 text-[10px] mono rounded badge-cyan">READ-ONLY</span>
           <span class="text-[11px] text-[#7D8B99] hidden sm:inline">双账本物理隔离</span>
         </div>
@@ -1065,14 +1065,14 @@
   </main>
 
   <footer class="max-w-[1440px] mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-2 text-[11px] mono text-[#7D8B99] border-t border-[#1A2432] mt-4">
-    <span>MUSE // RESEARCH CONSOLE</span>
+    <span>宏观舵</span>
     <span id="footer-meta-text">READ-ONLY / NO EXECUTION · 个人记录，不构成投资建议。</span>
   </footer>
 
   <script>
     const DATA = {
   "meta": {
-    "system": "Muse Investment & Trading Monitoring System (2027-01-01 Calibrated)",
+    "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
     "fetched_at_utc": "2027-01-01T12:57:48Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
@@ -1913,7 +1913,7 @@
         "cut_25bp_pct": 0.4,
         "weighted_exp_bp": 20
       },
-      "driven_effr_note": "Driven 显示 EFFR 3.88% 为 11 月均值（不含 12/9 加息），Muse 主口径仍以 NY Fed 实时 4.14% (12/15) 为准",
+      "driven_effr_note": "Driven 显示 EFFR 3.88% 为 11 月均值（不含 12/9 加息），宏观舵主口径仍以 NY Fed 实时 4.14% (12/15) 为准",
       "methodology": {
         "scale": "-10 (鸽) 至 +10 (鹰)",
         "method": "AI 辅助逐句分析官员演讲、采访、证词及新闻发布会，按投票权与职位加权；dispersion 为读数标准差（非点阵图分歧）",
@@ -5647,7 +5647,7 @@
 
     const badgeColor = m2.state === 'RED' ? 'badge-red' : m2.state === 'ORANGE' ? 'badge-orange' : m2.state === 'YELLOW' ? 'badge-yellow' : m2.state === 'GREEN' ? 'badge-green' : 'badge-gray';
     document.querySelectorAll('.snap-ts').forEach(el => el.textContent = `${DATA.meta.fetched_at_utc.slice(11)} · 只读观测`);
-    document.title = `MUSE // TERMINAL — 投资与交易监测系统 (${DATA.meta.as_of})`;
+    document.title = `宏观舵 — 投资与交易监测系统 (${DATA.meta.as_of})`;
     document.querySelectorAll('.snap-date-label').forEach(el => el.textContent = `${DATA.meta.as_of} / SNAPSHOT`);
     const footerEl = document.getElementById('footer-meta-text');
     if (footerEl) footerEl.textContent = `READ-ONLY / NO EXECUTION · SNAPSHOT ${DATA.meta.as_of} · FEEDS ${DATA.meta.external_feeds_updated_utc || '待核'} · 个人记录，不构成投资建议。`;
