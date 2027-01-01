@@ -41,6 +41,41 @@ def _load_research_ledger() -> Dict[str, Any]:
         return json.load(f)
 
 
+_REJECTED_STATUSES = {"REJECTED", "FAILED_FORWARD"}
+
+
+def ledger_variant_rows(ld: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Deduplicated Carver K universe: `entries` plus `experiments`, first id wins."""
+    rows: List[Dict[str, Any]] = []
+    seen = set()
+    for bucket in ("entries", "experiments"):
+        for item in ld.get(bucket) or []:
+            if not isinstance(item, dict):
+                continue
+            vid = item.get("id")
+            if not vid or vid in seen:
+                continue
+            seen.add(vid)
+            rows.append(item)
+    return rows
+
+
+def ledger_rejected_rows(rows: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    rejected = []
+    for item in rows:
+        status = str(item.get("status") or "")
+        if status in _REJECTED_STATUSES or status.startswith("REJECTED"):
+            rejected.append(
+                {
+                    "id": item.get("id"),
+                    "status": status,
+                    "variant": item.get("variant") or item.get("title") or item.get("ledger"),
+                    "ledger": item.get("ledger"),
+                }
+            )
+    return rejected
+
+
 def compute_company_research_v4() -> Dict[str, Any]:
     """Load strictly read-only, physically isolated Company Research Framework v4 (EXP-026)."""
     p = os.path.join(BASE_DIR, "company_research_v4.json")
@@ -83,6 +118,8 @@ def compute_backtest_verification(raw: Dict[str, Any]) -> Dict[str, Any]:
 
     ld = _load_research_ledger()
     entries = ld.get("entries", [])
+    variants = ledger_variant_rows(ld)
+    rejected_rows = ledger_rejected_rows(variants)
     exps_by_id = {e.get("id"): e for e in ld.get("experiments", []) if isinstance(e, dict)}
     exp24 = exps_by_id.get("EXP-024", {})
     exp25 = exps_by_id.get("EXP-025", {})
@@ -162,16 +199,21 @@ def compute_backtest_verification(raw: Dict[str, Any]) -> Dict[str, Any]:
         "research_ledger": {
             "policy": ld.get("policy", "MISSING"),
             "entries_sha256_16": ld.get("entries_sha256_16"),
-            "total_variants_k": len(entries),
-            "active_count": sum(1 for e in entries if e.get("status") == "ACTIVE"),
-            "rejected_or_failed_count": sum(1 for e in entries if e.get("status") in ("REJECTED", "FAILED_FORWARD")),
+            "entries_count": len(entries),
+            "experiments_count": len([e for e in (ld.get("experiments") or []) if isinstance(e, dict)]),
+            "total_variants_k": len(variants),
+            "variant_ids": [e.get("id") for e in variants],
+            "active_count": sum(1 for e in variants if e.get("status") == "ACTIVE"),
+            "rejected_or_failed_count": len(rejected_rows),
+            "rejected_or_failed": rejected_rows,
             "carver_haircut_multiplier": 0.5,
             "rmb_v22_backtest_sharpe_95y": 0.643,
             "rmb_v22_carver_expected_live_sharpe": round(0.643 * 0.5, 3),
             "usd_v2_carver_expected_live_sharpe": round(0.91 * 0.5, 3),
             "ma_blend_test_verdict": "MA55_3D 胜出 (9.47年 Sharpe 0.643 / MaxDD 17.73% vs MA20/55/120混合 0.620 / 18.22%，保留现行 MA55_3D，失败试验永久留档)",
-            "overfitting_note": f"已永久记录 K={len(entries)} 个试验变体（含跑输/前向失败）；按 Carver 0.5× 经验折减及 Vertox 有效独立试验数 N(Σ)<K 口径，实盘预期夏普须按回测约 50% 评估，严禁按回测最大回撤盲目加杠杆。",
+            "overfitting_note": f"已永久记录 K={len(variants)} 个试验变体（entries+experiments 去重，含跑输/前向失败）；按 Carver 0.5× 经验折减及 Vertox 有效独立试验数 N(Σ)<K 口径，实盘预期夏普须按回测约 50% 评估，严禁按回测最大回撤盲目加杠杆。",
             "recent_entries": entries[-5:],
+            "recent_variants": variants[-5:],
         },
         "global_rotation_v21_monitor": global_rot_monitor,
         "regime_2_to_3_monitor": regime_2_to_3_monitor,

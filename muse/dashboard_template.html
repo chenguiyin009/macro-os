@@ -1232,17 +1232,19 @@
     if (tbitDates.length) pendingItems.push(`Farside BTC ETF ${tbitDates.join('/')} 原 ARKB 已于 12/15 更名 TBIT，发行商代码迁移期暂缺该列（其余 11 家均为官方 FINAL，标 FINAL_EX_TBIT）`);
     if (m10.cn10y_pct === null || m10.cn10y_pct === undefined) pendingItems.push('CN10Y 待核');
     if (String(m2.srf_yoy_same_day || '').includes('待核')) pendingItems.push('YoY SRF 待核');
-    const uncfgTv = (m6.boards || []).filter(b => b.status !== 'ACTIVE').length;
+    const synthTv = (m6.boards || []).filter(b => b.status === 'SYNTHESIZED' || b.synthesized === true || String(b.status_label || '').includes('合成板')).length;
+    const uncfgTv = (m6.boards || []).filter(b => b.status !== 'ACTIVE' && b.status !== 'SYNTHESIZED' && b.synthesized !== true).length;
     if (uncfgTv > 0) pendingItems.push(`TV ${uncfgTv} 板未配置`);
-    pendingItems.push('TV 10/10 板与黄金宏观层已全量激活；A股 20 ETF 已接盘口主力净流，一级份额变动自次日快照起自动比对');
+    if (synthTv > 0) pendingItems.push(`TV SB-06~10 为 SYNTHESIZED / 合成板（Yahoo/FRED/OKX 实盘合成，非 Gmail ACTIVE）`);
+    pendingItems.push('TV SB-01~05 为 Gmail ACTIVE；黄金宏观层已注入 SB-03；A股 20 ETF 已接盘口主力净流，一级份额变动自次日快照起自动比对');
     document.getElementById('overview-pending-bar').innerHTML = `
       <span class="px-1.5 py-0.5 rounded badge-cyan mono text-[10px] font-semibold">口径 / 状态</span>
       <span>${pendingItems.join('；')}。</span>
     `;
     const tvAct = document.getElementById('tv-active-pill');
     const tvPen = document.getElementById('tv-pending-pill');
-    if (tvAct) tvAct.textContent = `${String(m6.active_count ?? 10).padStart(2,'0')} ACTIVE`;
-    if (tvPen) tvPen.textContent = `${String(m6.unconfigured_count ?? 0).padStart(2,'0')} 待核`;
+    if (tvAct) tvAct.textContent = `${String(m6.active_count ?? 5).padStart(2,'0')} ACTIVE`;
+    if (tvPen) tvPen.textContent = `${String(m6.synthesized_count ?? 0).padStart(2,'0')} 合成板`;
     const cn10yBadge = document.getElementById('cn10y-status-badge');
     if (cn10yBadge) {
       cn10yBadge.className = `text-[10px] px-2 py-0.5 rounded mono ${m10.cn10y_pct !== null ? 'badge-green' : 'badge-yellow'}`;
@@ -1650,18 +1652,22 @@
     document.getElementById('tv-boards-grid').innerHTML = m6.boards.map(b => {
       const m = b.metrics || {};
       const entries = Object.entries(m).slice(0, 3);
+      const synthesized = b.status === 'SYNTHESIZED' || b.synthesized === true || String(b.status_label || '').includes('合成板');
+      const live = b.status === 'ACTIVE' || synthesized;
+      const badgeText = synthesized ? (b.status_label || 'SYNTHESIZED / 合成板') : (b.status === 'ACTIVE' ? 'ACTIVE' : '待核');
+      const badgeClass = synthesized ? 'badge-yellow' : (b.status === 'ACTIVE' ? 'badge-green' : 'badge-gray');
       return `
-        <div class="term-panel p-4 space-y-2.5 ${b.status==='ACTIVE'?'':'opacity-70'}">
+        <div class="term-panel p-4 space-y-2.5 ${live?'':'opacity-70'}">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] mono text-[#38BDF8]">${b.id} <span class="text-[#7D8B99] ml-1">${b.timestamp_utc || '未接入 / 无时间戳'}</span></span>
             <div class="flex items-center gap-1.5">
-              <span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold ${b.status==='ACTIVE'?'badge-green':'badge-gray'}">${b.status==='ACTIVE'?'ACTIVE':'待核'}</span>
-              ${b.status==='ACTIVE'?`<span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold badge-red">${b.signal}</span>`:''}
+              <span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold ${badgeClass}">${badgeText}</span>
+              ${live?`<span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold badge-red">${b.signal}</span>`:''}
             </div>
           </div>
           <div class="text-sm font-bold text-white">${b.name}</div>
           <div class="text-xs text-[#9CA3AF]">${b.headline}</div>
-          ${b.status==='ACTIVE' && entries.length ? `
+          ${live && entries.length ? `
             <div class="grid grid-cols-3 gap-2 pt-1">
               ${entries.map(([k, v]) => `
                 <div class="term-sub p-2">
@@ -1987,6 +1993,7 @@
           <span class="text-[#38BDF8]">APPEND-ONLY RESEARCH LEDGER · 夏普折减卡 (CARVER 0.5× / VERTOX)</span>
           <span class="px-1.5 py-0.5 rounded badge-gray">K=${rl.total_variants_k} · ACTIVE ${rl.active_count} · REJECT/FAIL ${rl.rejected_or_failed_count} · SHA ${rl.entries_sha256_16}</span>
         </div>
+        ${(rl.rejected_or_failed || []).length ? `<div class="text-[10px] text-[#7D8B99]">淘汰/失败留档: ${(rl.rejected_or_failed || []).map(v => `${v.id} ${v.status}`).join(' · ')}</div>` : ''}
         <div class="text-[11px] mono text-[#E5E7EB]">实盘折减夏普预期 (0.5×): RMB v2.2 <span class="text-[#F59E0B]">${rl.rmb_v22_carver_expected_live_sharpe}</span> (回测 ${rl.rmb_v22_backtest_sharpe_95y}) · USD v2.0 <span class="text-[#38BDF8]">${rl.usd_v2_carver_expected_live_sharpe}</span></div>
         <div class="text-[11px] text-[#9CA3AF]">• 多周期混合检验：${rl.ma_blend_test_verdict}</div>
         <div class="text-[11px] text-[#7D8B99]">• ${rl.overfitting_note}</div>
@@ -2753,7 +2760,7 @@
         if (go.stale_flag) badges.push(`<span class="ia-badge ia-badge-stale">stale: DCOILWTICO (${go.oil_latest_date})</span>`);
         badges.push(`<span class="ia-badge ia-badge-pending">待核: 513310 IOPV / AH / CN10Y / ZQ-SR1</span>`);
         badges.push(`<span class="ia-badge ia-badge-pending">DEGRADED: Farside BTC 纯FINAL滞后</span>`);
-        badges.push(`<span class="ia-badge ia-badge-pending">待配置: TV SB-06~10</span>`);
+        badges.push(`<span class="ia-badge ia-badge-pending">合成板: TV SB-06~10</span>`);
         zca.innerHTML = `<span class="text-[#7D8B99] mr-1">异常与待核汇总:</span>` + badges.join('');
       }
 
@@ -2803,8 +2810,9 @@
       const lgEl = document.getElementById('ia-l4-ledger');
       const rl = (DATA.module11_backtest && DATA.module11_backtest.research_ledger) || {};
       if (lgEl) {
-        const ids = (rl.entries || []).map(e => e.id).join(', ');
-        lgEl.textContent = `研究台账校验: total_variants_k=${rl.total_variants_k ?? '--'} · active=${rl.active_count ?? '--'} · rejected/failed=${rl.rejected_or_failed_count ?? '--'} · carver_haircut=${rl.carver_haircut_multiplier ?? '--'} | 已备案: ${ids || 'EXP-023..EXP-040'}`;
+        const ids = (rl.variant_ids || (rl.entries || []).map(e => e.id) || []).join(', ');
+        const rejectedIds = (rl.rejected_or_failed || []).map(e => e.id).join(', ');
+        lgEl.textContent = `研究台账校验: total_variants_k=${rl.total_variants_k ?? '--'} · active=${rl.active_count ?? '--'} · rejected/failed=${rl.rejected_or_failed_count ?? '--'} · carver_haircut=${rl.carver_haircut_multiplier ?? '--'} | 已备案: ${ids || 'EXP-001..EXP-040'} | 淘汰: ${rejectedIds || '--'}`;
       }
     } catch (err) {
       console.warn('IA v2.0 init warning:', err);

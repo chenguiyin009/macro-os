@@ -1079,9 +1079,9 @@
   "meta": {
     "system": "宏观舵 (2027-01-01 Calibrated)",
     "as_of": "2027-01-01",
-    "fetched_at_utc": "2027-01-01T23:27:48Z",
+    "fetched_at_utc": "2027-01-01T23:37:24Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 25.05,
+    "elapsed_sec": 21.24,
     "mode": "READ_ONLY_OBSERVATION",
     "field_dates": {
       "fields": {
@@ -1150,7 +1150,7 @@
         "IG_OAS"
       ]
     },
-    "observation_cards_attached_utc": "2027-01-01T23:27:49Z"
+    "observation_cards_attached_utc": "2027-01-01T23:37:25Z"
   },
   "field_dates": {
     "fields": {
@@ -1312,12 +1312,12 @@
       "liq_state": "RED",
       "hy_oas_pct": 3.56,
       "ig_oas_pct": 0.96,
-      "hy_5d_bp": -2.0,
-      "ig_5d_bp": -1.0,
+      "hy_5d_bp": 1.0,
+      "ig_5d_bp": 0.0,
       "hy_date": "2026-12-30",
       "ig_date": "2026-12-30",
-      "status": "DIVERGENCE_UNCONFIRMED",
-      "badge": "水管红灯 · 信用未确认（HY 5日收窄）",
+      "status": "PARTIAL",
+      "badge": "水管红灯 · 信用部分确认",
       "note": "只读对照水管灯号与 HY/IG OAS 5日变动；不改 hardVeto，不改锁定组合权重。"
     },
     "four_leg_breakdown": [
@@ -1431,7 +1431,7 @@
         "date": "2026-12-30",
         "lag_days": 2,
         "stale": true,
-        "d5_bp": -2.0
+        "d5_bp": 1.0
       },
       "ig_oas": {
         "series": "BAMLC0A0CM",
@@ -1439,10 +1439,10 @@
         "date": "2026-12-30",
         "lag_days": 2,
         "stale": true,
-        "d5_bp": -1.0
+        "d5_bp": 0.0
       },
       "dfii10_5d_bp": 4.0,
-      "dfii10_10d_bp": 13.0,
+      "dfii10_10d_bp": 9.0,
       "rsp_spy_10d_pct": -1.76,
       "risk_appetite_divergence": {
         "tag": "RISK_APPETITE_DIVERGENCE",
@@ -1462,7 +1462,7 @@
     "revision_log": [
       {
         "version": "2027-01-01.v3",
-        "ts": "2027-01-01T23:27:48Z",
+        "ts": "2027-01-01T23:37:24Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -1814,10 +1814,10 @@
         "met": false,
         "hy_oas_pct": 3.56,
         "hy_date": "2026-12-30",
-        "hy_5d_bp": -2.0,
+        "hy_5d_bp": 1.0,
         "ig_oas_pct": 0.96,
         "ig_date": "2026-12-30",
-        "ig_5d_bp": -1.0,
+        "ig_5d_bp": 0.0,
         "threshold": "HY 5d >= +10bp 或 IG 5d >= +3bp"
       },
       "note": "仅作只读判断层标签；绝不把 305 亿两房提前备付测算或跨年掉期 12bp 报价写成改仓位硬阈值。"
@@ -2014,8 +2014,8 @@
         "window_days": 60,
         "dxy_spy_corr_60d": -0.035,
         "dxy_spy_beta_60d": -0.008,
-        "usdjpy_spy_corr_60d": 0.063,
-        "eurusd_spy_corr_60d": -0.183,
+        "usdjpy_spy_corr_60d": 0.026,
+        "eurusd_spy_corr_60d": -0.199,
         "obs": 60,
         "contamination_level": "INDEPENDENT_FX_SIGNAL",
         "contamination_label": "独立汇率信号（风险情绪污染低）"
@@ -2105,12 +2105,12 @@
       "liq_state": "RED",
       "hy_oas_pct": 3.56,
       "ig_oas_pct": 0.96,
-      "hy_5d_bp": -2.0,
-      "ig_5d_bp": -1.0,
+      "hy_5d_bp": 1.0,
+      "ig_5d_bp": 0.0,
       "hy_date": "2026-12-30",
       "ig_date": "2026-12-30",
-      "status": "DIVERGENCE_UNCONFIRMED",
-      "badge": "水管红灯 · 信用未确认（HY 5日收窄）",
+      "status": "PARTIAL",
+      "badge": "水管红灯 · 信用部分确认",
       "note": "只读对照水管灯号与 HY/IG OAS 5日变动；不改 hardVeto，不改锁定组合权重。"
     }
   },
@@ -2289,7 +2289,7 @@
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 47256.04,
+    "btc_price_usd": 47143.77,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -2522,9 +2522,12 @@
       {
         "id": "SB-06",
         "name": "美股广度与板块轮动板",
-        "status": "ACTIVE",
+        "status": "SYNTHESIZED",
+        "status_label": "SYNTHESIZED / 合成板",
+        "synthesized": true,
+        "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-01T23:27:48Z",
+        "timestamp_utc": "2027-01-01T23:37:24Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -2536,9 +2539,12 @@
       {
         "id": "SB-07",
         "name": "美债曲线与实际利率板",
-        "status": "ACTIVE",
+        "status": "SYNTHESIZED",
+        "status_label": "SYNTHESIZED / 合成板",
+        "synthesized": true,
+        "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-01T23:27:48Z",
+        "timestamp_utc": "2027-01-01T23:37:24Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -2550,9 +2556,12 @@
       {
         "id": "SB-08",
         "name": "美元与外汇动量板",
-        "status": "ACTIVE",
+        "status": "SYNTHESIZED",
+        "status_label": "SYNTHESIZED / 合成板",
+        "synthesized": true,
+        "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-01T23:27:48Z",
+        "timestamp_utc": "2027-01-01T23:37:24Z",
         "signal": "STRONG_USD_PRESSURE",
         "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.65。",
         "metrics": {
@@ -2564,23 +2573,29 @@
       {
         "id": "SB-09",
         "name": "BTC 链上与衍生品板",
-        "status": "ACTIVE",
+        "status": "SYNTHESIZED",
+        "status_label": "SYNTHESIZED / 合成板",
+        "synthesized": true,
+        "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-01T23:27:48Z",
+        "timestamp_utc": "2027-01-01T23:37:24Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $47256.04 衍生品实盘合成",
+        "headline": "BTC $47143.77 衍生品实盘合成",
         "metrics": {
-          "okx_funding_8h": "-0.0034%",
-          "deribit_oi": "$567.7M",
+          "okx_funding_8h": "-0.0035%",
+          "deribit_oi": "$568.5M",
           "etf_5d_flow": "待核"
         }
       },
       {
         "id": "SB-10",
         "name": "大宗商品与铜金比板",
-        "status": "ACTIVE",
+        "status": "SYNTHESIZED",
+        "status_label": "SYNTHESIZED / 合成板",
+        "synthesized": true,
+        "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-01T23:27:48Z",
+        "timestamp_utc": "2027-01-01T23:37:24Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -2590,7 +2605,8 @@
         }
       }
     ],
-    "active_count": 10,
+    "active_count": 5,
+    "synthesized_count": 5,
     "unconfigured_count": 0
   },
   "module7_us_stocks": {
@@ -4300,7 +4316,7 @@
     "csi_div_yield_date": "2026-12-15",
     "csi_div_yield_stale": true,
     "csi_div_yield_source": "etf.run (CSI 000922) manual fallback",
-    "cn10y_pct": 1.56,
+    "cn10y_pct": 156.87,
     "div_minus_cn10y_pct": null,
     "dividend_spread_copy": "待核（股息率已过期）",
     "borrow_pool_6pct_active": false,
@@ -4412,15 +4428,111 @@
     "research_ledger": {
       "policy": "APPEND_ONLY_TRUE_BACKTESTING (Rob Carver / Vertox Quant discipline: never delete tested variants)",
       "entries_sha256_16": "1a58603c1bea7ed3",
-      "total_variants_k": 23,
+      "entries_count": 23,
+      "experiments_count": 13,
+      "total_variants_k": 36,
+      "variant_ids": [
+        "EXP-001",
+        "EXP-002",
+        "EXP-003",
+        "EXP-004",
+        "EXP-005",
+        "EXP-006",
+        "EXP-007",
+        "EXP-008",
+        "EXP-009",
+        "EXP-010",
+        "EXP-011",
+        "EXP-012",
+        "EXP-013",
+        "EXP-014",
+        "EXP-015",
+        "EXP-016",
+        "EXP-016b",
+        "EXP-017",
+        "EXP-018",
+        "EXP-019",
+        "EXP-020",
+        "EXP-021",
+        "EXP-022",
+        "EXP-023",
+        "EXP-024",
+        "EXP-025",
+        "EXP-026",
+        "EXP-027",
+        "EXP-027B",
+        "EXP-034",
+        "EXP-035",
+        "EXP-036",
+        "EXP-037",
+        "EXP-038",
+        "EXP-039",
+        "EXP-040"
+      ],
       "active_count": 2,
-      "rejected_or_failed_count": 7,
+      "rejected_or_failed_count": 9,
+      "rejected_or_failed": [
+        {
+          "id": "EXP-003",
+          "status": "REJECTED",
+          "variant": "v2.1 + Bond Parking (511260/511360)",
+          "ledger": "RMB_DIV"
+        },
+        {
+          "id": "EXP-004",
+          "status": "REJECTED",
+          "variant": "Base MA200 Soft Tilt",
+          "ledger": "RMB_DIV"
+        },
+        {
+          "id": "EXP-005",
+          "status": "REJECTED",
+          "variant": "Convertible Bond (511380) Cash Replacement",
+          "ledger": "RMB_DIV"
+        },
+        {
+          "id": "EXP-006",
+          "status": "REJECTED",
+          "variant": "Global Ex-US Monthly Rotation (25% Top2)",
+          "ledger": "RMB_DIV"
+        },
+        {
+          "id": "EXP-008",
+          "status": "REJECTED",
+          "variant": "RMB v2.2 Multi-Lookback Blend (513310 MA20/MA55/MA120 4% each, 3D confirm)",
+          "ledger": "RMB_DIV"
+        },
+        {
+          "id": "EXP-009",
+          "status": "REJECTED",
+          "variant": "RMB v2.2 Multi-Lookback Blend (513310 MA20/MA55/MA120 4% each, 1D confirm)",
+          "ledger": "RMB_DIV"
+        },
+        {
+          "id": "EXP-011",
+          "status": "FAILED_FORWARD",
+          "variant": "NQ Multi-Timeframe State Machine + Liquidity Filter (Live Forward Test)",
+          "ledger": "TV_NQ"
+        },
+        {
+          "id": "EXP-036",
+          "status": "REJECTED",
+          "variant": "GOLD_BTC_TREND_REPL_MONITOR",
+          "ledger": "GOLD_BTC_TREND_REPL_MONITOR"
+        },
+        {
+          "id": "EXP-037",
+          "status": "REJECTED",
+          "variant": "TV_SUPERTREND_SQUEEZE_MONITOR",
+          "ledger": "TV_SUPERTREND_SQUEEZE_MONITOR"
+        }
+      ],
       "carver_haircut_multiplier": 0.5,
       "rmb_v22_backtest_sharpe_95y": 0.643,
       "rmb_v22_carver_expected_live_sharpe": 0.322,
       "usd_v2_carver_expected_live_sharpe": 0.455,
       "ma_blend_test_verdict": "MA55_3D 胜出 (9.47年 Sharpe 0.643 / MaxDD 17.73% vs MA20/55/120混合 0.620 / 18.22%，保留现行 MA55_3D，失败试验永久留档)",
-      "overfitting_note": "已永久记录 K=23 个试验变体（含跑输/前向失败）；按 Carver 0.5× 经验折减及 Vertox 有效独立试验数 N(Σ)<K 口径，实盘预期夏普须按回测约 50% 评估，严禁按回测最大回撤盲目加杠杆。",
+      "overfitting_note": "已永久记录 K=36 个试验变体（entries+experiments 去重，含跑输/前向失败）；按 Carver 0.5× 经验折减及 Vertox 有效独立试验数 N(Σ)<K 口径，实盘预期夏普须按回测约 50% 评估，严禁按回测最大回撤盲目加杠杆。",
       "recent_entries": [
         {
           "id": "EXP-018",
@@ -4489,6 +4601,85 @@
           "calmar": 0.23,
           "status": "DESCRIPTIVE_ONLY",
           "note": "Read-only priority tag only. Mechanical rotation (SOXX/SPY>MA20) returned +10.02% / DD 44.24% (33.2 sw/yr) vs B&H SPY +13.70%/33.72%, QQQ +18.30%/35.12%, SOXX +26.81%/45.75%. Used solely for observation priority hint (ES/VOO/RSP vs SOXX/NQ)."
+        }
+      ],
+      "recent_variants": [
+        {
+          "id": "EXP-036",
+          "date": "2026-12-31",
+          "ledger": "GOLD_BTC_TREND_REPL_MONITOR",
+          "status": "REJECTED",
+          "mode": "READ_ONLY_OBSERVATION",
+          "isolated": true,
+          "override_hard_veto": false,
+          "script": "exp036_gold_btc_trend.py",
+          "results_file": "exp036_results.json",
+          "paper": "Singha et al. Forecast-to-Fill (arXiv:2511.08571)",
+          "paper_claim_audit": "HTML confirms 2.62% ann ret at 0.91% realized vol (MDD 0.52%, Calmar 5.11); 43% CAGR = linear 16.48x scaling to 15% vol, violating stated Wmax=2.0 cap; abstract mixes 16.5x CAGR with unscaled 0.52% MDD.",
+          "summary": "Simplified 50d mom + 2x/1.5x ATR + 30d hold FAILS on Gold (GC=F 5bp t+1: CAGR 5.07%/Sh 0.418/MDD 53.92% vs B&H 10.40%/0.638/44.36%; 518880.SS: 6.15%/0.538/27.99% vs MA55 6.47%/0.571/22.14%). Embedding in RMB v2.2 (EXP-034) reduced total return (91.13% vs 91.97%), Calmar (0.250 vs 0.252) and added 254 switches -> REJECTED as replacement for locked 13% Gold anchor. BTC-USD note: EMA20 slope improved Sharpe to 1.399 / MDD 50.22% (single-asset selection bias risk; t+2 delay collapsed BTC -13.3%/yr), kept strictly DESCRIPTIVE_ONLY."
+        },
+        {
+          "id": "EXP-037",
+          "date": "2026-12-31",
+          "ledger": "TV_SUPERTREND_SQUEEZE_MONITOR",
+          "status": "REJECTED",
+          "mode": "READ_ONLY_OBSERVATION",
+          "isolated": true,
+          "override_hard_veto": false,
+          "script": "exp037_supertrend_squeeze.py",
+          "results_file": "exp037_results.json",
+          "summary": "Group A SuperTrend(10,3) loses on Sharpe & CAGR to MA55/MA55+3d on ALL 6 assets (BTC 43.85%/1.057 vs MA55 62.22%/1.264; QQQ 5.38%/0.430 vs MA55+3d 6.70%/0.485; 513310 38.73%/1.162 vs MA55 42.58%/1.258; 159915 8.31%/0.448 vs MA55+3d 12.07%/0.581; 518880 4.58%/0.452 vs MA55+3d 7.27%/0.607; GLD 3.71%/0.343 vs MA55+3d 4.88%/0.399). RMB v2.2 (EXP-034) sat swap cut switches 154->76 but lowered return (91.39%->85.73%) and Sharpe (0.576->0.554). Group B LazyBear Squeeze standalone REJECTED (QQQ -1.91%/-0.352, BTC 10.71%/0.697, 513310 0.39%/0.103); regime label DESCRIPTIVE_ONLY (BTC SQZ_ON fwd_20d tail<-10% = 23.0% vs NO_SQZ 17.7%, QQQ SQZ_OFF fwd_5d mean -0.27% / tail 8.7%)."
+        },
+        {
+          "id": "EXP-038",
+          "date": "2026-12-31",
+          "ledger": "RISK_PARITY_SPY_GLD_MONITOR",
+          "status": "CANDIDATE_SHADOW",
+          "mode": "READ_ONLY_OBSERVATION",
+          "isolated": true,
+          "override_hard_veto": false,
+          "script": "exp038_risk_parity_spy_gld.py",
+          "results_file": "exp038_results.json",
+          "summary": "Monthly first-Tuesday 63d inverse-vol RP (close[t]->open[t+1], 5bp one-way, ^IRX+50bp borrow). Unlevered RP_1x beats 100%/70-30/50-50 on Sharpe & Calmar across BOTH SPY+GLD and QQQ+GLD over 22Y (2004-2026): SPY+GLD RP_1x 11.22%/ShEx 0.742/MDD 31.67%/Cal 0.354 vs SPY 10.55%/0.530/55.19%/0.191; QQQ+GLD RP_1x 13.26%/0.826/31.23%/0.425 vs QQQ 14.92%/0.665/53.40%/0.279. Real ^IRX+50bp borrow eats 1.64%/yr on SPY+GLD 15vol (2017-2026: 19.68%->18.04%), dropping Calmar below RP_1x (0.614 vs 0.694). Kept strictly read-only CANDIDATE_SHADOW."
+        },
+        {
+          "id": "EXP-039",
+          "date": "2026-12-31",
+          "ledger": "OVERFITTING_AUDIT_TOOLKIT",
+          "status": "DESCRIPTIVE_ONLY / AUDIT_TOOL",
+          "mode": "READ_ONLY_OBSERVATION",
+          "isolated": true,
+          "isolated_from_trading_weights": true,
+          "override_hard_veto": false,
+          "script": "exp039_overfitting_audit.py",
+          "results_file": "exp039_results.json",
+          "references": [
+            "Lo (2002): The Statistics of Sharpe Ratios",
+            "Bailey & López de Prado (2014): The Deflated Sharpe Ratio",
+            "Bailey, Borwein, López de Prado & Zhu (2017): PBO / CSCV"
+          ],
+          "summary": "Read-only overfitting audit (Lo 2002 q=10, DSR N_local/N_global=100, CSCV PBO S=10). Self-tests PASS. EXP-038 SPY+GLD 2017-2026 RP_1x: Lo 1.079->1.157 (-6.7%), PBO 61.9% (2004-2026: 43.7%). EXP-037 QQQ ST(10,3): PBO 71.0%; BTC Lo 1.057->0.907 (+16.6% inflation). EXP-036 GLD: PBO 63.5%; BTC Lo 1.092->0.998 (+9.4%). EXP-034 (JoinQuant summary-only): Lo/PBO 待核; 2024-2026 approx DSR(loc=4)=0.7754, DSR(glb=100)=0.2358."
+        },
+        {
+          "id": "EXP-040",
+          "date": "2027-01-01",
+          "ledger": "LIGHTWEIGHT_MACRO_INDICATORS",
+          "variant": "Four lightweight read-only indicators: rates×HY 2x2, sector breadth, breakout extension, gold/oil ratio percentiles",
+          "script": "exp040_four_lightweight_indicators.py",
+          "results_file": "exp040_results.json",
+          "window": "study1 2024-01-31~2026-12-30; study2 2018-07-25~2026-12-31; study4 2000-08-30~2026-12-29",
+          "status": "DESCRIPTIVE_ONLY / GOLD_OIL_EFFECTIVE",
+          "mode": "READ_ONLY_OBSERVATION",
+          "isolated": true,
+          "isolated_from_trading_weights": true,
+          "override_hard_veto": false,
+          "isolated_from": [
+            "USD_PORTFOLIO_V2_0",
+            "RMB_ASHARE_DIVIDEND_V2_2",
+            "desk_data",
+            "hardVeto"
+          ],
+          "summary": "Read-only EXP-040. Gold/oil ratio (GC=F / DCOILWTICO) is the only sleeve marked EFFECTIVE as a medium/long-horizon macro state filter; dashboard card cites 1260d HIGH>80% and LOW<20% forward SPY/GLD/XLE stats. >1.0 ATR breakout is REJECTED as equity timing (SPY BREAKOUT_LONG CAGR -1.09% vs B&H 10.65%) and kept only as a do-not-chase observation. Does not change USD v2.0 or RMB v2.2 weights and does not override hardVeto."
         }
       ]
     },
@@ -5451,8 +5642,8 @@
       "window_days": 60,
       "dxy_spy_corr_60d": -0.035,
       "dxy_spy_beta_60d": -0.008,
-      "usdjpy_spy_corr_60d": 0.063,
-      "eurusd_spy_corr_60d": -0.183,
+      "usdjpy_spy_corr_60d": 0.026,
+      "eurusd_spy_corr_60d": -0.199,
       "obs": 60,
       "contamination_level": "INDEPENDENT_FX_SIGNAL",
       "contamination_label": "独立汇率信号（风险情绪污染低）"
@@ -5709,7 +5900,7 @@
       "low_lt20": "SPY -2.44%/-3.56% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-01T23:27:48Z"
+    "updated_at_utc": "2027-01-01T23:37:24Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -5942,7 +6133,7 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-01T23:27:49Z"
+    "updated_at_utc": "2027-01-01T23:37:25Z"
   }
 };
 
@@ -6101,17 +6292,19 @@
     if (tbitDates.length) pendingItems.push(`Farside BTC ETF ${tbitDates.join('/')} 原 ARKB 已于 12/15 更名 TBIT，发行商代码迁移期暂缺该列（其余 11 家均为官方 FINAL，标 FINAL_EX_TBIT）`);
     if (m10.cn10y_pct === null || m10.cn10y_pct === undefined) pendingItems.push('CN10Y 待核');
     if (String(m2.srf_yoy_same_day || '').includes('待核')) pendingItems.push('YoY SRF 待核');
-    const uncfgTv = (m6.boards || []).filter(b => b.status !== 'ACTIVE').length;
+    const synthTv = (m6.boards || []).filter(b => b.status === 'SYNTHESIZED' || b.synthesized === true || String(b.status_label || '').includes('合成板')).length;
+    const uncfgTv = (m6.boards || []).filter(b => b.status !== 'ACTIVE' && b.status !== 'SYNTHESIZED' && b.synthesized !== true).length;
     if (uncfgTv > 0) pendingItems.push(`TV ${uncfgTv} 板未配置`);
-    pendingItems.push('TV 10/10 板与黄金宏观层已全量激活；A股 20 ETF 已接盘口主力净流，一级份额变动自次日快照起自动比对');
+    if (synthTv > 0) pendingItems.push(`TV SB-06~10 为 SYNTHESIZED / 合成板（Yahoo/FRED/OKX 实盘合成，非 Gmail ACTIVE）`);
+    pendingItems.push('TV SB-01~05 为 Gmail ACTIVE；黄金宏观层已注入 SB-03；A股 20 ETF 已接盘口主力净流，一级份额变动自次日快照起自动比对');
     document.getElementById('overview-pending-bar').innerHTML = `
       <span class="px-1.5 py-0.5 rounded badge-cyan mono text-[10px] font-semibold">口径 / 状态</span>
       <span>${pendingItems.join('；')}。</span>
     `;
     const tvAct = document.getElementById('tv-active-pill');
     const tvPen = document.getElementById('tv-pending-pill');
-    if (tvAct) tvAct.textContent = `${String(m6.active_count ?? 10).padStart(2,'0')} ACTIVE`;
-    if (tvPen) tvPen.textContent = `${String(m6.unconfigured_count ?? 0).padStart(2,'0')} 待核`;
+    if (tvAct) tvAct.textContent = `${String(m6.active_count ?? 5).padStart(2,'0')} ACTIVE`;
+    if (tvPen) tvPen.textContent = `${String(m6.synthesized_count ?? 0).padStart(2,'0')} 合成板`;
     const cn10yBadge = document.getElementById('cn10y-status-badge');
     if (cn10yBadge) {
       cn10yBadge.className = `text-[10px] px-2 py-0.5 rounded mono ${m10.cn10y_pct !== null ? 'badge-green' : 'badge-yellow'}`;
@@ -6519,18 +6712,22 @@
     document.getElementById('tv-boards-grid').innerHTML = m6.boards.map(b => {
       const m = b.metrics || {};
       const entries = Object.entries(m).slice(0, 3);
+      const synthesized = b.status === 'SYNTHESIZED' || b.synthesized === true || String(b.status_label || '').includes('合成板');
+      const live = b.status === 'ACTIVE' || synthesized;
+      const badgeText = synthesized ? (b.status_label || 'SYNTHESIZED / 合成板') : (b.status === 'ACTIVE' ? 'ACTIVE' : '待核');
+      const badgeClass = synthesized ? 'badge-yellow' : (b.status === 'ACTIVE' ? 'badge-green' : 'badge-gray');
       return `
-        <div class="term-panel p-4 space-y-2.5 ${b.status==='ACTIVE'?'':'opacity-70'}">
+        <div class="term-panel p-4 space-y-2.5 ${live?'':'opacity-70'}">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] mono text-[#38BDF8]">${b.id} <span class="text-[#7D8B99] ml-1">${b.timestamp_utc || '未接入 / 无时间戳'}</span></span>
             <div class="flex items-center gap-1.5">
-              <span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold ${b.status==='ACTIVE'?'badge-green':'badge-gray'}">${b.status==='ACTIVE'?'ACTIVE':'待核'}</span>
-              ${b.status==='ACTIVE'?`<span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold badge-red">${b.signal}</span>`:''}
+              <span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold ${badgeClass}">${badgeText}</span>
+              ${live?`<span class="text-[10px] px-1.5 py-0.5 rounded mono font-semibold badge-red">${b.signal}</span>`:''}
             </div>
           </div>
           <div class="text-sm font-bold text-white">${b.name}</div>
           <div class="text-xs text-[#9CA3AF]">${b.headline}</div>
-          ${b.status==='ACTIVE' && entries.length ? `
+          ${live && entries.length ? `
             <div class="grid grid-cols-3 gap-2 pt-1">
               ${entries.map(([k, v]) => `
                 <div class="term-sub p-2">
@@ -6856,6 +7053,7 @@
           <span class="text-[#38BDF8]">APPEND-ONLY RESEARCH LEDGER · 夏普折减卡 (CARVER 0.5× / VERTOX)</span>
           <span class="px-1.5 py-0.5 rounded badge-gray">K=${rl.total_variants_k} · ACTIVE ${rl.active_count} · REJECT/FAIL ${rl.rejected_or_failed_count} · SHA ${rl.entries_sha256_16}</span>
         </div>
+        ${(rl.rejected_or_failed || []).length ? `<div class="text-[10px] text-[#7D8B99]">淘汰/失败留档: ${(rl.rejected_or_failed || []).map(v => `${v.id} ${v.status}`).join(' · ')}</div>` : ''}
         <div class="text-[11px] mono text-[#E5E7EB]">实盘折减夏普预期 (0.5×): RMB v2.2 <span class="text-[#F59E0B]">${rl.rmb_v22_carver_expected_live_sharpe}</span> (回测 ${rl.rmb_v22_backtest_sharpe_95y}) · USD v2.0 <span class="text-[#38BDF8]">${rl.usd_v2_carver_expected_live_sharpe}</span></div>
         <div class="text-[11px] text-[#9CA3AF]">• 多周期混合检验：${rl.ma_blend_test_verdict}</div>
         <div class="text-[11px] text-[#7D8B99]">• ${rl.overfitting_note}</div>
@@ -7622,7 +7820,7 @@
         if (go.stale_flag) badges.push(`<span class="ia-badge ia-badge-stale">stale: DCOILWTICO (${go.oil_latest_date})</span>`);
         badges.push(`<span class="ia-badge ia-badge-pending">待核: 513310 IOPV / AH / CN10Y / ZQ-SR1</span>`);
         badges.push(`<span class="ia-badge ia-badge-pending">DEGRADED: Farside BTC 纯FINAL滞后</span>`);
-        badges.push(`<span class="ia-badge ia-badge-pending">待配置: TV SB-06~10</span>`);
+        badges.push(`<span class="ia-badge ia-badge-pending">合成板: TV SB-06~10</span>`);
         zca.innerHTML = `<span class="text-[#7D8B99] mr-1">异常与待核汇总:</span>` + badges.join('');
       }
 
@@ -7672,8 +7870,9 @@
       const lgEl = document.getElementById('ia-l4-ledger');
       const rl = (DATA.module11_backtest && DATA.module11_backtest.research_ledger) || {};
       if (lgEl) {
-        const ids = (rl.entries || []).map(e => e.id).join(', ');
-        lgEl.textContent = `研究台账校验: total_variants_k=${rl.total_variants_k ?? '--'} · active=${rl.active_count ?? '--'} · rejected/failed=${rl.rejected_or_failed_count ?? '--'} · carver_haircut=${rl.carver_haircut_multiplier ?? '--'} | 已备案: ${ids || 'EXP-023..EXP-040'}`;
+        const ids = (rl.variant_ids || (rl.entries || []).map(e => e.id) || []).join(', ');
+        const rejectedIds = (rl.rejected_or_failed || []).map(e => e.id).join(', ');
+        lgEl.textContent = `研究台账校验: total_variants_k=${rl.total_variants_k ?? '--'} · active=${rl.active_count ?? '--'} · rejected/failed=${rl.rejected_or_failed_count ?? '--'} · carver_haircut=${rl.carver_haircut_multiplier ?? '--'} | 已备案: ${ids || 'EXP-001..EXP-040'} | 淘汰: ${rejectedIds || '--'}`;
       }
     } catch (err) {
       console.warn('IA v2.0 init warning:', err);

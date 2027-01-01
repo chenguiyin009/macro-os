@@ -229,5 +229,5 @@
     }
   ],
   "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-  "updated_at_utc": "2027-01-01T23:27:49Z"
+  "updated_at_utc": "2027-01-01T23:37:25Z"
 }

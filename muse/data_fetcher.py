@@ -11,6 +11,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+from zoneinfo import ZoneInfo
 import requests
 
 # Farside currently returns 403 for the Google-Agent UA. A desktop browser UA
@@ -470,6 +471,32 @@ def fetch_fred_series(series_id: str, tail_n: int = 40) -> Optional[Dict[str, An
     return None
 
 
+def yahoo_bar_timezone(symbol: str, meta: Optional[Dict[str, Any]] = None):
+    """Resolve the exchange timezone for a Yahoo daily bar.
+
+    US cash/futures closes must stay on the America/New_York session date so they
+    align with FRED. Other markets use Yahoo's exchangeTimezoneName when present.
+    """
+    meta = meta or {}
+    tz_name = meta.get("exchangeTimezoneName")
+    if isinstance(tz_name, str) and tz_name.strip():
+        try:
+            return ZoneInfo(tz_name.strip())
+        except Exception:
+            pass
+    sym = str(symbol or "")
+    if sym.endswith(".SS") or sym.endswith(".SZ"):
+        return ZoneInfo("Asia/Shanghai")
+    if sym.endswith("-USD"):
+        return timezone.utc
+    return ZoneInfo("America/New_York")
+
+
+def yahoo_bar_date(ts: Any, symbol: str = "", meta: Optional[Dict[str, Any]] = None) -> str:
+    tz = yahoo_bar_timezone(symbol, meta)
+    return datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
+
+
 def fetch_yahoo_chart(symbol: str, range_str: str = "1y") -> Optional[Dict[str, Any]]:
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range_str}&interval=1d"
     j = _get_json(url, timeout=8.0)
@@ -494,7 +521,7 @@ def fetch_yahoo_chart(symbol: str, range_str: str = "1y") -> Optional[Dict[str, 
         ac = adj_closes[i] if (adj_closes and i < len(adj_closes)) else c
         v = vols_raw[i] if i < len(vols_raw) else None
         if c is not None:
-            dt = datetime.fromtimestamp(t, tz=timezone.utc).strftime("%Y-%m-%d")
+            dt = yahoo_bar_date(t, symbol, meta)
             records.append({
                 "date": dt,
                 "close": float(c),
