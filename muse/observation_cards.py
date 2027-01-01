@@ -19,7 +19,10 @@ BASE_DIR = Path(__file__).resolve().parent
 GOLD_PATH = BASE_DIR / "gold_oil_ratio_latest.json"
 FED_PATH = BASE_DIR / "fed_net_liquidity_latest.json"
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    ),
     "Accept-Encoding": "identity",
 }
 FRED_HEADERS = {

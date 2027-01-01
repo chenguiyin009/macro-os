@@ -9,12 +9,20 @@ import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional
+from zoneinfo import ZoneInfo
 import requests
 
+# Farside currently returns 403 for the Google-Agent UA. A desktop browser UA
+# is the verified live fetch header; MuseDashboard/1.0 is used for FRED/JSON.
 HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36"
+    ),
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
 }
 # FRED currently returns 403 for the Google-Agent UA and times out for a bare browser UA.
 # This UA received real CSV responses from fredgraph.csv.
@@ -27,6 +35,11 @@ PUBLIC_JSON_HEADERS = {
     "User-Agent": "MuseDashboard/1.0 (read-only observation; contact=local)",
     "Accept": "application/json,*/*",
 }
+SINA_HEADERS = {
+    "User-Agent": "MuseDashboard/1.0 (read-only observation; contact=local)",
+    "Referer": "https://finance.sina.com.cn",
+    "Accept": "*/*",
+}
 
 MOMENTUM_POOL = [
     "NVDA", "MSFT", "GOOGL", "TSM", "AAPL", "SPCX",
@@ -34,7 +47,7 @@ MOMENTUM_POOL = [
 ]
 DEFENSIVE_WATCHLIST = ["KO", "LLY", "BRK-B", "SCHD", "GLD", "RSP", "TQQQ"]
 USD_PORTFOLIO_ETFS = ["QQQM", "VOO", "RSP", "BIL", "SPY"]
-MACRO_YAHOO = ["^VIX", "DX-Y.NYB", "GC=F", "BTC-USD", "^TNX", "^MOVE", "SPY", "XLK", "IWM", "SOXX", "QQQ", "KRE", "VNQ", "CMBS", "HG=F", "CL=F", "JPY=X", "CNY=X", "EURUSD=X", "^VIX3M", "^VXN"]
+MACRO_YAHOO = ["^VIX", "DX-Y.NYB", "GC=F", "BTC-USD", "^TNX", "^MOVE", "SPY", "XLK", "IWM", "SOXX", "QQQ", "NQ=F", "KRE", "VNQ", "CMBS", "HG=F", "CL=F", "JPY=X", "CNY=X", "EURUSD=X", "^VIX3M", "^VXN"]
 
 A_SHARE_20_ETFS = [
     ("159915", "0.159915", "159915.SZ", "创业板ETF易方达"),
@@ -458,6 +471,32 @@ def fetch_fred_series(series_id: str, tail_n: int = 40) -> Optional[Dict[str, An
     return None
 
 
+def yahoo_bar_timezone(symbol: str, meta: Optional[Dict[str, Any]] = None):
+    """Resolve the exchange timezone for a Yahoo daily bar.
+
+    US cash/futures closes must stay on the America/New_York session date so they
+    align with FRED. Other markets use Yahoo's exchangeTimezoneName when present.
+    """
+    meta = meta or {}
+    tz_name = meta.get("exchangeTimezoneName")
+    if isinstance(tz_name, str) and tz_name.strip():
+        try:
+            return ZoneInfo(tz_name.strip())
+        except Exception:
+            pass
+    sym = str(symbol or "")
+    if sym.endswith(".SS") or sym.endswith(".SZ"):
+        return ZoneInfo("Asia/Shanghai")
+    if sym.endswith("-USD"):
+        return timezone.utc
+    return ZoneInfo("America/New_York")
+
+
+def yahoo_bar_date(ts: Any, symbol: str = "", meta: Optional[Dict[str, Any]] = None) -> str:
+    tz = yahoo_bar_timezone(symbol, meta)
+    return datetime.fromtimestamp(int(ts), tz=tz).strftime("%Y-%m-%d")
+
+
 def fetch_yahoo_chart(symbol: str, range_str: str = "1y") -> Optional[Dict[str, Any]]:
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range_str}&interval=1d"
     j = _get_json(url, timeout=8.0)
@@ -482,7 +521,7 @@ def fetch_yahoo_chart(symbol: str, range_str: str = "1y") -> Optional[Dict[str, 
         ac = adj_closes[i] if (adj_closes and i < len(adj_closes)) else c
         v = vols_raw[i] if i < len(vols_raw) else None
         if c is not None:
-            dt = datetime.fromtimestamp(t, tz=timezone.utc).strftime("%Y-%m-%d")
+            dt = yahoo_bar_date(t, symbol, meta)
             records.append({
                 "date": dt,
                 "close": float(c),
@@ -610,6 +649,172 @@ def fetch_eastmoney_batch(secids: List[str]) -> Dict[str, Dict[str, Any]]:
     return out
 
 
+def _quote_row(code: str, name: str, price: Optional[float], prev_close: Optional[float], source: str) -> Optional[Dict[str, Any]]:
+    if price is None:
+        return None
+    chg = None
+    if prev_close not in (None, 0):
+        chg = round((price - prev_close) / prev_close * 100.0, 4)
+    return {
+        "f12": code,
+        "f14": name,
+        "f2": price,
+        "f18": prev_close,
+        "f3": chg,
+        "source": source,
+    }
+
+
+def fetch_eastmoney_quote_fallback(secid: str) -> Optional[Dict[str, Any]]:
+    """Single-name Eastmoney quote. Used when the batch ulist endpoint 502s."""
+    data = fetch_eastmoney_quote(secid)
+    if not data:
+        return None
+    raw_px = data.get("f43")
+    raw_prev = data.get("f60")
+    try:
+        px = float(raw_px) if raw_px not in (None, "-", "") else None
+        prev = float(raw_prev) if raw_prev not in (None, "-", "") else None
+    except (TypeError, ValueError):
+        return None
+    if px is None:
+        return None
+    # stock/get without fltt=2 returns price * 100 for these index quotes.
+    if px > 1000:
+        px = px / 100.0
+        if prev is not None:
+            prev = prev / 100.0
+    code = str(data.get("f57") or secid.split(".")[-1])
+    return _quote_row(code, str(data.get("f58") or code), px, prev, "eastmoney_stock_get")
+
+
+def fetch_sina_ah_premium() -> Optional[Dict[str, Any]]:
+    try:
+        r = requests.get("https://hq.sinajs.cn/list=hkHSAHP", headers=SINA_HEADERS, timeout=8.0)
+        if r.status_code != 200:
+            return None
+        text = r.content.decode("gbk", errors="ignore")
+        if '="' not in text:
+            return None
+        payload = text.split('="', 1)[1].rstrip('";\n')
+        parts = payload.split(",")
+        if len(parts) < 7:
+            return None
+        last = float(parts[6]) if parts[6] else None
+        prev = float(parts[3]) if parts[3] else None
+        return _quote_row("HSAHP", "AH股溢价", last, prev, "sina_hkHSAHP")
+    except Exception:
+        return None
+
+
+def fetch_chinabond_cn10y() -> Optional[Dict[str, Any]]:
+    end = datetime.now(timezone.utc).date()
+    start = end - timedelta(days=14)
+    url = (
+        "https://yield.chinabond.com.cn/cbweb-czb-web/czb/historyQuery"
+        f"?startDate={start.isoformat()}&endDate={end.isoformat()}&gjqx=0&locale=cn_ZH&qxmc=1"
+    )
+    try:
+        r = requests.get(url, headers=PUBLIC_JSON_HEADERS, timeout=15.0)
+        if r.status_code != 200:
+            return None
+        payload = r.json()
+        rows = payload.get("heList") or []
+        dated = []
+        for row in rows:
+            if not isinstance(row, dict):
+                continue
+            dt = str(row.get("workTime") or "")[:10]
+            raw = row.get("tenYear")
+            if not dt or raw in (None, "", "null"):
+                continue
+            try:
+                dated.append((dt, float(raw)))
+            except (TypeError, ValueError):
+                continue
+        if not dated:
+            return None
+        dated.sort(key=lambda x: x[0])
+        latest_dt, latest_val = dated[-1]
+        prev_val = dated[-2][1] if len(dated) >= 2 else None
+        out = _quote_row("CN10Y", "中债国债10Y", latest_val, prev_val, "chinabond_historyQuery")
+        if out:
+            out["as_of"] = latest_dt
+        return out
+    except Exception:
+        return None
+
+
+def fetch_tencent_index_quote(symbol: str, code: str, name: str) -> Optional[Dict[str, Any]]:
+    try:
+        r = requests.get(f"https://qt.gtimg.cn/q={symbol}", headers=HEADERS, timeout=8.0)
+        if r.status_code != 200:
+            return None
+        text = r.content.decode("gbk", errors="ignore")
+        if '="' not in text or "none_match" in text:
+            return None
+        payload = text.split('="', 1)[1].rstrip('";\n')
+        parts = payload.split("~")
+        if len(parts) < 5:
+            return None
+        price = float(parts[3]) if parts[3] else None
+        prev = float(parts[4]) if parts[4] else None
+        return _quote_row(code, parts[1] or name, price, prev, "tencent_qt_fallback")
+    except Exception:
+        return None
+
+
+def fetch_yahoo_index_quote(symbol: str, code: str, name: str) -> Optional[Dict[str, Any]]:
+    y = fetch_yahoo_chart(symbol, "5d")
+    if not y or y.get("price") is None:
+        return None
+    return _quote_row(code, name, float(y["price"]), _flt_or_none(y.get("prev_close")), f"yahoo:{symbol}")
+
+
+def _flt_or_none(v: Any) -> Optional[float]:
+    try:
+        return float(v) if v is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def resolve_china_index_quote(kind: str, em_batch: Dict[str, Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    """Independent public fallbacks for AH premium / CN10Y / 000922. Never fabricates."""
+    key = {"ah": "HSAHP", "cn10y": "CN10Y", "csi": "000922"}[kind]
+    row = em_batch.get(key) if isinstance(em_batch, dict) else None
+    if isinstance(row, dict) and _flt_or_none(row.get("f2")) is not None:
+        out = dict(row)
+        out.setdefault("source", "eastmoney_ulist")
+        return out
+    if kind == "ah":
+        for fn in (
+            lambda: fetch_eastmoney_quote_fallback("100.HSAHP"),
+            fetch_sina_ah_premium,
+        ):
+            got = fn()
+            if got and _flt_or_none(got.get("f2")) is not None:
+                return got
+        return None
+    if kind == "cn10y":
+        for fn in (
+            lambda: fetch_eastmoney_quote_fallback("171.CN10Y"),
+            fetch_chinabond_cn10y,
+        ):
+            got = fn()
+            if got and _flt_or_none(got.get("f2")) is not None:
+                return got
+        return None
+    for fn in (
+        lambda: fetch_eastmoney_quote_fallback("1.000922"),
+        lambda: fetch_tencent_index_quote("sh000922", "000922", "中证红利"),
+        lambda: fetch_yahoo_index_quote("000922.SS", "000922", "中证红利"),
+    ):
+        got = fn()
+        if got and _flt_or_none(got.get("f2")) is not None:
+            return got
+    return None
+
+
 def fetch_eastmoney_quote(secid: str) -> Optional[Dict[str, Any]]:
     url = f"https://push2.eastmoney.com/api/qt/stock/get?secid={secid}&fields=f43,f44,f45,f46,f47,f48,f57,f58,f60,f84,f170"
     j = _get_json(url, timeout=6.0)
@@ -721,7 +926,7 @@ def fetch_cnn_fear_greed() -> Optional[Dict[str, Any]]:
         r = requests.get(
             "https://production.dataviz.cnn.io/index/fearandgreed/graphdata",
             headers={
-                "User-Agent": "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)",
+                "User-Agent": HEADERS["User-Agent"],
                 "Accept": "application/json",
                 "Referer": "https://www.cnn.com/markets/fear-and-greed",
             },
@@ -745,7 +950,7 @@ def fetch_cnn_fear_greed() -> Optional[Dict[str, Any]]:
 
 def fetch_all() -> Dict[str, Any]:
     t0 = time.time()
-    fred_ids = ["DFII10", "DGS10", "DGS2", "DGS1", "DTWEXBGS", "RRPONTSYD", "DFEDTARU", "IORB", "BAMLH0A0HYM2", "BAMLC0A0CM", "WALCL", "WRESBAL", "WLRRAL", "WTREGEN"]
+    fred_ids = ["DFII10", "DGS10", "DGS2", "DGS1", "DTWEXBGS", "RRPONTSYD", "DFEDTARU", "IORB", "BAMLH0A0HYM2", "BAMLC0A0CM", "WALCL", "WRESBAL", "WLRRAL", "WTREGEN", "CPIAUCSL", "UNRATE", "INDPRO", "CHNLOLITOAASTSAM"]
     all_yf = list(dict.fromkeys(
         MOMENTUM_POOL + DEFENSIVE_WATCHLIST + USD_PORTFOLIO_ETFS + MACRO_YAHOO
         + [x[2] for x in A_SHARE_20_ETFS] + [x[2] for x in DIV_EXTRA_ETFS]
@@ -792,15 +997,19 @@ def fetch_all() -> Dict[str, Any]:
                     "main_net_inflow_rmb": _flt(q.get("f62")),
                     "main_net_inflow_date": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
                 }
-        hsahp_raw = em_batch.get("HSAHP") or {}
-        cn10y_raw = em_batch.get("CN10Y") or {}
-        csi_div_raw = em_batch.get("000922") or {}
+        hsahp_raw = resolve_china_index_quote("ah", em_batch) or {}
+        cn10y_raw = resolve_china_index_quote("cn10y", em_batch) or {}
+        csi_div_raw = resolve_china_index_quote("csi", em_batch) or {}
 
     china_indicators = {
         "ah_premium": round(_flt(hsahp_raw.get("f2")), 2) if _flt(hsahp_raw.get("f2")) is not None else None,
         "ah_prev": round(_flt(hsahp_raw.get("f18")), 2) if _flt(hsahp_raw.get("f18")) is not None else None,
+        "ah_premium_source": hsahp_raw.get("source"),
         "cn10y_pct": round(_flt(cn10y_raw.get("f2")), 4) if _flt(cn10y_raw.get("f2")) is not None else None,
+        "cn10y_source": cn10y_raw.get("source"),
+        "cn10y_date": cn10y_raw.get("as_of"),
         "csi_div_index": round(_flt(csi_div_raw.get("f2")), 2) if _flt(csi_div_raw.get("f2")) is not None else None,
+        "csi_div_index_source": csi_div_raw.get("source"),
         "csi_div_yield_pct": None,
         "csi_div_yield_date": None,
         "csi_div_yield_source": None,
@@ -852,12 +1061,11 @@ def fetch_all() -> Dict[str, Any]:
     csi_feed = external_feeds.get("csi_000922_dividend_yield") or {}
     fallback_yield = csi_feed.get("yield_pct")
     fallback_date = csi_feed.get("as_of") or csi_feed.get("as_of_date")
-    if fallback_yield is None:
-        fallback_yield = 4.17
-        fallback_date = fallback_date or "2026-12-15"
     china_indicators["csi_div_yield_pct"] = float(fallback_yield) if fallback_yield is not None else None
     china_indicators["csi_div_yield_date"] = fallback_date
-    china_indicators["csi_div_yield_source"] = csi_feed.get("source") or "external_feeds.json fallback (CSI 000922)"
+    china_indicators["csi_div_yield_source"] = csi_feed.get("source") or (
+        "external_feeds.json fallback (CSI 000922)" if fallback_yield is not None else None
+    )
     stale_flag = bool(csi_feed.get("stale")) if "stale" in csi_feed else False
     try:
         if fallback_date:
@@ -867,6 +1075,8 @@ def fetch_all() -> Dict[str, Any]:
         else:
             stale_flag = True
     except Exception:
+        stale_flag = True
+    if fallback_yield is None:
         stale_flag = True
     china_indicators["csi_div_yield_stale"] = stale_flag
 
