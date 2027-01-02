@@ -68,6 +68,8 @@ node_modules/
 
 # --- Local backups (never commit) ---
 *.bak_*
+muse/.daily_update_backup/
+muse/.*.tmp
 
 # --- Generated reports / analysis outputs (regenerable) ---
 output/*.md

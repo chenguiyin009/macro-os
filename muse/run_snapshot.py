@@ -9,6 +9,7 @@ import json
 import os
 import sys
 from datetime import datetime
+from pathlib import Path
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SNAP_DIR = os.path.join(BASE_DIR, "snapshots")
@@ -173,6 +174,20 @@ def main():
     as_of = args.as_of
 
     raw = fetch_all()
+    from farside_persist import persist_live_farside_rows
+
+    persist_result = persist_live_farside_rows(raw.get("farside_btc_live_rows"))
+    if persist_result.get("wrote"):
+        raw["external_feeds_updated_utc"] = json.loads(
+            Path(BASE_DIR, "external_feeds.json").read_text(encoding="utf-8")
+        ).get("updated_at_utc")
+        print(
+            "FARSIDE_FEEDS_PERSISTED",
+            "added=",
+            persist_result.get("added_dates"),
+            "upgraded=",
+            persist_result.get("upgraded_dates"),
+        )
     prev_snap = load_previous_snapshot(as_of)
     fred = raw.get("fred") or {}
     missing_fred = [

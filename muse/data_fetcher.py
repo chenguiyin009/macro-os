@@ -170,22 +170,30 @@ def fetch_farside_btc_live(last_n: int = 10) -> Optional[List[Dict[str, Any]]]:
             continue
         ibit_v = _num(cells[1])
         fbtc_v = _num(cells[2])
-        arkb_raw = cells[4].strip()
+        bitb_v = _num(cells[3]) if len(cells) > 3 else None
+        issuer_col_raw = cells[4].strip()
         issuer_cells = cells[1:-1]
-        if arkb_raw == "-":
+        if issuer_col_raw == "-":
             st = "FINAL_EX_TBIT"
         elif any(c == "-" for c in issuer_cells):
             st = "PRELIM"
         else:
             st = "FINAL"
-        parsed.append({
+        row = {
             "date": iso_date,
             "total": round(total_v, 1),
             "ibit": ibit_v,
             "fbtc": fbtc_v,
-            "arkb": _num(arkb_raw),
+            "bitb": bitb_v,
             "status": st,
-        })
+            "source": "Farside Investors",
+        }
+        # Farside renamed ARKB to TBIT on 2026-12-15; column 4 is that issuer.
+        if iso_date >= "2026-12-15" or "TBIT" in target_tbl:
+            row["tbit"] = _num(issuer_col_raw)
+        else:
+            row["arkb"] = _num(issuer_col_raw)
+        parsed.append(row)
     return parsed[-last_n:] if parsed else None
 
 
@@ -1028,33 +1036,9 @@ def fetch_all() -> Dict[str, Any]:
 
     live_farside = f_farside.result() or []
     cached_farside = external_feeds.get("farside_btc_flows", {}).get("rows", []) or []
+    from farside_persist import merge_farside_rows
 
-    def _farside_score(r: Dict[str, Any]) -> tuple:
-        has_ibit = 1 if r.get("ibit") is not None else 0
-        has_fbtc = 1 if r.get("fbtc") is not None else 0
-        st = str(r.get("status") or "").upper()
-        st_rank = 3 if st == "FINAL" else (2 if "FINAL" in st else (1 if st and st != "PRELIM" else 0))
-        non_null_keys = sum(1 for k, v in r.items() if k not in ("date", "status") and v is not None)
-        return (has_ibit + has_fbtc, st_rank, non_null_keys)
-
-    merged_fs: Dict[str, Dict[str, Any]] = {}
-    for row in cached_farside:
-        d = row.get("date")
-        if d:
-            merged_fs[d] = dict(row)
-    for row in live_farside:
-        d = row.get("date")
-        if not d:
-            continue
-        if d not in merged_fs or _farside_score(row) >= _farside_score(merged_fs[d]):
-            # Preserve extra verified keys (e.g. bitb/btc/gbtc) if missing in live row
-            if d in merged_fs and _farside_score(row)[:2] == _farside_score(merged_fs[d])[:2]:
-                combined = dict(merged_fs[d])
-                combined.update(row)
-                merged_fs[d] = combined
-            else:
-                merged_fs[d] = dict(row)
-    farside_btc_flows = [merged_fs[d] for d in sorted(merged_fs.keys())]
+    farside_btc_flows, _ = merge_farside_rows(cached_farside, live_farside)
     fed_hawk_dove = external_feeds.get("fed_hawk_dove")
     zq_sr1_basis_bp = external_feeds.get("zq_sr1_basis_bp")
 
@@ -1104,6 +1088,7 @@ def fetch_all() -> Dict[str, Any]:
         "eastmoney_etfs": em_quotes,
         "china_indicators": china_indicators,
         "farside_btc_flows": farside_btc_flows,
+        "farside_btc_live_rows": live_farside,
         "fed_hawk_dove": fed_hawk_dove,
         "zq_sr1_basis_bp": zq_sr1_basis_bp,
         "fed_scoos": external_feeds.get("fed_scoos"),
