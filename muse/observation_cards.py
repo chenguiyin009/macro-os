@@ -31,9 +31,9 @@ FRED_HEADERS = {
 }
 
 GOLD_BENCHMARK = {
-    "high_gt80": "SPY +5.28%/+10.33% · GLD +3.38%/+6.43% · XLE +5.48%/+9.96% (63d/126d)",
-    "high_split_xle_126d": "黄金上涨主导 XLE 126d +13.77% vs 油价下跌主导 +5.74%",
-    "low_lt20": "SPY -2.44%/-3.56% (63d/126d)",
+    "high_gt80": "SPY +5.30%/+10.34% · GLD +3.34%/+6.41% · XLE +5.49%/+9.95% (63d/126d)",
+    "high_split_xle_126d": "黄金上涨主导 XLE 126d +13.72% vs 油价下跌主导 +5.66%",
+    "low_lt20": "SPY -2.46%/-3.57% (63d/126d)",
 }
 GOLD_FOOTNOTE = (
     "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；"
