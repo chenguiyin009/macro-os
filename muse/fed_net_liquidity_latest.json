@@ -5,7 +5,7 @@
   "override_hard_veto": false,
   "status": "OK",
   "as_of_date": "2026-12-30",
-  "age_days": 2,
+  "age_days": 3,
   "stale_flag": false,
   "walcl_b": 6750.64,
   "wtregen_b": 899.43,
@@ -229,5 +229,5 @@
     }
   ],
   "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-  "updated_at_utc": "2027-01-01T23:37:25Z"
+  "updated_at_utc": "2027-01-02T03:54:36Z"
 }

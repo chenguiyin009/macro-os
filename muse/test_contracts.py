@@ -190,6 +190,13 @@ def test_farside_status_preserved_and_stale_degraded():
     with open(os.path.join(BASE_DIR, "external_feeds.json"), "r", encoding="utf-8") as f:
         feeds = json.load(f)
     rows = feeds["farside_btc_flows"]["rows"]
+    # Use an independent fixture to keep testing preservation of partial statuses,
+    # even after the saved feed receives completed live data.
+    rows = json.loads(json.dumps(rows))
+    for fixture_row in rows:
+        if fixture_row["date"] in ("2026-12-24", "2026-12-28"):
+            fixture_row["status"] = "FINAL_EX_TBIT"
+            fixture_row.pop("tbit", None)
     source_status = {r["date"]: r["status"] for r in rows}
     raw = {"farside_btc_flows": rows, "fred": {}, "yahoo": {}}
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>宏观舵 — 投资与交易监测系统 (2027-01-01)</title>
+  <title>宏观舵 — 投资与交易监测系统 (2027-01-02)</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lightweight-charts@5/dist/lightweight-charts.standalone.production.js"></script>
@@ -1077,11 +1077,11 @@
   <script>
     const DATA = {
   "meta": {
-    "system": "宏观舵 (2027-01-01 Calibrated)",
-    "as_of": "2027-01-01",
-    "fetched_at_utc": "2027-01-01T23:37:24Z",
+    "system": "宏观舵 (2027-01-02 Calibrated)",
+    "as_of": "2027-01-02",
+    "fetched_at_utc": "2027-01-02T03:54:35Z",
     "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 21.24,
+    "elapsed_sec": 25.32,
     "mode": "READ_ONLY_OBSERVATION",
     "field_dates": {
       "fields": {
@@ -1150,7 +1150,7 @@
         "IG_OAS"
       ]
     },
-    "observation_cards_attached_utc": "2027-01-01T23:37:25Z"
+    "observation_cards_attached_utc": "2027-01-02T03:54:36Z"
   },
   "field_dates": {
     "fields": {
@@ -1220,8 +1220,8 @@
     ]
   },
   "module1_desk_data": {
-    "version": "2027-01-01.v3",
-    "as_of": "2027-01-01",
+    "version": "2027-01-02.v3",
+    "as_of": "2027-01-02",
     "stance": "risk_off",
     "mode": "defend",
     "composite_cap": 0.2,
@@ -1359,7 +1359,7 @@
     "do_today": [
       "保持 USD 账本防御姿态（cap=0.20，流动性 RED），跟踪 QQQM 下一未跨越回撤档与 NQ 状态机",
       "按独立 RMB v2.2 账本核对 70% A/H 红利底仓 + 13% 黄金(518880) + 双腿 12% 趋势卫星(6% 513310.XSHG + 6% 159915.XSHE 独立 MA55 开关，IOPV<2.5% 门控仅限 513310) + 5% 日利（严禁跨账本混仓）",
-      "跟踪 2027/01/01–01/02 S. 6088 预计生效（待联邦公报确认）、2027/01/01 元旦：美股与美债双双休市；同步核对 DTS Table II 现金流拆解与 SOFR-IORB 利差演进"
+      "跟踪 NY Fed 年末 $20.5B SRF 到期（12/31 投放）& 2027 首个 SOFR 公布、01/08 08:30 ET 非农就业报告 (12月)；同步核对 DTS Table II 现金流拆解与 SOFR-IORB 利差演进"
     ],
     "dont_today": [
       "不在 NQ 状态 NEUTRAL 且 DFII10 2.9% 高位时追高美股科技或手动加杠杆",
@@ -1461,8 +1461,8 @@
     "gold_stance": "中性偏空/等回抽 (受实际利率2.9%+强美元107.45压制，不追高)",
     "revision_log": [
       {
-        "version": "2027-01-01.v3",
-        "ts": "2027-01-01T23:37:24Z",
+        "version": "2027-01-02.v3",
+        "ts": "2027-01-02T03:54:35Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -1750,13 +1750,13 @@
         "id": "R6",
         "name": "Tax / Auction Settlement Calendar",
         "triggered": false,
-        "detail": "1/1 不在每月15-16日企业税/交割观察窗"
+        "detail": "1/2 不在每月15-16日企业税/交割观察窗"
       },
       {
         "id": "R7",
         "name": "GSE 15th-25th Buffer Window",
         "triggered": false,
-        "detail": "1/1 不在GSE 15-25日资金回流喘息窗"
+        "detail": "1/2 不在GSE 15-25日资金回流喘息窗"
       },
       {
         "id": "R8",
@@ -1825,19 +1825,9 @@
     "calendar_blind_window": {
       "tag": "CALENDAR_BLIND_WINDOW",
       "active": true,
-      "window_label": "12/31 正式年终收盘：US10Y 5.21% (+15bp)、SPX 7,265.61 (-0.90%)、布油 $90.33、铜 $6.0310 · 12/31 美债提前收盘 14:00 ET & 2Y/5Y/7Y 结算 · 2027/01/01 元旦：美股与美债双双休市",
+      "window_label": "2027/01/01 元旦：美股与美债双双休市",
       "override_hard_veto": false,
       "matched_events": [
-        {
-          "date": "2026-12-31",
-          "label": "12/31 正式年终收盘：US10Y 5.21% (+15bp)、SPX 7,265.61 (-0.90%)、布油 $90.33、铜 $6.0310",
-          "phase": "YEAR_END_OFFICIAL_CLOSE"
-        },
-        {
-          "date": "2026-12-31",
-          "label": "12/31 美债提前收盘 14:00 ET & 2Y/5Y/7Y 结算",
-          "phase": "YEAR_END_SETTLEMENT"
-        },
         {
           "date": "2027-01-01",
           "label": "2027/01/01 元旦：美股与美债双双休市",
@@ -1872,7 +1862,7 @@
       "q91_basis_trade_largest_decrease_pct": 63.2,
       "basis_x_auction_resonance": false,
       "stale_quarterly": false,
-      "age_days": 15,
+      "age_days": 16,
       "note": "低频季度结构锚（EXP-023），仅作只读背景注记，严禁覆盖日频 NY Fed/DTS 状态机。"
     },
     "h41_backdrop": {
@@ -1950,7 +1940,7 @@
         }
       ],
       "latest_date": "2026-12-10",
-      "age_days": 22,
+      "age_days": 23,
       "stale": false,
       "status": "OK",
       "source": "US TreasuryDirect TA_WS",
@@ -1990,23 +1980,23 @@
           "spike_filtered": false
         },
         "eurusd": {
-          "last": 1.0544,
-          "ret_5d_pct": -1.22,
-          "med5_now": 1.0629,
+          "last": 1.0597,
+          "ret_5d_pct": -0.99,
+          "med5_now": 1.0675,
           "med5_prev": 1.0703,
-          "med5_ret_pct": -0.69,
-          "ma20": 1.0731,
-          "vs_ma20_pct": -0.95,
+          "med5_ret_pct": -0.26,
+          "ma20": 1.0746,
+          "vs_ma20_pct": -0.66,
           "spike_filtered": true
         },
         "usdjpy": {
-          "last": 162.55,
-          "ret_5d_pct": 0.46,
-          "med5_now": 162.55,
+          "last": 162.427,
+          "ret_5d_pct": 0.51,
+          "med5_now": 162.427,
           "med5_prev": 161.691,
-          "med5_ret_pct": 0.53,
-          "ma20": 161.6502,
-          "vs_ma20_pct": 0.56,
+          "med5_ret_pct": 0.46,
+          "ma20": 161.5516,
+          "vs_ma20_pct": 0.54,
           "spike_filtered": false
         }
       },
@@ -2071,14 +2061,14 @@
       },
       "forward_calendar": {
         "horizon_days": 14,
-        "as_of": "2027-01-01",
+        "as_of": "2027-01-02",
         "net_forward_bias": "EASING",
         "net_forward_label": "偏松（前瞻宽松窗）",
         "events": [
           {
             "window": "GSE 15-25日资金回流窗",
-            "range": "01-15 → 01-15",
-            "status": "T+14",
+            "range": "01-15 → 01-16",
+            "status": "T+13",
             "bias": "EASING",
             "note": "房利美/房地美本息资金回流货币市场，阶段性缓解回购压力"
           }
@@ -2227,17 +2217,9 @@
       "status": "READ_ONLY_REFERENCE",
       "stale_flag": true,
       "stale_note": "鹰鸽指数无新来源，保留原值，标过期/待核",
-      "age_days": 17
+      "age_days": 18
     },
     "upcoming_watch_events": [
-      {
-        "date": "2027-01-01",
-        "label": "2027/01/01–01/02 S. 6088 预计生效（待联邦公报确认）"
-      },
-      {
-        "date": "2027-01-01",
-        "label": "2027/01/01 元旦：美股与美债双双休市"
-      },
       {
         "date": "2027-01-04",
         "label": "01/04 NY Fed 年末 $20.5B SRF 到期（12/31 投放）& 2027 首个 SOFR 公布"
@@ -2253,11 +2235,19 @@
       {
         "date": "2027-01-19",
         "label": "2027/01/19 BIS 11 月规则公众意见截止"
+      },
+      {
+        "date": "2027-01-27",
+        "label": "01/27 14:00 ET FOMC利率决议"
+      },
+      {
+        "date": "2027-01-28",
+        "label": "01/28 四大云厂 2027 Capex 指引核验（1–2 月财报季）"
       }
     ],
     "look_ahead_levels": [
-      "01/01 元旦美股休市",
       "01/08 08:30 ET 非农就业报告 (12月)",
+      "01/13 08:30 ET 美国CPI (12月)",
       "资金面关口: 7d ΔTGA +52.66B (警戒 >+$50B)；债务上限剩余 $405.26B (预计 X-date 2027-02-16)",
       "利率关口: DFII10 2.9%；10Y美债 5.00%心理关口"
     ]
@@ -2280,7 +2270,7 @@
     "gold_stance_note": "黄金姿态不独立发令，直接服从 desk_data: 中性偏空/等回抽 (受实际利率2.9%+强美元107.45压制，不追高)",
     "history_log": [
       {
-        "date": "2027-01-01",
+        "date": "2027-01-02",
         "us": "OK",
         "china": "PENDING / 待核",
         "note": "增长/通胀分数由已抓取宏观序列计算；缺数时标记 PENDING / 待核，禁止回填固定常数。"
@@ -2289,7 +2279,7 @@
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 47143.77,
+    "btc_price_usd": 47234.82,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -2307,7 +2297,7 @@
           "weight": 0.8,
           "created": "2026-12-09",
           "ttl_days": 14,
-          "days_elapsed": 23,
+          "days_elapsed": 24,
           "decayed_weight": 0.0,
           "expired": true
         }
@@ -2378,8 +2368,9 @@
           "bitb": 5.2,
           "arkb": 0.0,
           "gbtc": 0.0,
-          "status": "FINAL_EX_TBIT",
-          "source": "Farside Investors"
+          "status": "FINAL",
+          "source": "Farside Investors",
+          "tbit": 0.0
         },
         {
           "date": "2026-12-28",
@@ -2389,8 +2380,9 @@
           "bitb": 6.0,
           "btc": 2.1,
           "arkb": 0.0,
-          "status": "FINAL_EX_TBIT",
-          "source": "Farside Investors / Coinpaper"
+          "status": "FINAL",
+          "source": "Farside Investors / Coinpaper",
+          "tbit": 0.0
         },
         {
           "date": "2026-12-29",
@@ -2527,7 +2519,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-01T23:37:24Z",
+        "timestamp_utc": "2027-01-02T03:54:35Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -2544,7 +2536,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-01T23:37:24Z",
+        "timestamp_utc": "2027-01-02T03:54:35Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -2561,13 +2553,13 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-01T23:37:24Z",
+        "timestamp_utc": "2027-01-02T03:54:35Z",
         "signal": "STRONG_USD_PRESSURE",
-        "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.65。",
+        "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.67。",
         "metrics": {
           "dxy_spot": 107.447,
           "usd_jpy": 162.55,
-          "usd_cny": 6.65
+          "usd_cny": 6.67
         }
       },
       {
@@ -2578,12 +2570,12 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-01T23:37:24Z",
+        "timestamp_utc": "2027-01-02T03:54:35Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $47143.77 衍生品实盘合成",
+        "headline": "BTC $47234.82 衍生品实盘合成",
         "metrics": {
-          "okx_funding_8h": "-0.0035%",
-          "deribit_oi": "$568.5M",
+          "okx_funding_8h": "-0.0071%",
+          "deribit_oi": "$567.6M",
           "etf_5d_flow": "待核"
         }
       },
@@ -2595,7 +2587,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-01T23:37:24Z",
+        "timestamp_utc": "2027-01-02T03:54:35Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -4316,7 +4308,7 @@
     "csi_div_yield_date": "2026-12-15",
     "csi_div_yield_stale": true,
     "csi_div_yield_source": "etf.run (CSI 000922) manual fallback",
-    "cn10y_pct": 156.87,
+    "cn10y_pct": 1.56,
     "div_minus_cn10y_pct": null,
     "dividend_spread_copy": "待核（股息率已过期）",
     "borrow_pool_6pct_active": false,
@@ -5645,23 +5637,23 @@
         "spike_filtered": false
       },
       "eurusd": {
-        "last": 1.0544,
-        "ret_5d_pct": -1.22,
-        "med5_now": 1.0629,
+        "last": 1.0597,
+        "ret_5d_pct": -0.99,
+        "med5_now": 1.0675,
         "med5_prev": 1.0703,
-        "med5_ret_pct": -0.69,
-        "ma20": 1.0731,
-        "vs_ma20_pct": -0.95,
+        "med5_ret_pct": -0.26,
+        "ma20": 1.0746,
+        "vs_ma20_pct": -0.66,
         "spike_filtered": true
       },
       "usdjpy": {
-        "last": 162.55,
-        "ret_5d_pct": 0.46,
-        "med5_now": 162.55,
+        "last": 162.427,
+        "ret_5d_pct": 0.51,
+        "med5_now": 162.427,
         "med5_prev": 161.691,
-        "med5_ret_pct": 0.53,
-        "ma20": 161.6502,
-        "vs_ma20_pct": 0.56,
+        "med5_ret_pct": 0.46,
+        "ma20": 161.5516,
+        "vs_ma20_pct": 0.54,
         "spike_filtered": false
       }
     },
@@ -5726,14 +5718,14 @@
     },
     "forward_calendar": {
       "horizon_days": 14,
-      "as_of": "2027-01-01",
+      "as_of": "2027-01-02",
       "net_forward_bias": "EASING",
       "net_forward_label": "偏松（前瞻宽松窗）",
       "events": [
         {
           "window": "GSE 15-25日资金回流窗",
-          "range": "01-15 → 01-15",
-          "status": "T+14",
+          "range": "01-15 → 01-16",
+          "status": "T+13",
           "bias": "EASING",
           "note": "房利美/房地美本息资金回流货币市场，阶段性缓解回购压力"
         }
@@ -5755,26 +5747,6 @@
     }
   },
   "upcoming_watch_events": [
-    {
-      "date": "2027-01-01",
-      "title": "S. 6088 AI 芯片出口管制法案预计生效（2027-01-01 至 01-02，待联邦公报确认）",
-      "label": "2027/01/01–01/02 S. 6088 预计生效（待联邦公报确认）",
-      "phase": "S6088_ENACTMENT",
-      "note": "若不签署不否决，第 10 日（不含周日）为 2027-01-01；参照联邦公报 2026 年 7 月两部未签法案惯例可能落至 2027-01-02（周六），以联邦公报最终记录为准。",
-      "references": [
-        "https://www.supercomputing.news/ai/export-controls-modernization-act-ai-chip-access-rules"
-      ]
-    },
-    {
-      "date": "2027-01-01",
-      "title": "元旦：美股与美债双双休市",
-      "label": "2027/01/01 元旦：美股与美债双双休市",
-      "phase": "MARKET_HOLIDAY",
-      "note": "元旦假期，美股与美债市场全天休市。",
-      "references": [
-        "https://www.nyse.com/markets/hours-calendars"
-      ]
-    },
     {
       "date": "2027-01-04",
       "title": "NY Fed 年末 $20.5B SRF 到期（12/31 投放）& 2027 首个 SOFR 公布",
@@ -5857,9 +5829,9 @@
   ],
   "day_over_day_diff": {
     "has_previous": true,
-    "prev_as_of": "2026-12-31",
-    "curr_as_of": "2027-01-01",
-    "summary": "自动对比 2026-12-31 → 2027-01-01 关键状态与指标变动",
+    "prev_as_of": "2027-01-01",
+    "curr_as_of": "2027-01-02",
+    "summary": "自动对比 2027-01-01 → 2027-01-02 关键状态与指标变动",
     "items": [
       {
         "metric": "desk_data 姿态 / 上限",
@@ -5927,7 +5899,7 @@
       "low_lt20": "SPY -2.46%/-3.57% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-01T23:37:24Z"
+    "updated_at_utc": "2027-01-02T03:54:35Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -5936,7 +5908,7 @@
     "override_hard_veto": false,
     "status": "OK",
     "as_of_date": "2026-12-30",
-    "age_days": 2,
+    "age_days": 3,
     "stale_flag": false,
     "walcl_b": 6750.64,
     "wtregen_b": 899.43,
@@ -6160,10 +6132,9 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-01T23:37:25Z"
+    "updated_at_utc": "2027-01-02T03:54:36Z"
   }
-}
-;
+};
 
     function escHtml(s) {
       if (s === null || s === undefined) return '';
