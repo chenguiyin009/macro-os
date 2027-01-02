@@ -20,6 +20,8 @@ python3 muse/daily_update.py
 python3 muse/daily_update.py --as-of 2027-01-01
 ```
 
+`daily_update.py` 会把本次成功抓到的 Farside BTC ETF 行按日期合并进 `external_feeds.json`：补上新交易日，并把 `PRELIM` / `FINAL_EX_TBIT` 升级为更完整的状态。抓取失败、空表或无效行时不改该文件。`external_feeds.json` 纳入失败回滚，失败的一次更新不会留下半写入的 feeds。
+
 契约测试：
 
 ```bash

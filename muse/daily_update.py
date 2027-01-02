@@ -16,7 +16,12 @@ from pathlib import Path
 
 MUSE_DIR = Path(__file__).resolve().parent
 REPO_ROOT = MUSE_DIR.parent
+if str(MUSE_DIR) not in sys.path:
+    sys.path.insert(0, str(MUSE_DIR))
+
+from farside_persist import persist_live_farside_from_fetch
 SNAPSHOT_PATH = MUSE_DIR / "snapshot_latest.json"
+FEEDS_PATH = MUSE_DIR / "external_feeds.json"
 DASHBOARD_PATH = REPO_ROOT / "muse-dashboard" / "index.html"
 
 
@@ -76,9 +81,12 @@ def main(argv: list[str] | None = None) -> int:
     dash_backup = backup_dir / "index.html"
     gold_backup = backup_dir / "gold_oil_ratio_latest.json"
     fed_backup = backup_dir / "fed_net_liquidity_latest.json"
+    feeds_backup = backup_dir / "external_feeds.json"
     shutil.copy2(SNAPSHOT_PATH, snap_backup)
     if DASHBOARD_PATH.is_file():
         shutil.copy2(DASHBOARD_PATH, dash_backup)
+    if FEEDS_PATH.is_file():
+        shutil.copy2(FEEDS_PATH, feeds_backup)
     for src, dst in (
         (MUSE_DIR / "gold_oil_ratio_latest.json", gold_backup),
         (MUSE_DIR / "fed_net_liquidity_latest.json", fed_backup),
@@ -87,6 +95,17 @@ def main(argv: list[str] | None = None) -> int:
             shutil.copy2(src, dst)
 
     try:
+        persist_result = persist_live_farside_from_fetch(FEEDS_PATH)
+        if persist_result.get("wrote"):
+            print(
+                "FARSIDE_FEEDS_PERSISTED",
+                "added=",
+                persist_result.get("added_dates"),
+                "upgraded=",
+                persist_result.get("upgraded_dates"),
+            )
+        else:
+            print("FARSIDE_FEEDS_UNCHANGED", persist_result.get("reason"))
         subprocess.run(
             [sys.executable, str(MUSE_DIR / "run_snapshot.py"), "--as-of", args.as_of],
             check=True,
@@ -99,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         shutil.copy2(snap_backup, SNAPSHOT_PATH)
         if dash_backup.is_file():
             shutil.copy2(dash_backup, DASHBOARD_PATH)
+        if feeds_backup.is_file():
+            shutil.copy2(feeds_backup, FEEDS_PATH)
         for src, dst in (
             (gold_backup, MUSE_DIR / "gold_oil_ratio_latest.json"),
             (fed_backup, MUSE_DIR / "fed_net_liquidity_latest.json"),
@@ -106,7 +127,7 @@ def main(argv: list[str] | None = None) -> int:
             if src.is_file():
                 shutil.copy2(src, dst)
         print(f"DAILY_UPDATE_FAILED: {exc}", file=sys.stderr)
-        print("Kept the previous snapshot and dashboard.", file=sys.stderr)
+        print("Kept the previous snapshot, dashboard, and external_feeds.json.", file=sys.stderr)
         return 1
 
     print("DAILY_UPDATE_OK")

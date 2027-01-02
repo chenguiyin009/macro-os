@@ -184,6 +184,18 @@ def test_sb03_dynamic_futures_spot_spread():
     print("T5_SB03_DYNAMIC_FUTURES_SPOT_SPREAD: PASS")
 
 
+def _farside_as_of_with_lag(latest_date: str, lag_days: int) -> str:
+    from modules import _biz_days_lag
+
+    cur = datetime.strptime(latest_date[:10], "%Y-%m-%d")
+    for _ in range(21):
+        cur += timedelta(days=1)
+        candidate = cur.strftime("%Y-%m-%d")
+        if _biz_days_lag(candidate, latest_date) == lag_days:
+            return candidate
+    raise AssertionError(f"could not find as_of with lag {lag_days} after {latest_date}")
+
+
 def test_farside_status_preserved_and_stale_degraded():
     from modules import compute_btc_3layer
 
@@ -199,29 +211,42 @@ def test_farside_status_preserved_and_stale_degraded():
             fixture_row.pop("tbit", None)
     source_status = {r["date"]: r["status"] for r in rows}
     raw = {"farside_btc_flows": rows, "fred": {}, "yahoo": {}}
+    latest = max(source_status)
 
-    fresh = compute_btc_3layer(raw, "2026-12-31")
+    fresh = compute_btc_3layer(raw, latest)
     fresh_layer = fresh["layer3_etf_flows"]
     fresh_by_date = {r["date"]: r["status"] for r in fresh_layer["recent_flows"]}
-    for date_key in ("2026-12-18", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-29"):
-        assert source_status[date_key] == "FINAL"
-        assert fresh_by_date[date_key] == "FINAL", f"{date_key} FINAL was rewritten to {fresh_by_date[date_key]}"
-    for date_key in ("2026-12-24", "2026-12-28"):
-        assert source_status[date_key] == "FINAL_EX_TBIT"
-        assert fresh_by_date[date_key] == "FINAL_EX_TBIT"
-    assert fresh_layer["lag_days"] == 2
-    assert fresh_layer["status"] == "OK (FINAL)"
-    assert fresh_layer["lag_alert"] == "WATCH_BORDERLINE"
+    for date_key, status in source_status.items():
+        if date_key in fresh_by_date:
+            assert fresh_by_date[date_key] == status, (
+                f"{date_key} source status {status} was rewritten to {fresh_by_date[date_key]}"
+            )
+            if status == "FINAL":
+                assert "EX_TBIT" not in str(fresh_by_date[date_key])
+    assert fresh_layer["lag_days"] == 0
+    latest_status = str(source_status[latest]).upper()
+    if latest_status == "FINAL":
+        assert fresh_layer["status"] == "OK (FINAL)"
+    elif latest_status == "FINAL_EX_TBIT":
+        assert fresh_layer["status"] == "OK (FINAL_EX_TBIT)"
+    assert fresh_layer["lag_alert"] == "OK"
 
-    stale = compute_btc_3layer(raw, "2027-01-01")
+    borderline_as_of = _farside_as_of_with_lag(latest, 2)
+    borderline = compute_btc_3layer(raw, borderline_as_of)["layer3_etf_flows"]
+    assert borderline["lag_days"] == 2
+    assert borderline["lag_alert"] == "WATCH_BORDERLINE"
+    assert borderline["fail_closed"] is False
+
+    stale_as_of = _farside_as_of_with_lag(latest, 3)
+    stale = compute_btc_3layer(raw, stale_as_of)
     stale_layer = stale["layer3_etf_flows"]
     stale_by_date = {r["date"]: r["status"] for r in stale_layer["recent_flows"]}
     assert stale_layer["lag_days"] > 2
     assert stale_layer["status"] == "DEGRADED"
     assert stale_layer["lag_alert"] == "DEGRADED"
-    assert stale_by_date["2026-12-29"] == "FINAL"
-    assert stale_by_date["2026-12-24"] == "FINAL_EX_TBIT"
-    assert stale_by_date["2026-12-18"] == "FINAL"
+    for date_key, status in source_status.items():
+        if date_key in stale_by_date:
+            assert stale_by_date[date_key] == status
     print("T6_FARSIDE_STATUS_PRESERVED_AND_STALE_DEGRADED: PASS")
 
 
@@ -633,7 +658,9 @@ def test_p0_field_dates_ua_farside_fail_closed_and_stale_dividend():
     with open(os.path.join(BASE_DIR, "external_feeds.json"), "r", encoding="utf-8") as f:
         feeds = json.load(f)
     rows = feeds["farside_btc_flows"]["rows"]
-    stale_btc = compute_btc_3layer({"farside_btc_flows": rows, "fred": {}, "yahoo": {}}, "2027-01-02")
+    latest = max(r["date"] for r in rows)
+    stale_as_of = _farside_as_of_with_lag(latest, 3)
+    stale_btc = compute_btc_3layer({"farside_btc_flows": rows, "fred": {}, "yahoo": {}}, stale_as_of)
     layer = stale_btc["layer3_etf_flows"]
     assert layer["lag_days"] > 2
     assert layer["fail_closed"] is True
