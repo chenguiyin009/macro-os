@@ -13,6 +13,12 @@ Design:
 - Macro Pivot Gate (M): US10Y (^TNX) < MA55 AND DXY (DX-Y.NYB) < MA55
 - Asset Trend Gate (T): Close >= MA55 (2d >= 1.005*MA55 enter, 3d < MA55 exit)
 - Inactive sleeves park in BIL (actual cash/T-bill ETF total return).
+
+Execution standard (repository):
+- Signals use data available through close[t].
+- Fills occur at open[t+1].
+- Position decided at t earns the next-bar open[t+1] -> open[t+2] return.
+- One-way fee = 5bp (0.0005) on weight turnover sum(|Δw|).
 """
 
 import argparse
@@ -30,6 +36,10 @@ DEFAULT_OUTPUT = Path(__file__).resolve().parent / "exp035_results.json"
 UA = "Mozilla/5.0 (compatible; Google-Agent; +https://developers.google.com/crawling/docs/crawlers-fetchers/google-agent)"
 HEADERS = {"User-Agent": UA, "Accept-Encoding": "identity"}
 
+FEE_ONEWAY = 0.0005
+FEE_ONEWAY_BPS = 5
+EXECUTION_CONVENTION = "close[t] -> open[t+1]"
+
 ASSETS = {
     "TLT": ("TLT", "美债20Y+长久期", "MACRO_BOND"),
     "GLD": ("GLD", "黄金ETF", "MACRO_GOLD"),
@@ -46,28 +56,62 @@ CORE4 = ["0388.HK", "IWM", "TLT", "GLD"]
 MACRO_SYMS = {"TNX": "^TNX", "DXY": "DX-Y.NYB", "BIL": "BIL"}
 
 
-def fetch_adj(sym, rng="10y"):
+def _yahoo_get(sym, rng="10y"):
+    import requests
+
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range={rng}&interval=1d"
+    last_err = None
     for attempt in range(3):
         try:
             r = requests.get(url, headers=HEADERS, timeout=15)
             r.raise_for_status()
-            res = r.json()["chart"]["result"][0]
-            ts = res["timestamp"]
-            adj = res["indicators"].get("adjclose", [{}])[0].get("adjclose")
-            cls = adj if adj and any(x is not None for x in adj) else res["indicators"]["quote"][0]["close"]
-            rows = {}
-            for t, c in zip(ts, cls):
-                if c is not None and c > 0:
-                    dt = datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d")
-                    rows[dt] = float(c)
-            s = pd.Series(rows).sort_index()
-            s.index = pd.to_datetime(s.index)
-            return s
+            return r.json()["chart"]["result"][0]
         except Exception as e:
+            last_err = e
             if attempt == 2:
                 raise
-            time.sleep(0.5)
+            time.sleep(0.5 * (attempt + 1))
+    raise last_err
+
+
+def fetch_ohlc(sym, rng="10y"):
+    """Return adjusted open and close series indexed by UTC date."""
+    res = _yahoo_get(sym, rng=rng)
+    ts = res["timestamp"]
+    quote = res["indicators"]["quote"][0]
+    adj = res["indicators"].get("adjclose", [{}])[0].get("adjclose")
+    opens_raw = quote.get("open") or []
+    closes_raw = quote.get("close") or []
+    open_rows = {}
+    close_rows = {}
+    for i, t in enumerate(ts):
+        c = None
+        if adj and i < len(adj) and adj[i] is not None:
+            c = adj[i]
+        elif i < len(closes_raw):
+            c = closes_raw[i]
+        if c is None or c <= 0:
+            continue
+        raw_c = closes_raw[i] if i < len(closes_raw) else None
+        fac = (c / raw_c) if (raw_c is not None and raw_c > 0) else 1.0
+        o = opens_raw[i] if i < len(opens_raw) else None
+        if o is None or o <= 0:
+            o_adj = float(c)
+        else:
+            o_adj = float(o) * fac
+        dt = datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime("%Y-%m-%d")
+        close_rows[dt] = float(c)
+        open_rows[dt] = float(o_adj) if o_adj > 0 else float(c)
+    close_s = pd.Series(close_rows).sort_index()
+    open_s = pd.Series(open_rows).sort_index()
+    close_s.index = pd.to_datetime(close_s.index)
+    open_s.index = pd.to_datetime(open_s.index)
+    return open_s, close_s
+
+
+def fetch_adj(sym, rng="10y"):
+    _, close_s = fetch_ohlc(sym, rng=rng)
+    return close_s
 
 
 def compute_metrics(nav: pd.Series, rf_series: pd.Series = None):
@@ -97,12 +141,22 @@ def compute_metrics(nav: pd.Series, rf_series: pd.Series = None):
     }
 
 
-def backtest(df, tickers, mode="dual_and", ma_win=55, fee_oneway=0.001, start="2018-06-01", end="2026-12-30"):
+def _px(frame, dt, key):
+    if frame is None or key not in frame.columns:
+        return np.nan
+    val = frame.loc[dt, key]
+    return val
+
+
+def compute_targets(df, tickers, mode="dual_and", ma_win=55, start="2018-06-01", end="2026-12-30"):
+    """Causal target weights using close (and macro close) through each date t.
+
+    Returns (targets_df, switches). targets_df columns are tickers + BIL.
+    """
     dates = df.loc[start:end].index
     n_legs = len(tickers)
     w_leg = 1.0 / n_legs
 
-    # Causal state per asset
     active = {t: False for t in tickers}
     above_cnt = {t: 0 for t in tickers}
     below_cnt = {t: 0 for t in tickers}
@@ -111,29 +165,9 @@ def backtest(df, tickers, mode="dual_and", ma_win=55, fee_oneway=0.001, start="2
     dxy_ma = df["DXY"].rolling(ma_win).mean()
     asset_ma = {t: df[t].rolling(ma_win).mean() for t in tickers}
 
-    nav = 1.0
-    navs = []
-    cur_w = {"BIL": 1.0}
-    turnover = 0.0
+    rows = []
     switches = 0
-
-    for i, dt in enumerate(dates):
-        if i > 0:
-            prev_dt = dates[i - 1]
-            port_r = 0.0
-            for k, wk in cur_w.items():
-                p0, p1 = df.loc[prev_dt, k], df.loc[dt, k]
-                r = (p1 / p0 - 1.0) if (pd.notna(p0) and pd.notna(p1) and p0 > 0) else 0.0
-                port_r += wk * r
-            nav *= (1.0 + port_r)
-            new_w = {}
-            for k, wk in cur_w.items():
-                p0, p1 = df.loc[prev_dt, k], df.loc[dt, k]
-                r = (p1 / p0 - 1.0) if (pd.notna(p0) and pd.notna(p1) and p0 > 0) else 0.0
-                new_w[k] = wk * (1.0 + r) / (1.0 + port_r)
-            cur_w = new_w
-
-        # Macro state (causal close)
+    for dt in dates:
         tnx_ok = bool(pd.notna(tnx_ma.loc[dt]) and df.loc[dt, "TNX"] < tnx_ma.loc[dt])
         dxy_ok = bool(pd.notna(dxy_ma.loc[dt]) and df.loc[dt, "DXY"] < dxy_ma.loc[dt])
         macro_and = tnx_ok and dxy_ok
@@ -177,34 +211,92 @@ def backtest(df, tickers, mode="dual_and", ma_win=55, fee_oneway=0.001, start="2
                 raise ValueError(mode)
             target[t] = w_leg if on else 0.0
 
-        target["BIL"] = max(0.0, 1.0 - sum(target.values()))
+        target["BIL"] = max(0.0, 1.0 - sum(target[t] for t in tickers))
+        rows.append(target)
 
-        # Rebalance only on state change (or day 0)
-        all_keys = set(cur_w.keys()) | set(target.keys())
-        need = (i == 0) or any(
-            (target.get(k, 0.0) == 0.0 and cur_w.get(k, 0.0) > 1e-6)
-            or (cur_w.get(k, 0.0) == 0.0 and target.get(k, 0.0) > 1e-6)
-            for k in tickers
-        )
-        if need:
-            one_way = sum(abs(target.get(k, 0.0) - cur_w.get(k, 0.0)) for k in all_keys) / 2.0
-            if i > 0:
-                nav *= (1.0 - one_way * fee_oneway * 2.0)
-                turnover += one_way
-            cur_w = {k: v for k, v in target.items() if v > 1e-9}
+    targets = pd.DataFrame(rows, index=dates).fillna(0.0)
+    return targets, switches
 
+
+def _need_rebalance(i, tickers, target, cur_w):
+    if i == 0:
+        return True
+    return any(
+        (target.get(k, 0.0) == 0.0 and cur_w.get(k, 0.0) > 1e-6)
+        or (cur_w.get(k, 0.0) == 0.0 and target.get(k, 0.0) > 1e-6)
+        for k in tickers
+    )
+
+
+def backtest(
+    df,
+    tickers,
+    mode="dual_and",
+    ma_win=55,
+    fee_oneway=FEE_ONEWAY,
+    start="2018-06-01",
+    end="2026-12-30",
+    open_df=None,
+    return_path=False,
+):
+    """Open-to-open backtest.
+
+    Target weights decided at close[t] are filled at open[t+1] and earn
+    open[t+1] -> open[t+2]. Fee is fee_oneway * sum(|Δw|) at each fill.
+    """
+    if open_df is None:
+        open_df = df
+    targets, switches = compute_targets(df, tickers, mode=mode, ma_win=ma_win, start=start, end=end)
+    dates = targets.index
+    n = len(dates)
+
+    nav = 1.0
+    navs = []
+    held_rows = []
+    cur_w = {"BIL": 1.0}
+    pending = None
+    turnover = 0.0
+
+    for i, dt in enumerate(dates):
+        # Earn open[i-1] -> open[i] with the book filled at open[i-1].
+        if i >= 2:
+            prev_dt = dates[i - 1]
+            port_r = 0.0
+            for k, wk in cur_w.items():
+                p0, p1 = _px(open_df, prev_dt, k), _px(open_df, dt, k)
+                r = (p1 / p0 - 1.0) if (pd.notna(p0) and pd.notna(p1) and p0 > 0) else 0.0
+                port_r += wk * r
+            nav *= (1.0 + port_r)
+            new_w = {}
+            for k, wk in cur_w.items():
+                p0, p1 = _px(open_df, prev_dt, k), _px(open_df, dt, k)
+                r = (p1 / p0 - 1.0) if (pd.notna(p0) and pd.notna(p1) and p0 > 0) else 0.0
+                new_w[k] = wk * (1.0 + r) / (1.0 + port_r) if (1.0 + port_r) != 0 else wk
+            cur_w = new_w
+
+        # Fill at open[i] the target decided at close[i-1]. Day 0 has no fill.
+        if i >= 1 and pending is not None:
+            target = pending
+            all_keys = set(cur_w.keys()) | set(target.keys())
+            if _need_rebalance(i - 1, tickers, target, cur_w):
+                gross = sum(abs(target.get(k, 0.0) - cur_w.get(k, 0.0)) for k in all_keys)
+                nav *= (1.0 - gross * fee_oneway)
+                turnover += gross / 2.0
+                cur_w = {k: v for k, v in target.items() if v > 1e-9}
+
+        pending = {k: float(targets.loc[dt, k]) for k in list(tickers) + ["BIL"]}
         navs.append(nav)
+        held_rows.append(dict(cur_w))
 
     s = pd.Series(navs, index=dates)
-    years = (dates[-1] - dates[0]).days / 365.25
+    years = (dates[-1] - dates[0]).days / 365.25 if n >= 2 else 0.0
     is_s = s.loc[:"2022-12-31"]
     oos_s = s.loc["2023-01-01":]
-    # Sub-cycles: 2018-12~2019-12 (pause/cut), 2023-07~2024-12 (pause/Sep24 cut), 2026-01~2026-12 (renewed hike)
     c19 = s.loc["2018-12-01":"2019-12-31"]
     c24 = s.loc["2023-07-01":"2024-12-31"]
     c26 = s.loc["2026-01-01":]
 
-    return {
+    out = {
         "full": compute_metrics(s, df["BIL"]),
         "is_2018_2022": compute_metrics(is_s, df["BIL"]),
         "oos_2023_2026": compute_metrics(oos_s, df["BIL"]),
@@ -213,7 +305,16 @@ def backtest(df, tickers, mode="dual_and", ma_win=55, fee_oneway=0.001, start="2
         "cycle_2026_hike_pct": round((c26.iloc[-1] / c26.iloc[0] - 1) * 100, 2) if len(c26) > 5 else None,
         "ann_turnover_pct": round((turnover / years) * 100, 1) if years > 0 else 0.0,
         "switches": switches,
+        "sample_size_n": int(n),
+        "execution": EXECUTION_CONVENTION,
+        "fee_oneway_bps": FEE_ONEWAY_BPS,
     }
+    if return_path:
+        out["nav"] = s
+        out["targets"] = targets
+        out["held"] = held_rows
+        out["dates"] = dates
+    return out
 
 
 def main(argv=None):
@@ -226,13 +327,19 @@ def main(argv=None):
     if not output_path.is_absolute():
         output_path = (Path.cwd() / output_path).resolve()
 
-    raw = {}
+    close_raw = {}
+    open_raw = {}
     for k, (sym, _, _) in ASSETS.items():
-        raw[k] = fetch_adj(sym, "10y")
+        o, c = fetch_ohlc(sym, "10y")
+        open_raw[k] = o
+        close_raw[k] = c
     for k, sym in MACRO_SYMS.items():
-        raw[k] = fetch_adj(sym, "10y")
+        o, c = fetch_ohlc(sym, "10y")
+        open_raw[k] = o
+        close_raw[k] = c
 
-    df = pd.DataFrame(raw).sort_index().ffill()
+    df = pd.DataFrame(close_raw).sort_index().ffill()
+    open_df = pd.DataFrame(open_raw).sort_index().reindex(df.index).ffill()
     all_tickers = list(ASSETS.keys())
 
     # Current live snapshot for the standalone tracker
@@ -282,9 +389,12 @@ def main(argv=None):
         ("F_MA55_CORE4", CORE4, "ma55_only", "仅 MA55 核心4腿(0388/IWM/TLT/GLD)"),
     ]
 
+    window_df = df.loc["2018-06-01":as_of]
+    sample_n = int(len(window_df))
+
     results = []
     for vid, tks, mode, label in variants:
-        r = backtest(df, tks, mode=mode, end=as_of)
+        r = backtest(df, tks, mode=mode, end=as_of, open_df=open_df)
         r["id"] = vid
         r["label"] = label
         results.append(r)
@@ -300,6 +410,9 @@ def main(argv=None):
         "as_of": last_dt.strftime("%Y-%m-%d"),
         "mode": "READ_ONLY_OBSERVATION",
         "window": f"2018-06-01 ~ {as_of}",
+        "execution": EXECUTION_CONVENTION,
+        "fee_oneway_bps": FEE_ONEWAY_BPS,
+        "sample_size_n": sample_n,
         "macro_thermometer": {
             "tnx_close": round(tnx_now, 3),
             "tnx_ma55": round(tnx_ma55, 3),

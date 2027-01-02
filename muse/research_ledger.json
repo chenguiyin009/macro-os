@@ -626,72 +626,81 @@
       "key_metrics": {
         "core4_dual_and": {
           "full": {
-            "tot_pct": 51.82,
-            "cagr_pct": 4.99,
-            "sharpe": 0.435,
-            "mdd_pct": 7.71,
-            "calmar": 0.647,
-            "vol_pct": 5.41
+            "tot_pct": 61.1,
+            "cagr_pct": 5.72,
+            "sharpe": 0.552,
+            "mdd_pct": 8.37,
+            "calmar": 0.683,
+            "vol_pct": 5.49
           },
           "is_2018_2022": {
-            "tot_pct": 7.37,
-            "cagr_pct": 1.56,
-            "sharpe": 0.129,
-            "mdd_pct": 7.71,
-            "calmar": 0.203,
-            "vol_pct": 4.59
+            "tot_pct": 13.24,
+            "cagr_pct": 2.75,
+            "sharpe": 0.368,
+            "mdd_pct": 8.37,
+            "calmar": 0.329,
+            "vol_pct": 4.71
           },
           "oos_2023_2026": {
-            "tot_pct": 41.59,
-            "cagr_pct": 9.11,
-            "sharpe": 0.71,
-            "mdd_pct": 6.72,
-            "calmar": 1.356,
-            "vol_pct": 6.22
+            "tot_pct": 42.25,
+            "cagr_pct": 9.24,
+            "sharpe": 0.723,
+            "mdd_pct": 7.41,
+            "calmar": 1.247,
+            "vol_pct": 6.26
           },
-          "cycle_2019_pivot_pct": -2.21,
-          "cycle_2023_24_pause_cut_pct": 24.53,
-          "cycle_2026_hike_pct": 5.43,
-          "ann_turnover_pct": 1271.4,
+          "cycle_2019_pivot_pct": 1.83,
+          "cycle_2023_24_pause_cut_pct": 27.27,
+          "cycle_2026_hike_pct": 3.35,
+          "ann_turnover_pct": 1271.3,
           "switches": 232,
+          "sample_size_n": 2213,
+          "execution": "close[t] -> open[t+1]",
+          "fee_oneway_bps": 5,
           "id": "E_DUAL_AND_CORE4",
           "label": "双门控 核心4腿(0388/IWM/TLT/GLD)"
         },
         "bh_0388_hk": {
           "full": {
-            "tot_pct": 77.56,
-            "cagr_pct": 6.92,
-            "sharpe": 0.283,
-            "mdd_pct": 61.53,
-            "calmar": 0.112,
-            "vol_pct": 30.75
+            "tot_pct": 75.44,
+            "cagr_pct": 6.77,
+            "sharpe": 0.28,
+            "mdd_pct": 62.33,
+            "calmar": 0.109,
+            "vol_pct": 32.8
           },
           "is_2018_2022": {
-            "tot_pct": 47.87,
-            "cagr_pct": 8.92,
-            "sharpe": 0.389,
-            "mdd_pct": 61.53,
-            "calmar": 0.145,
-            "vol_pct": 31.16
+            "tot_pct": 50.16,
+            "cagr_pct": 9.28,
+            "sharpe": 0.395,
+            "mdd_pct": 62.33,
+            "calmar": 0.149,
+            "vol_pct": 32.69
           },
           "oos_2023_2026": {
-            "tot_pct": 18.05,
-            "cagr_pct": 4.25,
-            "sharpe": 0.143,
-            "mdd_pct": 40.7,
-            "calmar": 0.104,
-            "vol_pct": 30.28
+            "tot_pct": 21.99,
+            "cagr_pct": 5.11,
+            "sharpe": 0.18,
+            "mdd_pct": 40.93,
+            "calmar": 0.125,
+            "vol_pct": 32.89
           },
-          "cycle_2019_pivot_pct": 10.55,
-          "cycle_2023_24_pause_cut_pct": 3.34,
-          "cycle_2026_hike_pct": -10.83,
-          "ann_turnover_pct": 0.0,
+          "cycle_2019_pivot_pct": 12.82,
+          "cycle_2023_24_pause_cut_pct": 4.66,
+          "cycle_2026_hike_pct": -9.7,
+          "ann_turnover_pct": 11.7,
           "switches": 62,
+          "sample_size_n": 2213,
+          "execution": "close[t] -> open[t+1]",
+          "fee_oneway_bps": 5,
           "id": "BH_0388_HK",
           "label": "单押 0388.HK 持有"
         }
       },
-      "note": "Standalone 2027 rate-peak inflection research tracker. Strictly read-only; no capital allocation or override of locked USD/RMB baselines."
+      "note": "Standalone 2027 rate-peak inflection research tracker. Strictly read-only; no capital allocation or override of locked USD/RMB baselines.",
+      "execution": "close[t] -> open[t+1]",
+      "fee_oneway_bps": 5,
+      "sample_size_n": 2213
     },
     {
       "id": "EXP-036",
