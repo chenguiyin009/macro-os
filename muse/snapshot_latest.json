@@ -2,9 +2,9 @@
   "meta": {
     "system": "宏观舵 (2027-01-02 Calibrated)",
     "as_of": "2027-01-02",
-    "fetched_at_utc": "2027-01-02T03:54:35Z",
-    "external_feeds_updated_utc": "2026-12-31T00:54:46Z",
-    "elapsed_sec": 25.32,
+    "fetched_at_utc": "2027-01-02T08:51:03Z",
+    "external_feeds_updated_utc": "2027-01-02T08:50:33Z",
+    "elapsed_sec": 27.83,
     "mode": "READ_ONLY_OBSERVATION",
     "field_dates": {
       "fields": {
@@ -73,7 +73,7 @@
         "IG_OAS"
       ]
     },
-    "observation_cards_attached_utc": "2027-01-02T03:54:36Z"
+    "observation_cards_attached_utc": "2027-01-02T08:51:04Z"
   },
   "field_dates": {
     "fields": {
@@ -385,7 +385,7 @@
     "revision_log": [
       {
         "version": "2027-01-02.v3",
-        "ts": "2027-01-02T03:54:35Z",
+        "ts": "2027-01-02T08:51:03Z",
         "note": "实时状态：risk_off/defend cap=0.20；流动性v1.2=RED (7d ΔTGA +52.66B)，已接入DTS Table II归因、SOFR/IORB多日利差与Fed鹰鸽指数。"
       }
     ]
@@ -1202,7 +1202,7 @@
   },
   "module5_btc_3layer": {
     "note": "纯状态输出，不生成交易信号",
-    "btc_price_usd": 47234.82,
+    "btc_price_usd": 46781.97,
     "layer1_rates": {
       "state": "WATCH (<50bp)",
       "spread_10y_1y_bp": 32.0,
@@ -1228,41 +1228,25 @@
     },
     "layer3_etf_flows": {
       "source": "Farside Investors",
-      "latest_date": "2026-12-29",
-      "lag_days": 3,
-      "lag_alert": "DEGRADED",
-      "status": "DEGRADED",
-      "latest_total_m": null,
-      "latest_ibit_m": null,
-      "sum_5d_m": null,
-      "sum_5d_m_stale_audit": 359.3,
-      "live_flow_active": false,
-      "fail_closed": true,
+      "latest_date": "2026-12-31",
+      "lag_days": 1,
+      "lag_alert": "OK",
+      "status": "PRELIM (部分待核)",
+      "latest_total_m": -32.4,
+      "latest_ibit_m": -6.7,
+      "sum_5d_m": 437.6,
+      "sum_5d_m_stale_audit": null,
+      "live_flow_active": true,
+      "fail_closed": false,
       "sum_dec7_11_m": 571.3,
       "outflows_dec7_11": "2/5",
-      "reconciliation_note": "Farside 滞后 3 个交易日（>2），Layer-3 失败关闭：不把过期五日合计当作实时流量。",
+      "reconciliation_note": "口径对账：近5个已完成交易日合计 $437.6M；连续流出 1 日。",
       "trigger_5d_lt_neg1b": false,
-      "outflow_streak_days": null,
+      "outflow_streak_days": 1,
       "trigger_streak_ge_4d": false,
       "z120": "待核 (样本<120个交易日)",
       "ibit_basis_unwind_warning": false,
       "recent_flows": [
-        {
-          "date": "2026-12-18",
-          "ibit": 18.6,
-          "fbtc": 3.0,
-          "arkb": 0.0,
-          "total": 12.6,
-          "status": "FINAL"
-        },
-        {
-          "date": "2026-12-21",
-          "ibit": -102.0,
-          "fbtc": -100.8,
-          "arkb": 0.0,
-          "total": -216.6,
-          "status": "FINAL"
-        },
         {
           "date": "2026-12-22",
           "ibit": 8.3,
@@ -1315,6 +1299,26 @@
           "total": -12.7,
           "status": "FINAL",
           "source": "Farside Investors / CryptoRank / WEEX"
+        },
+        {
+          "date": "2026-12-30",
+          "total": 53.2,
+          "ibit": -8.7,
+          "fbtc": 56.7,
+          "arkb": 0.0,
+          "status": "FINAL",
+          "tbit": 0.0,
+          "source": "Farside Investors"
+        },
+        {
+          "date": "2026-12-31",
+          "total": -32.4,
+          "ibit": -6.7,
+          "fbtc": -25.7,
+          "arkb": 0.0,
+          "status": "PRELIM",
+          "tbit": 0.0,
+          "source": "Farside Investors"
         }
       ]
     }
@@ -1442,7 +1446,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (Yahoo)",
-        "timestamp_utc": "2027-01-02T03:54:35Z",
+        "timestamp_utc": "2027-01-02T08:51:03Z",
         "signal": "NARROW_LEADERSHIP",
         "headline": "RSP/SPY=0.2949（20D等权相对强弱 -0.78%）；XLK 20D -0.66% vs IWM -6.15%。",
         "metrics": {
@@ -1459,7 +1463,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (FRED)",
-        "timestamp_utc": "2027-01-02T03:54:35Z",
+        "timestamp_utc": "2027-01-02T08:51:03Z",
         "signal": "BEAR_STEEPEN_HIGH_REAL",
         "headline": "DFII10=2.9% 高位压制估值；10Y-2Y=+23bp，10Y-1Y=+32bp（DGS10 5.06% / DGS2 4.83%）。",
         "metrics": {
@@ -1476,7 +1480,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (Yahoo+FRED)",
-        "timestamp_utc": "2027-01-02T03:54:35Z",
+        "timestamp_utc": "2027-01-02T08:51:03Z",
         "signal": "STRONG_USD_PRESSURE",
         "headline": "DXY=107.447 维持强势；广义美元 DTWEXBGS=125.37；USD/JPY=162.55，USD/CNY=6.67。",
         "metrics": {
@@ -1493,13 +1497,13 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (OKX+Deribit+Farside)",
-        "timestamp_utc": "2027-01-02T03:54:35Z",
+        "timestamp_utc": "2027-01-02T08:51:03Z",
         "signal": "NEUTRAL",
-        "headline": "BTC $47234.82 衍生品实盘合成",
+        "headline": "BTC $46,782；OKX 永续资金费率 +0.0059%；Deribit OI $555.8M；近5日现货 ETF 净流 $437.6M（不含迁移期 TBIT）。",
         "metrics": {
-          "okx_funding_8h": "-0.0071%",
-          "deribit_oi": "$567.6M",
-          "etf_5d_flow": "待核"
+          "okx_funding_8h": "+0.0059%",
+          "deribit_oi": "$555.8M",
+          "etf_5d_flow": "$437.6M"
         }
       },
       {
@@ -1510,7 +1514,7 @@
         "synthesized": true,
         "source_status": "UNCONFIGURED",
         "source": "AUTO_SYNTH (COMEX/NYMEX)",
-        "timestamp_utc": "2027-01-02T03:54:35Z",
+        "timestamp_utc": "2027-01-02T08:51:03Z",
         "signal": "REFLATION_TILT",
         "headline": "COMEX 铜 $6.03/lb · 金 $3588.9/oz · 铜金比(×1000)=1.68；WTI 原油 $80.64/bbl（铜20D +7.0% vs 金20D -2.2%）。",
         "metrics": {
@@ -4822,7 +4826,7 @@
       "low_lt20": "SPY -2.46%/-3.57% (63d/126d)"
     },
     "footnote": "EXP-040 仅金油比列为 EFFECTIVE（中长周期宏观状态过滤）；>1.0 ATR 突破在股票端动能衰减（已标 REJECTED 作择时，仅提示勿追高）。",
-    "updated_at_utc": "2027-01-02T03:54:35Z"
+    "updated_at_utc": "2027-01-02T08:51:03Z"
   },
   "fed_net_liquidity_card": {
     "id": "WEEKLY_FED_NET_LIQUIDITY_WATERLINE",
@@ -5055,6 +5059,6 @@
       }
     ],
     "note": "锁定周三同日 FRED 口径（WALCL - WTREGEN - RRPONTSYD），避免与 DTS 日度 TGA 混频；仅作慢频背景水位线，SRF/SOFR 仍为快频日度警报。",
-    "updated_at_utc": "2027-01-02T03:54:36Z"
+    "updated_at_utc": "2027-01-02T08:51:04Z"
   }
 }

@@ -1,8 +1,8 @@
 {
-  "updated_at_utc": "2026-12-31T00:54:46Z",
+  "updated_at_utc": "2027-01-02T08:50:33Z",
   "farside_btc_flows": {
     "source": "Farside Investors (https://farside.co.uk/btc/)",
-    "updated_at_utc": "2026-12-31T00:54:46Z",
+    "updated_at_utc": "2027-01-02T08:50:33Z",
     "rows": [
       {
         "date": "2026-11-27",
@@ -181,6 +181,26 @@
         "total": -12.7,
         "status": "FINAL",
         "source": "Farside Investors / CryptoRank / WEEX"
+      },
+      {
+        "date": "2026-12-30",
+        "total": 53.2,
+        "ibit": -8.7,
+        "fbtc": 56.7,
+        "arkb": 0.0,
+        "status": "FINAL",
+        "tbit": 0.0,
+        "source": "Farside Investors"
+      },
+      {
+        "date": "2026-12-31",
+        "total": -32.4,
+        "ibit": -6.7,
+        "fbtc": -25.7,
+        "arkb": 0.0,
+        "status": "PRELIM",
+        "tbit": 0.0,
+        "source": "Farside Investors"
       }
     ]
   },
