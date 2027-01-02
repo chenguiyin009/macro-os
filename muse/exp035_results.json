@@ -281,7 +281,7 @@
         "tot_pct": 27.96,
         "cagr_pct": 2.91,
         "sharpe": 0.073,
-        "mdd_pct": 19.6,
+        "mdd_pct": 19.59,
         "calmar": 0.149,
         "vol_pct": 8.13
       },
@@ -289,7 +289,7 @@
         "tot_pct": 1.48,
         "cagr_pct": 0.32,
         "sharpe": -0.051,
-        "mdd_pct": 19.6,
+        "mdd_pct": 19.59,
         "calmar": 0.016,
         "vol_pct": 7.86
       },
@@ -462,7 +462,10 @@
     "cagr_pct": 2.65,
     "sharpe": 0.0,
     "mdd_pct": 0.21,
-    "calmar": 12.689,
+    "calmar": 12.687,
     "vol_pct": 0.24
-  }
+  },
+  "isolated": true,
+  "isolated_from_trading_weights": true,
+  "override_hard_veto": false
 }
